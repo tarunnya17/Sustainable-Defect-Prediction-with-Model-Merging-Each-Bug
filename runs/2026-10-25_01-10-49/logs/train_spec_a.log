@@ -1,0 +1,40 @@
+spec_a: train 26145  val 2838  input edit  class weights [2.009, 0.6697, 0.6697]
+Map:   0%|          | 0/26145 [00:00<?, ? examples/s]Map:   4%|▍         | 1000/26145 [00:00<00:08, 3085.17 examples/s]Map:   8%|▊         | 2000/26145 [00:00<00:05, 4229.05 examples/s]Map:  11%|█▏        | 3000/26145 [00:00<00:04, 5334.77 examples/s]Map:  15%|█▌        | 4000/26145 [00:00<00:03, 6040.76 examples/s]Map:  19%|█▉        | 5000/26145 [00:00<00:03, 7009.48 examples/s]Map:  27%|██▋       | 7000/26145 [00:01<00:02, 8290.32 examples/s]Map:  31%|███       | 8000/26145 [00:01<00:02, 6520.35 examples/s]Map:  34%|███▍      | 9000/26145 [00:01<00:02, 5967.18 examples/s]Map:  38%|███▊      | 10000/26145 [00:01<00:02, 6257.22 examples/s]Map:  42%|████▏     | 11000/26145 [00:01<00:02, 5814.98 examples/s]Map:  46%|████▌     | 12000/26145 [00:01<00:02, 6059.71 examples/s]Map:  50%|████▉     | 13000/26145 [00:02<00:02, 5733.89 examples/s]Map:  54%|█████▎    | 14000/26145 [00:02<00:02, 5579.42 examples/s]Map:  57%|█████▋    | 15000/26145 [00:02<00:02, 5302.50 examples/s]Map:  61%|██████    | 16000/26145 [00:02<00:01, 5152.69 examples/s]Map:  65%|██████▌   | 17000/26145 [00:02<00:01, 5782.64 examples/s]Map:  69%|██████▉   | 18000/26145 [00:03<00:01, 5980.36 examples/s]Map:  73%|███████▎  | 19000/26145 [00:03<00:01, 6792.82 examples/s]Map:  80%|████████  | 21000/26145 [00:03<00:00, 7762.53 examples/s]Map:  84%|████████▍ | 22000/26145 [00:03<00:00, 7587.90 examples/s]Map:  88%|████████▊ | 23000/26145 [00:03<00:00, 7635.75 examples/s]Map:  92%|█████████▏| 24000/26145 [00:03<00:00, 6557.03 examples/s]Map:  96%|█████████▌| 25000/26145 [00:04<00:00, 4311.30 examples/s]Map:  99%|█████████▉| 26000/26145 [00:04<00:00, 5071.63 examples/s]Map: 100%|██████████| 26145/26145 [00:04<00:00, 5886.08 examples/s]
+Map:   0%|          | 0/2838 [00:00<?, ? examples/s]Map:  35%|███▌      | 1000/2838 [00:00<00:00, 7264.93 examples/s]Map:  70%|███████   | 2000/2838 [00:00<00:00, 6180.70 examples/s]Map: 100%|██████████| 2838/2838 [00:00<00:00, 5809.59 examples/s]Map: 100%|██████████| 2838/2838 [00:00<00:00, 5682.09 examples/s]
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 6749.95it/s]
+{'loss': '0.776', 'grad_norm': '2.144', 'learning_rate': '9.988e-06', 'epoch': '1'}
+{'eval_loss': '0.3836', 'eval_macro_f1': '0.8254', 'eval_runtime': '1.459', 'eval_samples_per_second': '1946', 'eval_steps_per_second': '8.227', 'epoch': '1'}
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  1.46it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  1.46it/s]
+{'loss': '0.2004', 'grad_norm': '0.2721', 'learning_rate': '1.999e-05', 'epoch': '2'}
+{'eval_loss': '0.1186', 'eval_macro_f1': '0.9614', 'eval_runtime': '2.033', 'eval_samples_per_second': '1396', 'eval_steps_per_second': '5.902', 'epoch': '2'}
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:02<00:00,  2.82s/it]Writing model shards: 100%|██████████| 1/1 [00:02<00:00,  2.82s/it]
+{'loss': '0.07427', 'grad_norm': '10.61', 'learning_rate': '1.889e-05', 'epoch': '3'}
+{'eval_loss': '0.07991', 'eval_macro_f1': '0.9764', 'eval_runtime': '2.103', 'eval_samples_per_second': '1350', 'eval_steps_per_second': '5.707', 'epoch': '3'}
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  1.21it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  1.21it/s]
+{'loss': '0.04039', 'grad_norm': '0.01524', 'learning_rate': '1.778e-05', 'epoch': '4'}
+{'eval_loss': '0.125', 'eval_macro_f1': '0.972', 'eval_runtime': '1.695', 'eval_samples_per_second': '1674', 'eval_steps_per_second': '7.08', 'epoch': '4'}
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:02<00:00,  2.38s/it]Writing model shards: 100%|██████████| 1/1 [00:02<00:00,  2.38s/it]
+{'loss': '0.02544', 'grad_norm': '0.01319', 'learning_rate': '1.667e-05', 'epoch': '5'}
+{'eval_loss': '0.07413', 'eval_macro_f1': '0.9796', 'eval_runtime': '1.988', 'eval_samples_per_second': '1428', 'eval_steps_per_second': '6.037', 'epoch': '5'}
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:04<00:00,  4.34s/it]Writing model shards: 100%|██████████| 1/1 [00:04<00:00,  4.34s/it]
+{'loss': '0.01859', 'grad_norm': '0.02249', 'learning_rate': '1.556e-05', 'epoch': '6'}
+{'eval_loss': '0.05752', 'eval_macro_f1': '0.9815', 'eval_runtime': '1.499', 'eval_samples_per_second': '1894', 'eval_steps_per_second': '8.007', 'epoch': '6'}
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  2.13it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  2.13it/s]
+{'loss': '0.01535', 'grad_norm': '0.02795', 'learning_rate': '1.445e-05', 'epoch': '7'}
+{'eval_loss': '0.07861', 'eval_macro_f1': '0.981', 'eval_runtime': '2.221', 'eval_samples_per_second': '1278', 'eval_steps_per_second': '5.403', 'epoch': '7'}
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:05<00:00,  5.31s/it]Writing model shards: 100%|██████████| 1/1 [00:05<00:00,  5.31s/it]
+{'loss': '0.0128', 'grad_norm': '0.01867', 'learning_rate': '1.333e-05', 'epoch': '8'}
+{'eval_loss': '0.1316', 'eval_macro_f1': '0.9784', 'eval_runtime': '1.502', 'eval_samples_per_second': '1889', 'eval_steps_per_second': '7.989', 'epoch': '8'}
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:05<00:00,  5.26s/it]Writing model shards: 100%|██████████| 1/1 [00:05<00:00,  5.26s/it]
+{'loss': '0.009524', 'grad_norm': '0.0439', 'learning_rate': '1.222e-05', 'epoch': '9'}
+{'eval_loss': '0.1562', 'eval_macro_f1': '0.9754', 'eval_runtime': '1.65', 'eval_samples_per_second': '1720', 'eval_steps_per_second': '7.273', 'epoch': '9'}
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:03<00:00,  3.95s/it]Writing model shards: 100%|██████████| 1/1 [00:03<00:00,  3.95s/it]
+{'loss': '0.008492', 'grad_norm': '0.00426', 'learning_rate': '1.111e-05', 'epoch': '10'}
+{'eval_loss': '0.07401', 'eval_macro_f1': '0.9797', 'eval_runtime': '1.476', 'eval_samples_per_second': '1923', 'eval_steps_per_second': '8.133', 'epoch': '10'}
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  1.16it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  1.16it/s]
+{'loss': '0.007671', 'grad_norm': '0.005399', 'learning_rate': '1e-05', 'epoch': '11'}
+{'eval_loss': '0.1395', 'eval_macro_f1': '0.9757', 'eval_runtime': '1.76', 'eval_samples_per_second': '1613', 'eval_steps_per_second': '6.82', 'epoch': '11'}
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:03<00:00,  3.80s/it]Writing model shards: 100%|██████████| 1/1 [00:03<00:00,  3.80s/it]
+{'train_runtime': '777.1', 'train_samples_per_second': '370.1', 'train_steps_per_second': '11.58', 'train_loss': '0.1081', 'epoch': '11'}
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:04<00:00,  4.40s/it]Writing model shards: 100%|██████████| 1/1 [00:04<00:00,  4.40s/it]
+  best epoch 6  val macro-F1 0.9815  (recomputed 0.9815)  13.22 min

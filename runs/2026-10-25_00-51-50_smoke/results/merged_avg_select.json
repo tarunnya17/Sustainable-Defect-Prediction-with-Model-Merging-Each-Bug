@@ -1,0 +1,109 @@
+{
+  "model": "merged_avg",
+  "method": "avg",
+  "mergekit_method": "linear",
+  "mergekit_config": {
+    "dtype": "float32",
+    "merge_method": "linear",
+    "modules": {
+      "default": {
+        "slices": [
+          {
+            "sources": [
+              {
+                "layer_range": [
+                  0,
+                  12
+                ],
+                "model": "/u1/users/scb052/Projects/each-bug-class-predictor-merge/runs/2026-10-25_00-51-50_smoke/models/spec_a",
+                "parameters": {
+                  "weight": 0.5
+                }
+              },
+              {
+                "layer_range": [
+                  0,
+                  12
+                ],
+                "model": "/u1/users/scb052/Projects/each-bug-class-predictor-merge/runs/2026-10-25_00-51-50_smoke/models/spec_b",
+                "parameters": {
+                  "weight": 0.5
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "selected": {},
+  "best_val_macro_f1": 0.2117,
+  "val": {
+    "accuracy": 0.35333333333333333,
+    "macro_precision": 0.3471264367816092,
+    "macro_recall": 0.35333333333333333,
+    "macro_f1": 0.21165501165501163,
+    "macro_auc": 0.6346,
+    "per_class": {
+      "A": {
+        "precision": 0.3413793103448276,
+        "recall": 0.99,
+        "f1": 0.5076923076923077,
+        "auc": 0.704775,
+        "support": 100
+      },
+      "B": {
+        "precision": 0.7,
+        "recall": 0.07,
+        "f1": 0.12727272727272726,
+        "auc": 0.625175,
+        "support": 100
+      },
+      "Other": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "auc": 0.57385,
+        "support": 100
+      }
+    },
+    "confusion": [
+      [
+        99,
+        1,
+        0
+      ],
+      [
+        93,
+        7,
+        0
+      ],
+      [
+        98,
+        2,
+        0
+      ]
+    ]
+  },
+  "grid": [
+    {
+      "val_macro_f1": 0.2117
+    }
+  ],
+  "sanity_check_spec_a_alone": {
+    "ta": {
+      "same_predictions": true,
+      "max_abs_prob_diff": 0.0
+    },
+    "ties": {
+      "same_predictions": true,
+      "max_abs_prob_diff": 0.0
+    },
+    "dare_ties": {
+      "same_predictions": true,
+      "max_abs_prob_diff": 0.0
+    }
+  },
+  "seed": 42,
+  "minutes": 0.19
+}

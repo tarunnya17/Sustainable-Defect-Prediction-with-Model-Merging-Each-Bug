@@ -1,0 +1,112 @@
+{
+  "model": "merged_avg",
+  "method": "avg",
+  "mergekit_method": "linear",
+  "mergekit_config": {
+    "dtype": "float32",
+    "merge_method": "linear",
+    "modules": {
+      "default": {
+        "slices": [
+          {
+            "sources": [
+              {
+                "layer_range": [
+                  0,
+                  12
+                ],
+                "model": "/u1/users/scb052/Projects/each-bug-class-predictor-merge/runs/2026-10-26_10-11-03_k95/models/spec_a",
+                "parameters": {
+                  "weight": 0.5
+                }
+              },
+              {
+                "layer_range": [
+                  0,
+                  12
+                ],
+                "model": "/u1/users/scb052/Projects/each-bug-class-predictor-merge/runs/2026-10-26_10-11-03_k95/models/spec_b",
+                "parameters": {
+                  "weight": 0.5
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "selected": {},
+  "best_val_macro_f1": 0.9273,
+  "val": {
+    "accuracy": 0.9358703312191684,
+    "macro_precision": 0.9518434724979611,
+    "macro_recall": 0.9088850503376883,
+    "macro_f1": 0.9272920955313783,
+    "macro_auc": 0.9848947616221829,
+    "per_class": {
+      "A": {
+        "precision": 0.9945652173913043,
+        "recall": 0.8420245398773006,
+        "f1": 0.9119601328903655,
+        "auc": 0.9890238494827654,
+        "support": 652
+      },
+      "B": {
+        "precision": 0.9494290375203915,
+        "recall": 0.8885496183206106,
+        "f1": 0.917981072555205,
+        "auc": 0.9742475688264278,
+        "support": 655
+      },
+      "Other": {
+        "precision": 0.9115361625821877,
+        "recall": 0.9960809928151535,
+        "f1": 0.9519350811485643,
+        "auc": 0.9914128665573555,
+        "support": 1531
+      }
+    },
+    "confusion": [
+      [
+        549,
+        25,
+        78
+      ],
+      [
+        3,
+        582,
+        70
+      ],
+      [
+        0,
+        6,
+        1525
+      ]
+    ]
+  },
+  "grid": [
+    {
+      "val_macro_f1": 0.9273
+    }
+  ],
+  "sanity_check_spec_a_alone": {
+    "ta": {
+      "max_abs_weight_diff": 9.313225746154785e-10,
+      "same_predictions": true,
+      "max_abs_prob_diff": 0.06403389036878415
+    },
+    "ties": {
+      "max_abs_weight_diff": 9.313225746154785e-10,
+      "same_predictions": true,
+      "max_abs_prob_diff": 0.06403389036878415
+    },
+    "dare_ties": {
+      "max_abs_weight_diff": 9.313225746154785e-10,
+      "same_predictions": true,
+      "max_abs_prob_diff": 0.06403389036878415
+    }
+  },
+  "seed": 42,
+  "minutes": 0.22
+}

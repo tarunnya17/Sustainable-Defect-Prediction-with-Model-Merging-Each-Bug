@@ -1,0 +1,13 @@
+joint: train 600 {'A': 200, 'B': 200, 'Other': 200}  val 300  input edit  key share 0.8
+Map:   0%|          | 0/600 [00:00<?, ? examples/s]Map: 100%|██████████| 600/600 [00:00<00:00, 3420.38 examples/s]Map: 100%|██████████| 600/600 [00:00<00:00, 3363.78 examples/s]
+Map:   0%|          | 0/300 [00:00<?, ? examples/s]Map: 100%|██████████| 300/300 [00:00<00:00, 4714.54 examples/s]
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 5782.19it/s]
+{'loss': '1.104', 'grad_norm': '1.402', 'learning_rate': '1.176e-05', 'epoch': '1'}
+{'eval_loss': '1.094', 'eval_macro_f1': '0.3008', 'eval_runtime': '0.5368', 'eval_samples_per_second': '558.9', 'eval_steps_per_second': '3.726', 'epoch': '1'}
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:04<00:00,  4.50s/it]Writing model shards: 100%|██████████| 1/1 [00:04<00:00,  4.50s/it]
+{'loss': '1.09', 'grad_norm': '1.075', 'learning_rate': '5.882e-07', 'epoch': '2'}
+{'eval_loss': '1.088', 'eval_macro_f1': '0.4109', 'eval_runtime': '0.545', 'eval_samples_per_second': '550.5', 'eval_steps_per_second': '3.67', 'epoch': '2'}
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:04<00:00,  4.59s/it]Writing model shards: 100%|██████████| 1/1 [00:04<00:00,  4.59s/it]
+{'train_runtime': '15.21', 'train_samples_per_second': '78.91', 'train_steps_per_second': '2.499', 'train_loss': '1.097', 'epoch': '2'}
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:01<00:00,  1.94s/it]Writing model shards: 100%|██████████| 1/1 [00:01<00:00,  1.94s/it]
+  best epoch 2  val macro-F1 0.4109  (recomputed 0.4109)  0.38 min

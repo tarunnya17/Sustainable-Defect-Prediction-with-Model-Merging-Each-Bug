@@ -1,0 +1,15 @@
+2026-10-25 14:19:25  run runs/2026-10-25_14-19-25_k50_smoke  GPU 1  input edit  key share 0.5  from stage 1 --smoke
+2026-10-25 14:19:25  stage 3: train_spec_a
+  best epoch 2  val macro-F1 0.3841  (recomputed 0.3841)  0.41 min
+2026-10-25 14:19:59  stage 3: train_spec_b
+  best epoch 1  val macro-F1 0.3007  (recomputed 0.3007)  0.3 min
+2026-10-25 14:20:27  stage 3: train_joint
+  best epoch 2  val macro-F1 0.4109  (recomputed 0.4109)  0.35 min
+2026-10-25 14:21:00  stage 4: merge
+avg: chose {}  val macro-F1 0.3107  (1 merges)
+ta: chose {'lambda': 0.5}  val macro-F1 0.3107  (2 merges)
+ties: chose {'density': 0.5, 'lambda': 1.0}  val macro-F1 0.3191  (1 merges)
+dare_ties: chose {'density': 0.5, 'lambda': 1.0}  val macro-F1 0.2149  (1 merges)
+2026-10-25 14:22:24  stage 5: evaluate
+2026-10-25 14:29:24  stage 6: report
+2026-10-25 14:29:33  finished: tables in runs/2026-10-25_14-19-25_k50_smoke/summary.md

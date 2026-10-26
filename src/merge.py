@@ -1,0 +1,181 @@
+"""Merge Specialist A and Specialist B with mergekit, choosing each method's settings on validation.
+
+The specialists come from train.py's label-skewed split: each trained on its own rows (mostly its
+own class), and together they saw exactly the joint model's rows.
+
+All merging is done by mergekit (`run_merge`, architecture RobertaForSequenceClassification).
+Task vectors: tau_A = theta_A - theta_base, tau_B = theta_B - theta_base (theta_base = models/base).
+
+  avg        mergekit `linear`, weights 0.5 / 0.5: plain weight average (= TA with lambda 0.5)
+  ta         mergekit `task_arithmetic`: base + lambda * (tau_A + tau_B)
+  ties       mergekit `ties`: per tensor keep the top `density` share of |tau| entries of each task
+             vector, elect the sign of their sum, average the entries that agree (normalize: true),
+             then base + lambda * that
+  dare_ties  mergekit `dare_ties`: per tensor drop entries at random (keep share `density`), rescale
+             the rest to the same L1 norm, then the same sign election and disjoint mean as TIES
+             (normalize: true, so TIES and DARE-TIES differ only in how entries are dropped)
+
+The 3-class head is frozen and identical in both specialists, so its task vector is 0 and every
+method returns the base head unchanged (checked). That shared head is the merged model's head.
+
+Per method, each grid point is merged into a scratch folder and scored on the validation rows
+(macro-F1, 3 classes, the same rule as early stopping); ties go to the first grid point. The
+best setting is merged again into <run>/models/merged_<method>/ and must give the same
+validation score (checks that DARE's random drop is reproducible with the fixed seed).
+Test rows are never loaded here.
+
+Checks before merging: each method applied to Specialist A alone (lambda 1, density 1) must
+give back Specialist A's validation predictions.
+
+Writes  <run>/models/merged_<method>/                 merged model (+ mergekit_config.yml)
+        <run>/results/merged_<method>_select.json     grid, chosen setting, validation metrics
+        <run>/results/task_vectors.json               norms, cosines and sign conflicts of tau_A, tau_B, tau_joint
+
+Usage:  .venv/bin/python src/merge.py --run-dir runs/<time> [--methods avg ta ties dare_ties] [--smoke]
+"""
+import argparse
+import itertools
+import json
+import shutil
+import time
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import torch
+import yaml
+from mergekit.config import MergeConfiguration
+from mergekit.merge import run_merge
+from mergekit.options import MergeOptions
+from safetensors.torch import load_file
+from transformers import AutoTokenizer
+
+from common import (BASE, CLASSES, ROOT, SEED, head_state, load_model, load_split, macro_f1, metrics,
+                    pick_gpu, predict_proba, set_seed, tokenized, write_json)
+
+TA_LAMBDAS = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]
+TIES_DENSITIES = [0.1, 0.2, 0.3, 0.5, 0.7, 1.0]
+DARE_DENSITIES = [0.1, 0.3, 0.5, 0.7, 0.9]
+TIES_LAMBDAS = [0.5, 0.75, 1.0, 1.25, 1.5, 2.0]
+GRIDS = {
+    "avg": [{}],
+    "ta": [{"lambda": l} for l in TA_LAMBDAS],
+    "ties": [{"density": d, "lambda": l} for d, l in itertools.product(TIES_DENSITIES, TIES_LAMBDAS)],
+    "dare_ties": [{"density": d, "lambda": l} for d, l in itertools.product(DARE_DENSITIES, TIES_LAMBDAS)],
+}
+SMOKE_GRIDS = {"avg": [{}], "ta": [{"lambda": 0.5}, {"lambda": 1.0}],
+               "ties": [{"density": 0.5, "lambda": 1.0}], "dare_ties": [{"density": 0.5, "lambda": 1.0}]}
+MERGEKIT = {"ta": "task_arithmetic", "ties": "ties", "dare_ties": "dare_ties"}
+NORMALIZE = {"ta": False, "ties": True, "dare_ties": True}
+
+
+def merge_config(method: str, params: dict, models: list[Path]) -> MergeConfiguration:
+    """The mergekit configuration (same content as a mergekit YAML file)."""
+    if method == "avg":
+        cfg = {"merge_method": "linear", "dtype": "float32",
+               "models": [{"model": str(m), "parameters": {"weight": 1 / len(models)}} for m in models]}
+    else:
+        model_params = {"weight": 1.0} | ({"density": params["density"]} if "density" in params else {})
+        cfg = {"merge_method": MERGEKIT[method], "base_model": str(BASE), "dtype": "float32",
+               "models": [{"model": str(m), "parameters": dict(model_params)} for m in models],
+               "parameters": {"lambda": params["lambda"], "normalize": NORMALIZE[method]}}
+    return MergeConfiguration.model_validate(cfg)
+
+
+def do_merge(cfg: MergeConfiguration, out: Path) -> None:
+    shutil.rmtree(out, ignore_errors=True)
+    run_merge(cfg, str(out), MergeOptions(cuda=True, random_seed=SEED, quiet=True, copy_tokenizer=True),
+              config_source=cfg.to_yaml())
+
+
+def task_vector_stats(run: Path) -> dict:
+    """Size and direction of the encoder task vectors (diagnostic, plain torch)."""
+    base = load_file(BASE / "model.safetensors")
+    keys = [k for k in base if k.startswith("roberta.") and base[k].is_floating_point()]
+    tau = {}
+    for m in ["spec_a", "spec_b", "joint"]:
+        w = load_file(run / "models" / m / "model.safetensors")
+        tau[m] = torch.cat([(w[k] - base[k]).flatten().double() for k in keys])
+    cos = lambda a, b: float(a @ b / (a.norm() * b.norm()))
+    a, b = tau["spec_a"], tau["spec_b"]
+    both = (a != 0) & (b != 0)
+    return {"encoder_tensors": len(keys), "encoder_params": int(a.numel()),
+            "norm": {m: float(t.norm()) for m, t in tau.items()},
+            "cos_A_B": cos(a, b), "cos_A_joint": cos(a, tau["joint"]), "cos_B_joint": cos(b, tau["joint"]),
+            "cos_A+B_joint": cos(a + b, tau["joint"]),
+            "sign_conflict_share_A_B": float(((torch.sign(a) != torch.sign(b)) & both).sum() / both.sum())}
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--run-dir", required=True, type=Path)
+    ap.add_argument("--methods", nargs="*", default=list(GRIDS), choices=list(GRIDS))
+    ap.add_argument("--smoke", action="store_true")
+    args = ap.parse_args()
+    run = args.run_dir if args.run_dir.is_absolute() else ROOT / args.run_dir
+    settings = json.loads((run / "results" / "spec_a_train.json").read_text())["settings"]
+    pick_gpu()
+    set_seed(SEED)
+    grids = SMOKE_GRIDS if args.smoke else GRIDS
+
+    tok = AutoTokenizer.from_pretrained(BASE)
+    val_df = load_split("val", settings["input"], args.smoke)
+    val_ds, y = tokenized(val_df, tok), val_df.y.to_numpy()
+    specs = [run / "models" / "spec_a", run / "models" / "spec_b"]
+    head0 = head_state(load_model(BASE))
+    scratch = run / "scratch" / "merge"
+
+    def score(path: Path) -> np.ndarray:
+        model = load_model(path)
+        assert all(torch.equal(v, head0[k]) for k, v in head_state(model).items()), f"{path}: head changed"
+        return predict_proba(model, val_ds, tok, run / "scratch")
+
+    write_json(run / "results" / "task_vectors.json", task_vector_stats(run))
+
+    # Check: each method on Specialist A alone gives back Specialist A. base + (theta_A - base) is not
+    # always exactly theta_A in float32 (~1e-9 round-off), and bf16 inference can magnify that on a
+    # borderline row, so the check is: same weights within 1e-6 and the same predicted class on every
+    # validation row. The largest probability difference is recorded for information.
+    stored = pd.read_parquet(run / "results" / "spec_a_val.parquet")[[f"p_{c}" for c in CLASSES]].to_numpy()
+    spec_a = load_file(specs[0] / "model.safetensors")
+    checks = {}
+    for method in ["ta", "ties", "dare_ties"]:
+        do_merge(merge_config(method, {"lambda": 1.0, "density": 1.0} if method != "ta" else {"lambda": 1.0},
+                              specs[:1]), scratch)
+        merged = load_file(scratch / "model.safetensors")
+        prob = score(scratch)
+        checks[method] = {
+            "max_abs_weight_diff": max(float((merged[k] - v).abs().max()) for k, v in spec_a.items()
+                                       if v.is_floating_point()),
+            "same_predictions": bool((prob.argmax(1) == stored.argmax(1)).all()),
+            "max_abs_prob_diff": float(np.abs(prob - stored).max())}
+        assert checks[method]["max_abs_weight_diff"] < 1e-6 and checks[method]["same_predictions"], checks
+    print("check, each method on spec_a alone:", checks)
+
+    for method in args.methods:
+        t0 = time.time()
+        grid = []
+        for params in grids[method]:
+            do_merge(merge_config(method, params, specs), scratch)
+            f1 = round(macro_f1(y, score(scratch).argmax(1)), 4)
+            grid.append(params | {"val_macro_f1": f1})
+            print(f"  {method} {params}: val macro-F1 {f1}", flush=True)
+        best = max(grid, key=lambda r: r["val_macro_f1"])    # ties: first in grid order
+        params = {k: v for k, v in best.items() if k != "val_macro_f1"}
+        cfg = merge_config(method, params, specs)
+        out = run / "models" / f"merged_{method}"
+        do_merge(cfg, out)
+        prob = score(out)
+        val_m = metrics(y, prob)
+        assert round(val_m["macro_f1"], 4) == best["val_macro_f1"], "re-merge gives a different model"
+        write_json(run / "results" / f"merged_{method}_select.json", {
+            "model": f"merged_{method}", "method": method, "mergekit_method": cfg.merge_method,
+            "mergekit_config": yaml.safe_load(cfg.to_yaml()), "selected": params,
+            "best_val_macro_f1": best["val_macro_f1"], "val": val_m, "grid": grid,
+            "sanity_check_spec_a_alone": checks, "seed": SEED, "minutes": round((time.time() - t0) / 60, 2)})
+        print(f"{method}: chose {params}  val macro-F1 {best['val_macro_f1']}  ({len(grid)} merges)")
+    shutil.rmtree(scratch, ignore_errors=True)
+
+
+if __name__ == "__main__":
+    main()

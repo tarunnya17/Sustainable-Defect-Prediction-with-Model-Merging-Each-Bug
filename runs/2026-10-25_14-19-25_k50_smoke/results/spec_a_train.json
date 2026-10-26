@@ -1,0 +1,96 @@
+{
+  "model": "spec_a",
+  "settings": {
+    "model": "spec_a",
+    "run_dir": "runs/2026-10-25_14-19-25_k50_smoke",
+    "key_share": 0.5,
+    "input": "edit",
+    "epochs": 20,
+    "patience": 5,
+    "lr": 2e-05,
+    "batch_size": 32,
+    "weight_decay": 0.01,
+    "warmup": 0.1,
+    "smoke": true,
+    "epochs_run": 2,
+    "seed": 42,
+    "base": "models/base",
+    "max_len": 256,
+    "eval_batch": 256,
+    "head": "shared, frozen",
+    "optimizer": "adamw_torch_fused"
+  },
+  "train_rows": {
+    "A": 100,
+    "B": 100,
+    "Other": 100
+  },
+  "rows": {
+    "train": 300,
+    "val": 300
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "step": 10,
+      "train_loss": 1.1161,
+      "val_macro_f1": 0.2903
+    },
+    {
+      "epoch": 2,
+      "step": 20,
+      "train_loss": 1.1066,
+      "val_macro_f1": 0.3841
+    }
+  ],
+  "best_epoch": 2,
+  "best_val_macro_f1": 0.3841,
+  "val": {
+    "accuracy": 0.4033333333333333,
+    "macro_precision": 0.396799581418474,
+    "macro_recall": 0.4033333333333333,
+    "macro_f1": 0.38411501618222493,
+    "macro_auc": 0.5169916666666666,
+    "per_class": {
+      "A": {
+        "precision": 0.4267515923566879,
+        "recall": 0.67,
+        "f1": 0.5214007782101168,
+        "auc": 0.6046750000000001,
+        "support": 100
+      },
+      "B": {
+        "precision": 0.421875,
+        "recall": 0.27,
+        "f1": 0.32926829268292684,
+        "auc": 0.5049,
+        "support": 100
+      },
+      "Other": {
+        "precision": 0.34177215189873417,
+        "recall": 0.27,
+        "f1": 0.3016759776536313,
+        "auc": 0.4414,
+        "support": 100
+      }
+    },
+    "confusion": [
+      [
+        67,
+        13,
+        20
+      ],
+      [
+        41,
+        27,
+        32
+      ],
+      [
+        49,
+        24,
+        27
+      ]
+    ]
+  },
+  "minutes": 0.41
+}

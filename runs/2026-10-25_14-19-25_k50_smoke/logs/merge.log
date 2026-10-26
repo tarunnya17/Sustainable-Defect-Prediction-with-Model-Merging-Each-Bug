@@ -1,0 +1,24 @@
+Map:   0%|          | 0/300 [00:00<?, ? examples/s]Map: 100%|██████████| 300/300 [00:00<00:00, 2501.83 examples/s]Map: 100%|██████████| 300/300 [00:00<00:00, 2457.42 examples/s]
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 17886.35it/s]
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 5144.31it/s]
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 6576.14it/s]
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 2345.08it/s]
+check, each method on spec_a alone: {'ta': {'max_abs_weight_diff': 1.4551915228366852e-11, 'same_predictions': True, 'max_abs_prob_diff': 0.00010950761431066658}, 'ties': {'max_abs_weight_diff': 1.4551915228366852e-11, 'same_predictions': True, 'max_abs_prob_diff': 0.00010950761431066658}, 'dare_ties': {'max_abs_weight_diff': 1.4551915228366852e-11, 'same_predictions': True, 'max_abs_prob_diff': 0.00010950761431066658}}
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 5103.12it/s]
+  avg {}: val macro-F1 0.3107
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 4830.85it/s]
+avg: chose {}  val macro-F1 0.3107  (1 merges)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 14668.46it/s]
+  ta {'lambda': 0.5}: val macro-F1 0.3107
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 6435.19it/s]
+  ta {'lambda': 1.0}: val macro-F1 0.1667
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 5121.75it/s]
+ta: chose {'lambda': 0.5}  val macro-F1 0.3107  (2 merges)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 5067.11it/s]
+  ties {'density': 0.5, 'lambda': 1.0}: val macro-F1 0.3191
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 2665.73it/s]
+ties: chose {'density': 0.5, 'lambda': 1.0}  val macro-F1 0.3191  (1 merges)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 5426.71it/s]
+  dare_ties {'density': 0.5, 'lambda': 1.0}: val macro-F1 0.2149
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 5821.00it/s]
+dare_ties: chose {'density': 0.5, 'lambda': 1.0}  val macro-F1 0.2149  (1 merges)

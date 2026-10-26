@@ -1,0 +1,12 @@
+# Environment and caches (rebuild with uv, see CLAUDE.md)
+.venv/
+.cache/
+__pycache__/
+
+# Model weights and per-run scratch (large; regenerate with src/run_pilot.sh)
+models/
+runs/*/models/
+runs/*/checkpoints/
+runs/*/scratch/
+runs/*/pipeline.pid
+*.safetensors

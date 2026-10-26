@@ -1,0 +1,128 @@
+{
+  "model": "merged_dare_ties",
+  "method": "dare_ties",
+  "mergekit_method": "dare_ties",
+  "mergekit_config": {
+    "base_model": "/u1/users/scb052/Projects/each-bug-class-predictor-merge/models/base",
+    "dtype": "float32",
+    "merge_method": "dare_ties",
+    "modules": {
+      "default": {
+        "slices": [
+          {
+            "sources": [
+              {
+                "layer_range": [
+                  0,
+                  12
+                ],
+                "model": "/u1/users/scb052/Projects/each-bug-class-predictor-merge/runs/2026-10-25_00-51-50_smoke/models/spec_a",
+                "parameters": {
+                  "density": 0.5,
+                  "weight": 1.0
+                }
+              },
+              {
+                "layer_range": [
+                  0,
+                  12
+                ],
+                "model": "/u1/users/scb052/Projects/each-bug-class-predictor-merge/runs/2026-10-25_00-51-50_smoke/models/spec_b",
+                "parameters": {
+                  "density": 0.5,
+                  "weight": 1.0
+                }
+              },
+              {
+                "layer_range": [
+                  0,
+                  12
+                ],
+                "model": "/u1/users/scb052/Projects/each-bug-class-predictor-merge/models/base"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "parameters": {
+      "lambda": 1.0,
+      "normalize": true
+    }
+  },
+  "selected": {
+    "density": 0.5,
+    "lambda": 1.0
+  },
+  "best_val_macro_f1": 0.1667,
+  "val": {
+    "accuracy": 0.3333333333333333,
+    "macro_precision": 0.1111111111111111,
+    "macro_recall": 0.3333333333333333,
+    "macro_f1": 0.16666666666666666,
+    "macro_auc": 0.6868833333333333,
+    "per_class": {
+      "A": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "auc": 0.7212500000000001,
+        "support": 100
+      },
+      "B": {
+        "precision": 0.3333333333333333,
+        "recall": 1.0,
+        "f1": 0.5,
+        "auc": 0.68405,
+        "support": 100
+      },
+      "Other": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "auc": 0.65535,
+        "support": 100
+      }
+    },
+    "confusion": [
+      [
+        0,
+        100,
+        0
+      ],
+      [
+        0,
+        100,
+        0
+      ],
+      [
+        0,
+        100,
+        0
+      ]
+    ]
+  },
+  "grid": [
+    {
+      "density": 0.5,
+      "lambda": 1.0,
+      "val_macro_f1": 0.1667
+    }
+  ],
+  "sanity_check_spec_a_alone": {
+    "ta": {
+      "same_predictions": true,
+      "max_abs_prob_diff": 0.0
+    },
+    "ties": {
+      "same_predictions": true,
+      "max_abs_prob_diff": 0.0
+    },
+    "dare_ties": {
+      "same_predictions": true,
+      "max_abs_prob_diff": 0.0
+    }
+  },
+  "seed": 42,
+  "minutes": 0.26
+}

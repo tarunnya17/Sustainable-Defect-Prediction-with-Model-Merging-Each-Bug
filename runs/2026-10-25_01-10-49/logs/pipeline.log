@@ -1,0 +1,18 @@
+2026-10-25 01:10:49  run runs/2026-10-25_01-10-49  GPU 1  input edit  emphasis 3  from stage 1 
+2026-10-25 01:10:49  stage 3: train_spec_a
+  best epoch 6  val macro-F1 0.9815  (recomputed 0.9815)  13.22 min
+2026-10-25 01:24:12  stage 3: train_spec_b
+  best epoch 11  val macro-F1 0.9851  (recomputed 0.9851)  19.62 min
+2026-10-25 01:44:01  stage 3: train_joint
+  best epoch 5  val macro-F1 0.9801  (recomputed 0.9801)  11.94 min
+2026-10-25 01:56:09  stage 4: merge
+FAILED: merge, see runs/2026-10-25_01-10-49/logs/merge.log
+2026-10-25 01:57:42  run runs/2026-10-25_01-10-49  GPU 1  input edit  emphasis 3  from stage 4 
+2026-10-25 01:57:42  stage 4: merge
+avg: chose {}  val macro-F1 0.9843  (1 merges)
+ta: chose {'lambda': 0.6}  val macro-F1 0.9887  (10 merges)
+ties: chose {'density': 0.5, 'lambda': 1.0}  val macro-F1 0.9898  (36 merges)
+dare_ties: chose {'density': 0.9, 'lambda': 1.0}  val macro-F1 0.9884  (30 merges)
+2026-10-25 02:07:30  stage 5: evaluate
+2026-10-25 02:19:08  stage 6: report
+2026-10-25 02:19:19  finished: tables in runs/2026-10-25_01-10-49/summary.md

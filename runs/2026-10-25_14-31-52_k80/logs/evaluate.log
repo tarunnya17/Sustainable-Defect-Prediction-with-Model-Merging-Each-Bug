@@ -1,0 +1,28 @@
+Map:   0%|          | 0/7615 [00:00<?, ? examples/s]Map:  13%|█▎        | 1000/7615 [00:00<00:00, 7396.93 examples/s]Map:  39%|███▉      | 3000/7615 [00:00<00:00, 8470.98 examples/s]Map:  53%|█████▎    | 4000/7615 [00:00<00:00, 7055.77 examples/s]Map:  66%|██████▌   | 5000/7615 [00:00<00:00, 4694.55 examples/s]Map:  79%|███████▉  | 6000/7615 [00:01<00:00, 4798.37 examples/s]Map:  92%|█████████▏| 7000/7615 [00:01<00:00, 4739.09 examples/s]Map: 100%|██████████| 7615/7615 [00:01<00:00, 4528.18 examples/s]Map: 100%|██████████| 7615/7615 [00:01<00:00, 5074.97 examples/s]
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 16875.28it/s]
+base: test macro-F1 0.1107
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 6185.88it/s]
+spec_a: test macro-F1 0.9340
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 5075.95it/s]
+spec_b: test macro-F1 0.9491
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 8226.05it/s]
+joint: test macro-F1 0.9669
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 3923.03it/s]
+merged_avg: test macro-F1 0.9388
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 2831.88it/s]
+merged_ta: test macro-F1 0.9505
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 3032.46it/s]
+merged_ties: test macro-F1 0.9527
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 5816.42it/s]
+merged_dare_ties: test macro-F1 0.9521
+majority          acc 0.5849  macro-P 0.1950  macro-R 0.3333  macro-F1 0.2460 [0.243, 0.2488]  macro-AUC 0.5000
+tfidf             acc 0.7136  macro-P 0.6802  macro-R 0.6147  macro-F1 0.6374 [0.6245, 0.6498]  macro-AUC 0.8536
+base              acc 0.1992  macro-P 0.0664  macro-R 0.3333  macro-F1 0.1107 [0.1066, 0.1148]  macro-AUC 0.4918
+spec_a            acc 0.9472  macro-P 0.9503  macro-R 0.9238  macro-F1 0.9340 [0.9274, 0.9401]  macro-AUC 0.9903
+spec_b            acc 0.9555  macro-P 0.9666  macro-R 0.9347  macro-F1 0.9491 [0.9435, 0.9542]  macro-AUC 0.9871
+joint             acc 0.9708  macro-P 0.9774  macro-R 0.9579  macro-F1 0.9669 [0.9624, 0.9714]  macro-AUC 0.9922
+merged_avg        acc 0.9476  macro-P 0.9615  macro-R 0.9207  macro-F1 0.9388 [0.9324, 0.9446]  macro-AUC 0.9774
+merged_ta         acc 0.9578  macro-P 0.9635  macro-R 0.9396  macro-F1 0.9505 [0.9451, 0.9556]  macro-AUC 0.9841
+merged_ties       acc 0.9594  macro-P 0.9667  macro-R 0.9416  macro-F1 0.9527 [0.9476, 0.9576]  macro-AUC 0.9873
+merged_dare_ties  acc 0.9589  macro-P 0.9655  macro-R 0.9415  macro-F1 0.9521 [0.9471, 0.9571]  macro-AUC 0.9874
+ensemble          acc 0.9571  macro-P 0.9652  macro-R 0.9373  macro-F1 0.9495 [0.9441, 0.9549]  macro-AUC 0.9934
