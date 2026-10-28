@@ -3,7 +3,7 @@
 Can two CodeBERT **specialists**, each trained mostly on one bug class, be **weight-merged** (task arithmetic, TIES, DARE-TIES) into a model that matches a **jointly trained** model? Data: ManySStuBs4J (full dataset, cleaned by the sibling project `../merge-defect-pred`).
 
 Reports:
-- `reports/label_skew_report.md`: current design (label-skewed split); `reports/key_share_comparison.md`: 80% vs. 50% control.
+- `reports/label_skew_report.md`: current design (label-skewed split), key shares 50% / 80% / 95%; `reports/key_share_comparison.md`: the three runs on the same test rows.
 - `reports/pilot_report.md`: first design (loss-weighted specialists), superseded; its code is in `runs/2026-10-25_01-10-49/code/`.
 - Data counts: `reports/data_summary.md`.
 
@@ -104,7 +104,9 @@ Reports:
   - 50%: specialists 0.948 / 0.961, ensemble 0.961, headline DARE-TIES 0.968 → vs joint +0.001 [−0.003, +0.004]; TA / TIES 0.970
   - skew cost for the headline merge (80% − 50%): −0.015 [−0.019, −0.011]; the loss is mostly B → Other
   - caveats: single seed; the 50% specialists differ by 0.013 from each other; the 50% specialists and the joint model hit the 20-epoch limit; merges have lower AUC than joint (cause open)
-- [ ] 95% share (user's choice, 2026-10-26): `runs/2026-10-26_10-11-03_k95/`, started 10:11 on GPU 0. Then:
-  - run `compare_runs.py --runs <k95> <k80> <k50>` (50% last, as the reference);
-  - add the results to `reports/label_skew_report.md`.
-- [ ] Still open (report §7): 3 seeds per share (~7 h); split by project. Also possible: `INPUT=buggy`.
+- [x] 95% share (user's choice, 2026-10-26): `runs/2026-10-26_10-11-03_k95/` (65 min). Added to the comparison (run as `compare_runs.py --runs <k95> <k80> <k50>`, 50% last as the reference) and to the report.
+  - Test macro-F1: specialists 0.879 / 0.934, ensemble 0.940, headline TIES 0.927.
+  - Headline vs joint −0.040 [−0.046, −0.034]; vs ensemble −0.013 [−0.019, −0.007]; vs the better specialist −0.006 [−0.012, −0.000].
+  - Plain average 0.884 (near Specialist A). Specialist A with 296 B rows: B recall 0.61.
+  - cos(τ_A, τ_B): 0.40 / 0.21 / 0.13 at 50 / 80 / 95%.
+- [ ] **Decide with the user** (report §7): 3 seeds per share (~10 h, or ~7 h for 80% + 95%); split by project; RegMean (not in mergekit; authors' code). Also possible: `INPUT=buggy`.
