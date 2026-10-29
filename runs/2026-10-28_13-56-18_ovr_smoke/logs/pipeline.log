@@ -1,0 +1,17 @@
+2026-10-28 13:56:18  run runs/2026-10-28_13-56-18_ovr_smoke  GPU 0  input edit  neg ratio 1  from stage 1 --smoke
+2026-10-28 13:56:18  stage 3: train_spec_a
+  best epoch 2  val own_auc 0.6422  (recomputed 0.6422)  0.2 min
+  claims (calibrated p >= 0.5) per true class: {'A': 0.0, 'B': 0.0, 'Other': 0.0}
+2026-10-28 13:56:36  stage 3: train_spec_b
+  best epoch 2  val own_auc 0.6107  (recomputed 0.6107)  0.16 min
+  claims (calibrated p >= 0.5) per true class: {'A': 0.0, 'B': 0.0, 'Other': 0.0}
+2026-10-28 13:56:52  stage 3: train_joint
+  best epoch 2  val macro_f1 0.4109  (recomputed 0.4109)  0.18 min
+2026-10-28 13:57:09  stage 4: merge
+avg: chose {}  val macro-F1 0.1667  (1 merges)
+ta: chose {'lambda': 0.5}  val macro-F1 0.1667  (2 merges)
+ties: chose {'density': 0.5, 'lambda': 1.0}  val macro-F1 0.1667  (1 merges)
+dare_ties: chose {'density': 0.5, 'lambda': 1.0}  val macro-F1 0.1667  (1 merges)
+2026-10-28 13:57:53  stage 5: evaluate
+2026-10-28 14:01:24  stage 6: report
+2026-10-28 14:01:30  finished: tables in runs/2026-10-28_13-56-18_ovr_smoke/summary.md

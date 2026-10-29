@@ -1,15 +1,18 @@
 # each-bug-class-predictor-merge
 
-Can two CodeBERT **specialists**, each trained mostly on one bug class, be **weight-merged** (task arithmetic, TIES, DARE-TIES) into a model that matches a **jointly trained** model? Data: ManySStuBs4J (full dataset, cleaned by the sibling project `../merge-defect-pred`).
+Can two CodeBERT **specialists**, each trained only to recognise its own bug type, be **weight-merged** (task arithmetic, TIES, DARE-TIES) into one model that classifies the defect, and how close does it get to a **jointly trained** model? Data: ManySStuBs4J (full dataset, cleaned by the sibling project `../merge-defect-pred`).
+
+**Branch `method/per-class-specialist`** (since 2026-10-28): one-vs-rest specialists. Branch `main` keeps the label-skewed design and its runs.
 
 Reports:
-- `reports/label_skew_report.md`: current design (label-skewed split), key shares 50% / 80% / 95%; `reports/key_share_comparison.md`: the three runs on the same test rows.
+- `reports/ovr_specialists_report.md`: this branch's design (one-vs-rest specialists), written after its first full run.
+- `reports/label_skew_report.md`: label-skewed design (on `main`), key shares 50% / 80% / 95%; `reports/key_share_comparison.md`: the three runs on the same test rows.
 - `reports/pilot_report.md`: first design (loss-weighted specialists), superseded; its code is in `runs/2026-10-25_01-10-49/code/`.
 - Data counts: `reports/data_summary.md`.
 
-## Design (decided by the user, 2026-10-25; don't reopen unless the user asks)
+## Design (decided by the user, 2026-10-28; don't reopen unless the user asks)
 
-- **One 3-class task for every model:**
+- **The final task has 3 classes:**
 
   | Label | Meaning |
   |---|---|
@@ -18,16 +21,27 @@ Reports:
   | 2 = Other | the other 11 bug types |
 
   The 3 declaration types were already dropped by the sibling's data cleaning.
-- **Three models, same 3 labels, plain cross-entropy; the specialists differ only in their training rows.** This is the **label-skewed split** (user's choice, 2026-10-25), the standard design of RegMean (Jin et al., ICLR 2023) and Git Re-Basin §5.4 (Ainsworth et al., ICLR 2023):
-  - Specialist A: `key_share` (80%) of the A rows, the rest of the B rows, half of Other.
-  - Specialist B: `key_share` of the B rows, the rest of the A rows, the other half of Other.
-  - Joint baseline: all training rows (= the two specialists' rows together).
-  - Per-class seeded row split (`common.specialist_rows`, sklearn `train_test_split`); Other is stratified by bug type.
-  - The control is `key_share` 0.5 (random halves, no specialisation).
-  - It replaced the first design (same rows, loss weights ×3), which acted like a model soup.
-- **Merge** the two specialists' encoders (TA, TIES, DARE-TIES) and use a compatible 3-class head.
-- Evaluate the merged models, the specialists, the joint model and the **ensemble** (mean of the two specialists' probabilities) on the **same untouched test set**: accuracy, precision, recall, F1, AUC.
-  - Headline merge = the method with the best **validation** macro-F1 (`common.headline_merge`).
+- **One-vs-rest specialists** (user's choice, 2026-10-28, after a literature check). Each specialist only learns "is this bug my type?":
+  - Specialist A: every A training row ("mine") plus as many other rows ("not mine"). Specialist B: the same for B.
+  - The "not mine" rows are drawn by `common.ovr_rows` (sklearn `train_test_split`, stratified by bug type, seed 42). Their real types are never used in training.
+  - Negatives may overlap between specialists, which is unavoidable once every type has a specialist.
+  - **Why "not mine" rows:** without them a specialist learns "everything is mine". This happened in the sibling's step 9 (merged 0.43 vs joint 0.97). FedAwS (ICML 2020) and FedOV (ICLR 2023) report the same; the fix is FedOV's "unknown" class.
+  - Loss: binary cross-entropy on the specialist's **own** head output only (A: output 0, B: output 1). Early stopping on own-class validation AUC.
+  - **k = 2 only for now** (user, 2026-10-28). A third specialist, or all 13 types, comes later.
+- **Joint baseline:** all training rows, 3 labels, softmax cross-entropy. Unchanged from `main`, so it is bit-identical to the label-skew runs' joint model.
+- **Merge** the two specialists' encoders (mergekit: average, TA, TIES, DARE-TIES). All models share the frozen 3-output head.
+  - The merged model reads outputs 0 and 1 in one forward pass. `common.combine_ovr` turns them into 3 classes:
+    - Platt-calibrate each output on validation (`common.fit_platt`, sklearn);
+    - p_Other = (1 − p_A)(1 − p_B);
+    - normalise; prediction = argmax.
+  - Merge settings are chosen on validation macro-F1. Headline merge = the best on validation (`common.headline_merge`).
+- **Evaluate** on the same untouched test set:
+  - accuracy, precision, recall, F1 and AUC for the joint model, the merges and the **ensemble** (both specialists run separately, same rule; the bound for a merge);
+  - each specialist alone as a binary detector, including its claim rate on other classes' rows.
+- **Checks fixed before the first full run** (in `src/report.py`):
+  - G1: own-class validation AUC ≥ the joint model's − 0.01.
+  - G2: each specialist claims ≤ 10% of every other class's validation rows.
+  - G3: headline merge test macro-F1 ≥ ensemble − 0.02.
 - **Use existing libraries** for each task (user request):
   - mergekit for merging;
   - HF `Trainer` with `EarlyStoppingCallback` for training;
@@ -40,8 +54,8 @@ Reports:
 - **Input:** `text_edit` = buggy line with `<bug>` markers, ±3 context lines, and `<fix> fixed node </fix>`.
   - `--input buggy` / `INPUT=buggy` uses the buggy side only.
   - The sibling's step 7 showed that buggy-only input caps method-call classes near 0.47 macro-F1.
-- **Key share:** `--key-share` / `KEY_SHARE` (default 0.8, allowed range [0.5, 1)). One run per share; runs are named `runs/<time>_k80`, `_k50`.
-- **Head:** one 3-class head made once in `models/base/` (seed 42) and **frozen** in all models. Only the encoder trains, so the merged encoder fits that same head.
+- **Negative ratio:** `--neg-ratio` / `NEG_RATIO` (default 1): "not mine" rows per own-class row. Runs are named `runs/<time>_ovr` (`_ovr_n2` for ratio 2).
+- **Head:** one 3-output head made once in `models/base/` (seed 42) and **frozen** in all models. Only the encoder trains, so the merged encoder fits that same head. Specialists train only their own output; output 2 (Other) is trained only by the joint model.
 - **Split:**
   - test = source fold 0;
   - validation = the first of 10 `StratifiedGroupKFold` parts of the other folds that has no split group above 5% of the pool;
@@ -52,16 +66,16 @@ Reports:
 
 | Path | What |
 |---|---|
-| `src/common.py` | Paths, labels, `load_split`, `specialist_rows` (label-skewed split), `tokenized`, `predict_proba` (Trainer), `metrics` (sklearn), `bootstrap_ci` (scipy), `headline_merge`, `pick_gpu` |
+| `src/common.py` | Paths, labels, `load_split`, `ovr_rows` ("mine" + "not mine" rows), `tokenized`, `predict_logits` / `predict_proba` (Trainer), `fit_platt` + `combine_ovr` (two one-vs-rest scores → 3 classes), `specialist_metrics`, `metrics` (sklearn), `bootstrap_ci` (scipy), `headline_merge`, `pick_gpu` |
 | `src/prepare_data.py` | `data/pilot.parquet`: 3-class `y` and the one `split` column every script uses |
 | `src/make_base.py` | `models/base/`: CodeBERT + 8 marker tokens (ids 50265–50272), embedding resized once, 3-class head |
-| `src/train.py` | `--model spec_a\|spec_b\|joint --key-share`: HF Trainer with the model's own CE loss, early stopping on val macro-F1 |
-| `src/merge.py` | mergekit `run_merge`: `linear` (avg), `task_arithmetic`, `ties`, `dare_ties`; grid chosen on validation; sanity checks |
-| `src/evaluate.py` | **Only script that reads the test rows.** All models + ensemble + majority + TF-IDF baselines, bootstrap CIs, paired Δ vs joint and vs ensemble |
-| `src/report.py` | Markdown tables of one run → `<run>/summary.md` |
-| `src/compare_runs.py` | Runs with different key shares on the same test rows (reads `test_probs.parquet`, not the data); asserts the joint models are identical → `reports/key_share_comparison.md` |
-| `src/run_pilot.sh` | Whole pipeline on one free GPU; `KEY_SHARE=0.8\|0.5`; `SMOKE=1` tiny check; `RUN=… FROM=<1-6>` resumes |
-| `runs/<time>_k<share>/` | One folder per run: `models/` (weights, large), `results/*.json`, `results/test_probs.parquet`, `logs/`, `summary.md` |
+| `src/train.py` | `--model spec_a\|spec_b\|joint --neg-ratio`: HF Trainer; specialists: own-output BCE via `compute_loss_func`, early stopping on own-class AUC, Platt fitted on validation; joint: the model's own CE, early stopping on val macro-F1 |
+| `src/merge.py` | mergekit `run_merge`: `linear` (avg), `task_arithmetic`, `ties`, `dare_ties`; grid chosen on calibrated validation macro-F1; sanity checks |
+| `src/evaluate.py` | **Only script that reads the test rows.** Joint, ensemble, merges, majority + TF-IDF baselines, bootstrap CIs, paired Δ vs joint and vs ensemble; specialists as binary detectors; uncalibrated scores |
+| `src/report.py` | Markdown tables of one run → `<run>/summary.md`, with checks G1–G3 |
+| `src/compare_runs.py` | Label-skew runs only (from `main`; reads `key_share`); not used on this branch |
+| `src/run_pilot.sh` | Whole pipeline on one free GPU; `NEG_RATIO=1`; `SMOKE=1` tiny check; `RUN=… FROM=<1-6>` resumes |
+| `runs/<time>_ovr/` | One folder per run: `models/` (weights, large), `results/*.json`, `results/test_probs.parquet`, `logs/`, `summary.md`. The `_k*` folders are label-skew runs from `main` |
 
 ## Setup
 
@@ -81,8 +95,11 @@ Reports:
 
 ## Conventions
 
-- Shared lab machine: use **one** free GPU and run jobs one after another (`run_pilot.sh` picks the least used GPU and refuses if it is busy). Check `nvidia-smi` first.
-- Run detached: `setsid nohup bash src/run_pilot.sh > /dev/null 2>&1 &`. Both shares, one after the other: `setsid nohup bash -c 'KEY_SHARE=0.8 bash src/run_pilot.sh && KEY_SHARE=0.5 bash src/run_pilot.sh' > /dev/null 2>&1 &`.
+- Shared lab machine: use **one** GPU and run jobs one after another. Check `nvidia-smi` first.
+  - The GPUs are rarely idle, so **don't wait for an idle one** (user, 2026-10-28).
+  - `run_pilot.sh` and `common.pick_gpu` take the GPU with the most free memory and refuse only below `MIN_FREE` = 20,000 MiB.
+  - A run on a shared GPU is slower but gives the same results.
+- Run detached: `setsid nohup bash src/run_pilot.sh > /dev/null 2>&1 &`. Several runs one after the other: `setsid nohup bash -c 'bash src/run_pilot.sh && NEG_RATIO=2 bash src/run_pilot.sh' > /dev/null 2>&1 &`.
 - Stop a run with `kill -- -$(cat runs/<time>/pipeline.pid)`. The file holds the process group, so this also stops a chained launch.
 - `SEED = 42`. Scripts run as `.venv/bin/python src/<script>.py` and use `ROOT = Path(__file__).resolve().parents[1]`.
 - Test rows are read only by `evaluate.py`. Every choice (early stopping, merge λ / density) is made on validation.
@@ -109,4 +126,23 @@ Reports:
   - Headline vs joint −0.040 [−0.046, −0.034]; vs ensemble −0.013 [−0.019, −0.007]; vs the better specialist −0.006 [−0.012, −0.000].
   - Plain average 0.884 (near Specialist A). Specialist A with 296 B rows: B recall 0.61.
   - cos(τ_A, τ_B): 0.40 / 0.21 / 0.13 at 50 / 80 / 95%.
-- [ ] **Decide with the user** (report §7): 3 seeds per share (~10 h, or ~7 h for 80% + 95%); split by project; RegMean (not in mergekit; authors' code). Also possible: `INPUT=buggy`.
+- Label-skew options still open on `main` (report §7): 3 seeds per share; split by project; RegMean; `INPUT=buggy`.
+
+**Branch `method/per-class-specialist`:**
+- [x] 2026-10-28: literature check. Sources: sibling step 9; FedAwS; FedOV; CWE-specific detectors (arXiv 2408.02329); ZipIt!; MagMax; Chitale et al. 2023; routing vs merging (arXiv 2603.03535).
+  - User chose one-vs-rest specialists with a 1:1 "not mine" sample, k = 2.
+  - Code changed in `common`, `train`, `merge`, `evaluate`, `report`, `run_pilot.sh`. CPU checks pass (row counts, combine rule).
+- [x] Smoke run `runs/2026-10-28_13-56-18_ovr_smoke/` passes end to end (5 min).
+  - Its scores mean nothing (2 epochs, 400 rows; weak specialists, so everything is predicted Other).
+  - Its joint model's validation macro-F1 (0.4109) equals the label-skew smoke run's, as expected.
+  - One report-column bug was fixed afterwards and its summary regenerated.
+- [x] Full run `runs/2026-10-28_14-01-30_ovr/` (81 min, shared GPU 1), written up in `reports/ovr_specialists_report.md`.
+  - The joint model is bit-identical to all three label-skew runs' (test 0.967).
+  - G1 pass (own-class val AUC A 0.999, B 0.991). G2 pass (claims ≤ 4.6% of other types' val rows).
+  - Test macro-F1: ensemble 0.930; headline TIES 0.909 (density 0.2, λ 2.0, at the grid edge); DARE-TIES 0.916; TA 0.908; average 0.814.
+  - Headline vs joint −0.058 [−0.065, −0.051]; vs ensemble −0.020 [−0.028, −0.014] → **G3 FAIL**, borderline (threshold −0.02).
+  - Merges lose by not claiming (B → Other 291, A → Other 92). The ensemble loses by over-claiming (Other → B 219; Specialist B test F1 0.863).
+  - Calibration adds 0.03–0.15 to every merge, nothing to the ensemble. cos(τ_A, τ_B) = 0.07.
+  - vs label-skew headline merges (same test rows): −0.058 (50%), −0.043 (80%), −0.018 (95%).
+- [ ] **Decide with the user** (report §10): `NEG_RATIO=2`; wider TIES λ grid; k = 3; positive-unlabeled variant; 3 seeds.
+- Later: a third specialist (k = 3); a positive-unlabeled variant (the "not mine" pool unlabeled, may contain own class); all 13 types.

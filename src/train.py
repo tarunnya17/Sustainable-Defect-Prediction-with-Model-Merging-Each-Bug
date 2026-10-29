@@ -1,28 +1,31 @@
 """Fine-tune one of the three models from models/base/ with Hugging Face Trainer.
 
-  --model spec_a   Specialist A: --key-share (default 80%) of the A rows, the rest of the B rows,
-                   half of the Other rows
-  --model spec_b   Specialist B: --key-share of the B rows, the rest of the A rows, the other half
-                   of the Other rows
-  --model joint    Joint baseline: all training rows
+  --model spec_a   Specialist A, one-vs-rest: "is this bug DIFFERENT_METHOD_SAME_ARGS?"
+  --model spec_b   Specialist B, one-vs-rest: "is this bug CHANGE_IDENTIFIER?"
+  --model joint    Joint baseline: all training rows, 3 labels (A, B, Other)
 
-This is the label-skewed split of RegMean (Jin et al., ICLR 2023) and Git Re-Basin (Ainsworth et
-al., ICLR 2023), made by common.specialist_rows: the two specialists' rows don't overlap and
-together are the joint model's rows. --key-share 0.5 gives random halves (no specialisation),
-the control. All three models learn the same 3 labels with the model's own cross-entropy loss:
-the data, not the loss, makes the specialists. Everything else is identical: same optimiser and
-schedule, batch order from seed 42, same validation rows, same early-stopping rule (validation
-macro-F1, patience 5).
+A specialist trains on every row of its own class ("mine") plus --neg-ratio x that many other
+rows ("not mine"), drawn by common.ovr_rows (seeded, stratified by bug type). Their real types
+are never used: the loss is binary cross-entropy on the specialist's OWN head output only
+(A: output 0, B: output 1), so each specialist only learns to recognise its own class. Without
+the "not mine" rows a specialist learns "everything is mine" (sibling project, step 9).
+Specialists stop early on their own-class validation AUC; afterwards a Platt calibration of
+their own output is fitted on validation (common.fit_platt), used by evaluate.py's ensemble.
 
-The 3-class head saved in models/base/ is frozen in every model (only the encoder trains),
+The joint model is trained exactly as before: the model's own 3-class cross-entropy on all rows,
+early stopping on validation macro-F1. Everything else is identical for the three models: same
+optimiser and schedule, batch order from seed 42, same validation rows, patience 5.
+
+The 3-output head saved in models/base/ is frozen in every model (only the encoder trains),
 so after merging the encoders the same head fits all of them.
 
 Test rows are never loaded here. Writes into the run folder:
   <run>/models/<model>/                 best-epoch weights + tokenizer
-  <run>/results/<model>_train.json      settings, training rows per class, per-epoch history, best epoch
-  <run>/results/<model>_val.parquet     validation probabilities (used by merge.py's checks)
+  <run>/results/<model>_train.json      settings, training rows per class, history, best epoch,
+                                        validation metrics (specialists: + Platt parameters, claim rates)
+  <run>/results/<model>_val.parquet     validation logits (used by merge.py's checks)
 
-Usage:  .venv/bin/python src/train.py --model spec_a --run-dir runs/<time> [--key-share 0.8]
+Usage:  .venv/bin/python src/train.py --model spec_a --run-dir runs/<time> [--neg-ratio 1]
                                       [--input edit|buggy] [--smoke]
 """
 import argparse
@@ -33,20 +36,23 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import torch
+import torch.nn.functional as F
+from scipy.special import softmax
+from sklearn.metrics import roc_auc_score
 from transformers import (AutoTokenizer, DataCollatorWithPadding, EarlyStoppingCallback, Trainer,
                           TrainingArguments)
 
-from common import (BASE, CLASSES, MAX_LEN, MODELS, ROOT, SEED, EVAL_BATCH, head_state, load_model,
-                    load_split, macro_f1, metrics, pick_gpu, predict_proba, set_seed, specialist_rows,
-                    tokenized, write_json)
+from common import (BASE, CLASSES, MAX_LEN, MODELS, OWN, ROOT, SEED, EVAL_BATCH, fit_platt, head_state,
+                    load_model, load_split, macro_f1, metrics, ovr_rows, pick_gpu, predict_logits, set_seed,
+                    specialist_metrics, tokenized, write_json)
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", required=True, choices=MODELS)
     ap.add_argument("--run-dir", required=True, type=Path)
-    ap.add_argument("--key-share", type=float, default=0.8,
-                    help="share of its own class each specialist gets (0.5 = random halves); joint ignores it")
+    ap.add_argument("--neg-ratio", type=float, default=1.0,
+                    help="'not mine' rows per own-class row (specialists only; joint ignores it)")
     ap.add_argument("--input", choices=["edit", "buggy"], default="edit")
     ap.add_argument("--epochs", type=int, default=20)
     ap.add_argument("--patience", type=int, default=5)
@@ -56,19 +62,19 @@ def main() -> None:
     ap.add_argument("--warmup", type=float, default=0.1)
     ap.add_argument("--smoke", action="store_true", help="tiny data and 2 epochs, for the end-to-end check")
     args = ap.parse_args()
-    if not 0.5 <= args.key_share < 1:
-        ap.error("--key-share must be in [0.5, 1)")
     run = args.run_dir if args.run_dir.is_absolute() else ROOT / args.run_dir
     epochs = 2 if args.smoke else args.epochs
+    own = OWN.get(args.model)                     # None for the joint model
+    metric = "macro_f1" if own is None else "own_auc"
 
     pick_gpu()
     set_seed(SEED)
     t0 = time.time()
-    train_df = specialist_rows(load_split("train", args.input, args.smoke), args.model, args.key_share)
+    train_df = ovr_rows(load_split("train", args.input, args.smoke), args.model, args.neg_ratio)
     val_df = load_split("val", args.input, args.smoke)
     train_rows = dict(zip(CLASSES, np.bincount(train_df.y, minlength=len(CLASSES)).tolist()))
-    print(f"{args.model}: train {len(train_df)} {train_rows}  val {len(val_df)}  input {args.input}  "
-          f"key share {args.key_share}")
+    print(f"{args.model}: train {len(train_df)} {train_rows}  val {len(val_df)}  input {args.input}"
+          + ("" if own is None else f"  own class {CLASSES[own]}  neg ratio {args.neg_ratio}"))
 
     tok = AutoTokenizer.from_pretrained(BASE)
     train_ds, val_ds = tokenized(train_df, tok), tokenized(val_df, tok)
@@ -76,8 +82,14 @@ def main() -> None:
     head0 = head_state(model)
     model.classifier.requires_grad_(False)   # shared head stays exactly as in models/base
 
+    def own_bce(outputs, labels, num_items_in_batch=None):
+        """Specialist loss: is this row my class? Only the specialist's own output is trained."""
+        return F.binary_cross_entropy_with_logits(outputs.logits[:, own].float(), (labels == own).float())
+
     def compute_metrics(p):
-        return {"macro_f1": macro_f1(p.label_ids, p.predictions.argmax(1))}
+        if own is None:
+            return {"macro_f1": macro_f1(p.label_ids, p.predictions.argmax(1))}
+        return {"own_auc": float(roc_auc_score(p.label_ids == own, p.predictions[:, own]))}
 
     ckpt = run / "checkpoints" / args.model
     targs = TrainingArguments(
@@ -86,12 +98,12 @@ def main() -> None:
         weight_decay=args.weight_decay, warmup_steps=args.warmup, lr_scheduler_type="linear",
         max_grad_norm=1.0, bf16=True, seed=SEED, data_seed=SEED,
         eval_strategy="epoch", save_strategy="epoch", logging_strategy="epoch",
-        load_best_model_at_end=True, metric_for_best_model="macro_f1", greater_is_better=True,
+        load_best_model_at_end=True, metric_for_best_model=metric, greater_is_better=True,
         save_total_limit=2, save_only_model=True, report_to="none", disable_tqdm=True,
         dataloader_num_workers=2)
     trainer = Trainer(model=model, args=targs, train_dataset=train_ds, eval_dataset=val_ds,
                       data_collator=DataCollatorWithPadding(tok), processing_class=tok,
-                      compute_metrics=compute_metrics,
+                      compute_loss_func=None if own is None else own_bce, compute_metrics=compute_metrics,
                       callbacks=[EarlyStoppingCallback(early_stopping_patience=args.patience)])
     trainer.train()
 
@@ -101,36 +113,50 @@ def main() -> None:
     trainer.save_model(str(out))
     shutil.rmtree(ckpt, ignore_errors=True)
 
-    # Validation probabilities of the best epoch (merge.py compares against these).
-    val_prob = predict_proba(model, val_ds, tok, run / "scratch")
-    val_m = metrics(val_df.y.to_numpy(), val_prob)
+    # Validation logits of the best epoch (merge.py compares against these).
+    val_z = predict_logits(model, val_ds, tok, run / "scratch")
+    y = val_df.y.to_numpy()
     (run / "results").mkdir(parents=True, exist_ok=True)
-    pd.DataFrame({"y": val_df.y, **{f"p_{c}": val_prob[:, k] for k, c in enumerate(CLASSES)}}).to_parquet(
+    pd.DataFrame({"y": y, **{f"z_{c}": val_z[:, k] for k, c in enumerate(CLASSES)}}).to_parquet(
         run / "results" / f"{args.model}_val.parquet", index=False)
+    extra = {}
+    if own is None:
+        val_m = metrics(y, softmax(val_z, axis=1))
+        recomputed = val_m["macro_f1"]
+    else:
+        extra["platt"] = fit_platt(val_z[:, own], y == own)
+        val_m = specialist_metrics(val_z[:, own], y, own, extra["platt"])
+        recomputed = val_m["auc"]
 
     logs = trainer.state.log_history
     history = [{"epoch": round(h["epoch"]), "step": h["step"], "train_loss": round(h["loss"], 4)}
                for h in logs if "loss" in h]
     for h in logs:
-        if "eval_macro_f1" in h:
-            next(e for e in history if e["step"] == h["step"])["val_macro_f1"] = round(h["eval_macro_f1"], 4)
+        if f"eval_{metric}" in h:
+            next(e for e in history if e["step"] == h["step"])[f"val_{metric}"] = round(h[f"eval_{metric}"], 4)
     best_step = int(trainer.state.best_model_checkpoint.rsplit("-", 1)[1])
     result = {
         "model": args.model,
         "settings": vars(args) | {"run_dir": str(run.relative_to(ROOT)), "epochs_run": len(history),
                                   "seed": SEED, "base": str(BASE.relative_to(ROOT)), "max_len": MAX_LEN,
-                                  "eval_batch": EVAL_BATCH, "head": "shared, frozen", "optimizer": targs.optim},
+                                  "eval_batch": EVAL_BATCH, "head": "shared, frozen", "optimizer": targs.optim,
+                                  "loss": "3-class cross-entropy" if own is None else f"binary CE on output {own}"},
+        "own_class": None if own is None else CLASSES[own],
         "train_rows": train_rows,
         "rows": {"train": len(train_df), "val": len(val_df)},
         "history": history,
         "best_epoch": next(e["epoch"] for e in history if e["step"] == best_step),
-        "best_val_macro_f1": round(trainer.state.best_metric, 4),
+        "val_metric": metric,
+        "best_val": round(trainer.state.best_metric, 4),
         "val": val_m,
+        **extra,
         "minutes": round((time.time() - t0) / 60, 2),
     }
     write_json(run / "results" / f"{args.model}_train.json", result)
-    print(f"  best epoch {result['best_epoch']}  val macro-F1 {result['best_val_macro_f1']}  "
-          f"(recomputed {val_m['macro_f1']:.4f})  {result['minutes']} min")
+    print(f"  best epoch {result['best_epoch']}  val {metric} {result['best_val']}  "
+          f"(recomputed {recomputed:.4f})  {result['minutes']} min")
+    if own is not None:
+        print(f"  claims (calibrated p >= 0.5) per true class: {val_m['claim_rate']}")
 
 
 if __name__ == "__main__":

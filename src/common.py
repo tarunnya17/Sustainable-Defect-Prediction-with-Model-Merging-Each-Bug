@@ -1,8 +1,10 @@
-"""Shared paths, labels, data loading, the specialists' training rows, inference and metrics.
+"""Shared paths, labels, data loading, the specialists' training rows, inference, the rule that
+turns two one-vs-rest scores into one 3-class answer, and metrics.
 
 Every script imports from here, so all models are loaded, scored and measured by the
 same code. Libraries do the work: Hugging Face `datasets` (tokenising), `transformers`
-(`Trainer` for training and inference), scikit-learn (row split, metrics), SciPy (bootstrap).
+(`Trainer` for training and inference), scikit-learn (row sampling, Platt scaling, metrics),
+SciPy (bootstrap).
 """
 import json
 import os
@@ -22,8 +24,9 @@ os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
 
 import torch  # noqa: E402
 from datasets import Dataset  # noqa: E402
-from scipy.special import softmax  # noqa: E402
+from scipy.special import expit, softmax  # noqa: E402
 from scipy.stats import bootstrap  # noqa: E402
+from sklearn.linear_model import LogisticRegression  # noqa: E402
 from sklearn.metrics import (accuracy_score, confusion_matrix, f1_score,  # noqa: E402
                              precision_recall_fscore_support, roc_auc_score)
 from sklearn.model_selection import train_test_split  # noqa: E402
@@ -44,6 +47,7 @@ TEXT = {"edit": "text_edit", "buggy": "text"}  # --input -> data column
 MAX_LEN = 256
 EVAL_BATCH = 256
 MODELS = ["spec_a", "spec_b", "joint"]
+OWN = {"spec_a": 0, "spec_b": 1}               # each specialist's own class = its own head output
 MERGED = ["merged_avg", "merged_ta", "merged_ties", "merged_dare_ties"]
 LOC =["projectName", "fixCommitSHA1", "bugFilePath", "bugLineNum", "bugNodeStartChar"]
 N_BOOT = 1000                                  # bootstrap resamples of the test rows
@@ -58,16 +62,17 @@ def set_seed(seed: int = SEED) -> None:
     torch.backends.cudnn.benchmark = False
 
 
-def pick_gpu() -> None:
-    """Shared lab machine: use ONE GPU, the least busy one, unless one is set already."""
+def pick_gpu(min_free: int = 20000) -> None:
+    """Shared lab machine: use ONE GPU, the one with the most free memory (then the lowest load),
+    unless one is set already. Refuses if it has less than min_free MiB free."""
     if "CUDA_VISIBLE_DEVICES" in os.environ:
         return
-    out = subprocess.run(["nvidia-smi", "--query-gpu=index,memory.used", "--format=csv,noheader,nounits"],
-                         capture_output=True, text=True, check=True).stdout
-    gpu, used = min((tuple(map(int, line.split(","))) for line in out.strip().splitlines()),
-                    key=lambda t: t[1])
-    if used > 1000:
-        raise SystemExit(f"No free GPU (least used GPU {gpu} has {used} MiB in use).")
+    out = subprocess.run(["nvidia-smi", "--query-gpu=index,memory.free,utilization.gpu",
+                          "--format=csv,noheader,nounits"], capture_output=True, text=True, check=True).stdout
+    gpu, free, _ = min((tuple(map(int, line.split(","))) for line in out.strip().splitlines()),
+                       key=lambda t: (-t[1], t[2]))
+    if free < min_free:
+        raise SystemExit(f"No GPU with {min_free} MiB free (best: GPU {gpu}, {free} MiB free).")
     os.environ["CUDA_VISIBLE_DEVICES"] = str(gpu)
 
 
@@ -82,26 +87,22 @@ def load_split(split: str, input: str = "edit", smoke: bool = False) -> pd.DataF
     return df.assign(text=df[TEXT[input]])
 
 
-def specialist_rows(df: pd.DataFrame, model: str, key_share: float) -> pd.DataFrame:
-    """Training rows of one model under the label-skewed split (RegMean, Jin et al., ICLR 2023;
-    Git Re-Basin, Ainsworth et al., ICLR 2023). Per class, a seeded random split of the rows:
-      A rows      key_share to Specialist A, the rest to Specialist B
-      B rows      key_share to Specialist B, the rest to Specialist A
-      Other rows  half to each, stratified by bug type (both see the same mix of the 11 types)
-    Every row goes to exactly one specialist, so the two parts don't overlap and together are
-    all rows: the joint model's training data. Rows keep their file order."""
+def ovr_rows(df: pd.DataFrame, model: str, neg_ratio: float = 1.0) -> pd.DataFrame:
+    """Training rows of one model. joint: all rows. A specialist: every row of its own class ("mine")
+    plus round(neg_ratio x that many) other rows ("not mine"), drawn with a seeded split stratified by
+    bug type. Without such rows a specialist learns "everything is mine" (sibling project, step 9;
+    FedOV, Diao et al., ICLR 2023). The negatives' real types are never used in training: the loss
+    only sees y == own class. Rows keep their file order."""
     if model == "joint":
         return df
-    part = pd.Series("", index=df.index)
-    for k, (owner, other, share) in enumerate([("spec_a", "spec_b", key_share),     # A
-                                               ("spec_b", "spec_a", key_share),     # B
-                                               ("spec_a", "spec_b", 0.5)]):         # Other
-        rows = df[df.y == k]
-        own, rest = train_test_split(rows.index, train_size=share, random_state=SEED,
-                                     stratify=rows.label if k == 2 else None)
-        part.loc[own], part.loc[rest] = owner, other
-    assert (part != "").all(), "a row was given to no specialist"
-    return df[part == model].reset_index(drop=True)
+    own = OWN[model]
+    pos, pool = df.index[df.y == own], df[df.y != own]
+    n_neg = round(neg_ratio * len(pos))
+    assert 0 < n_neg < len(pool), f"--neg-ratio {neg_ratio} asks for {n_neg} of {len(pool)} other rows"
+    neg, _ = train_test_split(pool.index, train_size=n_neg, random_state=SEED, stratify=pool.label)
+    rows = df.loc[pos.union(neg)].reset_index(drop=True)
+    assert (rows.y == own).sum() == len(pos) and len(rows) == len(pos) + n_neg
+    return rows
 
 
 def tokenized(df: pd.DataFrame, tok) -> Dataset:
@@ -116,12 +117,46 @@ def eval_args(out_dir: Path) -> TrainingArguments:
                              report_to="none", disable_tqdm=True, dataloader_num_workers=2, seed=SEED)
 
 
-def predict_proba(model, ds: Dataset, tok, scratch: Path) -> np.ndarray:
-    """Class probabilities (rows x 3) of a model on a tokenised dataset."""
+def predict_logits(model, ds: Dataset, tok, scratch: Path) -> np.ndarray:
+    """Raw head outputs (rows x 3) of a model on a tokenised dataset."""
     trainer = Trainer(model=model, args=eval_args(scratch), data_collator=DataCollatorWithPadding(tok),
                       processing_class=tok)
-    logits = trainer.predict(ds).predictions
-    return softmax(logits.astype(np.float64), axis=1)
+    return trainer.predict(ds).predictions.astype(np.float64)
+
+
+def predict_proba(model, ds: Dataset, tok, scratch: Path) -> np.ndarray:
+    """Class probabilities (rows x 3, softmax) of a model on a tokenised dataset."""
+    return softmax(predict_logits(model, ds, tok, scratch), axis=1)
+
+
+def fit_platt(z: np.ndarray, is_class: np.ndarray) -> list[float]:
+    """Platt scaling: [coef, intercept] of a logistic regression of "is this class" on one logit,
+    fitted on validation rows. It also undoes the specialists' 1:1 training balance."""
+    lr = LogisticRegression().fit(z.reshape(-1, 1), is_class.astype(int))
+    return [float(lr.coef_[0, 0]), float(lr.intercept_[0])]
+
+
+def platt(z: np.ndarray, params: list[float] | None) -> np.ndarray:
+    """P(is this class) from a logit; params None = plain sigmoid (no calibration)."""
+    return expit(z if params is None else params[0] * z + params[1])
+
+
+def combine_ovr(z_a: np.ndarray, z_b: np.ndarray, platt_a=None, platt_b=None) -> np.ndarray:
+    """Two one-vs-rest scores -> 3-class probabilities (rows x 3): p_A, p_B and
+    p_Other = (1 - p_A)(1 - p_B) ("neither claims it"), normalised to sum to 1. argmax = prediction."""
+    p_a, p_b = platt(z_a, platt_a), platt(z_b, platt_b)
+    p = np.stack([p_a, p_b, (1 - p_a) * (1 - p_b)], axis=1)
+    return p / p.sum(axis=1, keepdims=True)
+
+
+def specialist_metrics(z: np.ndarray, y: np.ndarray, own: int, params: list[float]) -> dict:
+    """One specialist as a binary detector of its own class: AUC of its logit, precision / recall / F1
+    at calibrated p >= 0.5, and the share of each true class's rows it claims (calibrated p >= 0.5).
+    On other classes' rows that share should be near 0; "everything is mine" shows as 1."""
+    claims = platt(z, params) >= 0.5
+    p, r, f, _ = precision_recall_fscore_support(y == own, claims, average="binary", zero_division=0)
+    return {"auc": float(roc_auc_score(y == own, z)), "precision": float(p), "recall": float(r), "f1": float(f),
+            "claim_rate": {c: float(claims[y == k].mean()) for k, c in enumerate(CLASSES)}}
 
 
 def load_model(path: Path):

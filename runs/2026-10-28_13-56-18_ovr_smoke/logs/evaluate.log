@@ -1,0 +1,21 @@
+Map:   0%|          | 0/300 [00:00<?, ? examples/s]Map: 100%|██████████| 300/300 [00:00<00:00, 10090.63 examples/s]
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 6238.71it/s]
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 4483.10it/s]
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 4796.16it/s]
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 4884.73it/s]
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 4967.91it/s]
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 4651.54it/s]
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 4408.41it/s]
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 4639.41it/s]
+spec_a: own-class AUC 0.6167  P 0.0000  R 0.0000  F1 0.0000  claims per true class {'A': 0.0, 'B': 0.0, 'Other': 0.0}
+spec_b: own-class AUC 0.5932  P 0.0000  R 0.0000  F1 0.0000  claims per true class {'A': 0.0, 'B': 0.0, 'Other': 0.0}
+majority          acc 0.3333  macro-P 0.1111  macro-R 0.3333  macro-F1 0.1667 [0.1458, 0.1871]  macro-AUC 0.5000
+tfidf             acc 0.5833  macro-P 0.5863  macro-R 0.5833  macro-F1 0.5823 [0.5262, 0.637]  macro-AUC 0.7519
+base              acc 0.3333  macro-P 0.1111  macro-R 0.3333  macro-F1 0.1667 [0.1458, 0.1871]  macro-AUC 0.5024
+joint             acc 0.3900  macro-P 0.4411  macro-R 0.3900  macro-F1 0.3634 [0.3073, 0.413]  macro-AUC 0.5947
+ensemble          acc 0.3333  macro-P 0.1111  macro-R 0.3333  macro-F1 0.1667 [0.1445, 0.1859]  macro-AUC 0.5829
+merged_avg        acc 0.3333  macro-P 0.1111  macro-R 0.3333  macro-F1 0.1667 [0.1445, 0.1859]  macro-AUC 0.5940
+merged_ta         acc 0.3333  macro-P 0.1111  macro-R 0.3333  macro-F1 0.1667 [0.1445, 0.1859]  macro-AUC 0.5940
+merged_ties       acc 0.3333  macro-P 0.1111  macro-R 0.3333  macro-F1 0.1667 [0.1445, 0.1859]  macro-AUC 0.6167
+merged_dare_ties  acc 0.3333  macro-P 0.1111  macro-R 0.3333  macro-F1 0.1667 [0.1445, 0.1859]  macro-AUC 0.6151
+macro-F1 without calibration: {'ensemble': 0.3012, 'merged_avg': 0.1667, 'merged_ta': 0.1667, 'merged_ties': 0.1667, 'merged_dare_ties': 0.195}
