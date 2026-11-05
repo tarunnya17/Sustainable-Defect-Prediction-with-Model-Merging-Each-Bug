@@ -9,6 +9,7 @@ Reports:
 - `reports/label_skew_report.md`: label-skewed design (on `main`), key shares 50% / 80% / 95%; `reports/key_share_comparison.md`: the three runs on the same test rows.
 - `reports/pilot_report.md`: first design (loss-weighted specialists), superseded; its code is in `runs/2026-10-25_01-10-49/code/`.
 - Data counts: `reports/data_summary.md`.
+- Energy measurement with CodeCarbon (draft, not implemented): `reports/energy_plan.md` (full plan), `reports/energy_pipeline.md` (short version with diagrams).
 
 ## Design (decided by the user, 2026-10-28; don't reopen unless the user asks)
 
@@ -146,3 +147,7 @@ Reports:
   - vs label-skew headline merges (same test rows): −0.058 (50%), −0.043 (80%), −0.018 (95%).
 - [ ] **Decide with the user** (report §10): `NEG_RATIO=2`; wider TIES λ grid; k = 3; positive-unlabeled variant; 3 seeds.
 - Later: a third specialist (k = 3); a positive-unlabeled variant (the "not mine" pool unlabeled, may contain own class); all 13 types.
+- [ ] 2026-11-03: energy measurement with CodeCarbon **planned, not implemented** (`reports/energy_plan.md`).
+  - User decisions: measure training cost (joint vs merge route vs ensemble route), inference cost, and the cost of adding a class (projected until k = 3 exists); 3 seeds (42, 43, 44).
+  - Measured runs go on the user's personal PC, which nobody else uses (CodeCarbon always measures the whole GPU; the server's RAPL is root-only).
+  - Still to confirm: carbon intensity source, PUE = 1, embodied emissions excluded, what a seed changes, target venue.
