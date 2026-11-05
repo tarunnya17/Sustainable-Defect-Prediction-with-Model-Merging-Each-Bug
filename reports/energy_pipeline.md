@@ -1,6 +1,6 @@
 # Energy measurement pipeline (CodeCarbon)
 
-**Status: implemented 2026-11-05; nothing measured yet.** Full plan: `reports/energy_plan.md`.
+**Status: implemented and smoke-tested 2026-11-05; the three measured runs started on soarserver-5 at 04:24 that day.** Full plan: `reports/energy_plan.md`.
 
 ## Question
 
@@ -147,4 +147,5 @@ The paper reports:
 
 - **Machine:** soarserver-5; CPU estimated (RAPL root-only); PUE 1 + one row × 1.56; other users: log, flag, rerun.
 - **Kept:** carbon intensity of Saskatchewan via CodeCarbon plus sensitivity values; embodied emissions excluded; a seed changes training order, dropout, the "not mine" draw and DARE's random drop (split and base head fixed); the paper's numbers come from the 3 soarserver-5 runs.
-- **Still open:** target venue; whether the headline is total kWh or GPU kWh (decided after the smoke run shows the split).
+- **Headline:** total kWh with the GPU / CPU / RAM split, plus GPU kWh alone (measured, a lower bound) in the route, inference and adding-a-class tables.
+- **Still open:** target venue.

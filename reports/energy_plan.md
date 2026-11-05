@@ -41,6 +41,8 @@ User decisions (2026-11-05):
 - **CPU energy is estimated** (RAPL is root-only; no request to the admin). Named as a limitation.
 - **PUE 1** in the main numbers ("IT energy only"), plus one CO₂e row × 1.56 (Uptime Institute 2024 average).
 - **Other users: log, flag, rerun** (check E1).
+- **Headline number (after a literature check):** total kWh (GPU measured + CPU and RAM estimated), always with the GPU / CPU / RAM split; the route, inference and adding-a-class tables also give **GPU kWh alone** (measured, a lower bound) and its ratios. Total is what Strubell 2019, Henderson 2020, Wang 2023 and Luccioni 2024 report; GPU only is what Dodge 2022, the BLOOM paper (2023) and ML.ENERGY (2025) report, each calling it an underestimate. In the smoke runs the GPU was about 40% of the total; CPU 30 W and RAM 54 W are near-constant estimates.
+- **Launched with the estimates** (no request to the admin for RAPL or IPMI): seeds 42 (+ benchmark), 43, 44 started on soarserver-5 at 04:24 on 2026-11-05, commit `1aa9276`.
 - The defaults below are **kept**:
   - **Main number:** energy (kWh). CO₂e is derived from it:
     - kWh × the carbon intensity CodeCarbon has for the location (`CC_COUNTRY=CAN`, `CC_REGION=saskatchewan`, the defaults of `run_pilot.sh`: both servers are at USask);
@@ -165,7 +167,7 @@ User decisions (2026-11-05):
    - the smoke run under `strace -f -e trace=%file` opens no path under `/student`.
 2. **Measured runs on soarserver-5:**
    - `.venv` rebuilt there (CLAUDE.md recipe, plus codecarbon), `git clone` from soarserver-1, `models/base/` copied (479 MB, same MD5; `data/pilot.parquet` is in git);
-   - read `machine.json` and the GPU / CPU / RAM split of the smoke run; if the estimated parts dominate, the user decides whether the headline stays total kWh or becomes GPU kWh;
+   - read `machine.json` and the GPU / CPU / RAM split of the smoke run (done: GPU ≈ 40% of the total; the user chose total + a GPU-only column);
    - `SEED=42 BENCH=1`, `SEED=43`, `SEED=44` full runs, chained and detached, launched over SSH and left alone;
    - the user logs in to soarserver-5 (or runs `kinit -R` there) before the results are fetched, because SSH key login needs a valid ticket there;
    - `rsync` each run back without `models/`, then `energy_report.py`;

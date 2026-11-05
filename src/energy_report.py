@@ -15,6 +15,8 @@ Tables
     with each run's ratio to joint and the mean ratio (n = 3 runs: no p-values)
   4 Inference (runs with a benchmark, energy_bench.py): J per 1,000 predictions, total and minus the idle power;
     Mann-Whitney U and Cliff's delta for each pair; break-even number of predictions between routes
+  Headline (user, 2026-11-05): total energy = GPU (measured) + CPU and RAM (CodeCarbon estimates), always with the
+  split; tables 3-5 also give GPU energy alone (measured; a lower bound, as in Dodge et al. 2022) and its ratios.
   5 Adding a class (a projection, labelled as such): one more specialist + one merge stage vs retraining joint
   6 CO2e: kWh x carbon intensity (CodeCarbon's for the location, and fixed values), and x PUE 1.56
 
@@ -149,17 +151,21 @@ def main() -> None:
     out += ["<details><summary>Total kWh per stage and run</summary>", "", md(per_run), "", "</details>", ""]
 
     # 3 Routes ----------------------------------------------------------------------------------------
-    E = [routes(r) for r in runs]
+    E = [routes(r) for r in runs]                  # total energy (headline)
+    G = [routes(r, "gpu_energy") for r in runs]    # GPU energy only (the measured part; a lower bound)
     H = [routes(r, "duration") for r in runs]
     F = [route_f1(r) for r in runs]
-    rows = [{"route": name, "kWh": pm([x[k] for x in E]), "kWh per run": ", ".join(f"{x[k]:.4f}" for x in E),
-             "hours": pm([x[k] / 3600 for x in H], 2),
-             "ratio to joint per run": ", ".join(f"{x[k] / x['joint']:.2f}" for x in E),
-             "mean ratio": f"{np.mean([x[k] / x['joint'] for x in E]):.2f}",
-             "test macro-F1": pm([f[k] for f in F])} for k, name in ROUTES.items()]
+    ratio = lambda X, k: [x[k] / x["joint"] for x in X]
+    rows = [{"route": name, "total kWh": pm([x[k] for x in E]), "total kWh per run": ", ".join(f"{x[k]:.4f}" for x in E),
+             "total ratio to joint per run": ", ".join(f"{v:.2f}" for v in ratio(E, k)),
+             "mean total ratio": f"{np.mean(ratio(E, k)):.2f}",
+             "GPU kWh (measured)": pm([x[k] for x in G]), "mean GPU ratio": f"{np.mean(ratio(G, k)):.2f}",
+             "hours": pm([x[k] / 3600 for x in H], 2), "test macro-F1": pm([f[k] for f in F])}
+            for k, name in ROUTES.items()]
     out += ["## 3 Routes: energy to obtain each 3-class model", "",
             "Headline merge per run: " + ", ".join(f"{r['machine']['seed']}: {r['headline']}" for r in runs) +
-            f". With {len(runs)} runs there are no p-values; the per-run ratios show the spread.", "", md(rows), ""]
+            f". Total = GPU (measured) + CPU and RAM (estimated); GPU only = the measured part, a lower bound. "
+            f"With {len(runs)} runs there are no p-values; the per-run ratios show the spread.", "", md(rows), ""]
 
     # 4 Inference -------------------------------------------------------------------------------------
     bench = [r for r in runs if (r["e"].stage == "bench").any()]
@@ -171,41 +177,51 @@ def main() -> None:
         p_idle = (J_PER_KWH * idle.energy_consumed / idle.duration).mean()
         b = b[b.task != "idle"]
         b["J"] = J_PER_KWH * b.energy_consumed
+        b["J_gpu"] = J_PER_KWH * b.gpu_energy
         b["J_1000"] = 1000 * b.J / b.predictions
         b["J_1000_net"] = 1000 * (b.J - p_idle * b.duration) / b.predictions
+        b["J_1000_gpu"] = 1000 * b.J_gpu / b.predictions
         rows = [{"configuration": CONFIGS[c], "repetitions": len(x), "predictions per repetition": f"{int(x.predictions.iloc[0]):,}",
                  "seconds": pm(x.duration, 1), "J per 1,000 predictions": pm(x.J_1000, 1),
-                 "J per 1,000, minus idle": pm(x.J_1000_net, 1), "mean GPU W": pm(J_PER_KWH * x.gpu_energy / x.duration, 1)}
+                 "J per 1,000, minus idle": pm(x.J_1000_net, 1), "GPU J per 1,000 (measured)": pm(x.J_1000_gpu, 1),
+                 "mean GPU W": pm(J_PER_KWH * x.gpu_energy / x.duration, 1)}
                 for c in CONFIGS if not (x := b[b.task == c]).empty]
         pairs = []
         for a, c in [("joint", "merge"), ("joint", "ensemble"), ("merge", "ensemble"), ("joint", "tfidf")]:
             xa, xc = b[b.task == a].J_1000.to_numpy(), b[b.task == c].J_1000.to_numpy()
             if len(xa) and len(xc):
                 u = mannwhitneyu(xa, xc, alternative="two-sided")
-                pairs.append({"pair": f"{CONFIGS[a]} vs {CONFIGS[c]}", "ratio of means": f"{xc.mean() / xa.mean():.3f}",
+                ga, gc = b[b.task == a].J_1000_gpu.mean(), b[b.task == c].J_1000_gpu.mean()
+                pairs.append({"pair": f"{CONFIGS[a]} vs {CONFIGS[c]}", "ratio of means, total": f"{xc.mean() / xa.mean():.3f}",
+                              "ratio of means, GPU only": f"{gc / ga:.3f}" if ga > 0 else "–",
                               "Mann-Whitney U": f"{u.statistic:.0f}", "p": f"{u.pvalue:.2g}",
                               "Cliff's δ": f"{2 * u.statistic / (len(xa) * len(xc)) - 1:+.2f}"})
-        e_pred = {c: b[b.task == c].J.sum() / b[b.task == c].predictions.sum() for c in ["joint", "merge", "ensemble"]}
+        per_pred = lambda col: {c: b[b.task == c][col].sum() / b[b.task == c].predictions.sum()
+                                for c in ["joint", "merge", "ensemble"]}
+        e_pred, g_pred = per_pred("J"), per_pred("J_gpu")
         E_mean = {k: J_PER_KWH * np.mean([x[k] for x in E]) for k in ROUTES}
-        be = [{"comparison": "Ensemble route vs merge route",
-               "after this many predictions the second is cheaper in total": break_even("ensemble", E_mean, e_pred, "merge")},
-              {"comparison": "Ensemble route vs joint route",
-               "after this many predictions the second is cheaper in total": break_even("ensemble", E_mean, e_pred, "joint")}]
+        G_mean = {k: J_PER_KWH * np.mean([x[k] for x in G]) for k in ROUTES}
+        be = [{"comparison": f"Ensemble route vs {other} route",
+               "after this many predictions the second is cheaper (total energy)": break_even("ensemble", E_mean, e_pred, other),
+               "the same with GPU energy only": break_even("ensemble", G_mean, g_pred, other)}
+              for other in ["merge", "joint"]]
         out += [f"## 4 Inference (run {r['name']}; idle power from {len(idle)} idle blocks: {p_idle:.1f} W)", "",
                 "Validation rows, predicted the way evaluate.py does. \"Minus idle\" subtracts the idle power over the "
                 "block's duration.", "", md(rows), "",
-                "Pairs (J per 1,000 predictions, total; δ > 0: the second uses more):", "", md(pairs), "",
-                "Break-even (mean route energies of table 3, total energy per prediction):", "", md(be), ""]
+                "Pairs (Mann-Whitney U and Cliff's δ on total J per 1,000 predictions; δ > 0: the second uses more):", "",
+                md(pairs), "",
+                "Break-even (mean route energies of table 3, energy per prediction of this table):", "", md(be), ""]
 
     # 5 Adding a class (projection) -------------------------------------------------------------------
-    spec = [np.mean([stage_sum(r, "energy_consumed")[m] for m in ["spec_a", "spec_b"]]) for r in runs]
-    merge = [stage_sum(r, "energy_consumed")["merge"] for r in runs]
-    joint = [stage_sum(r, "energy_consumed")["joint"] for r in runs]
+    def add_class(col: str) -> tuple[list, list]:
+        spec = [np.mean([stage_sum(r, col)[m] for m in ["spec_a", "spec_b"]]) for r in runs]
+        return [s + stage_sum(r, col)["merge"] for s, r in zip(spec, runs)], [stage_sum(r, col)["joint"] for r in runs]
+    (new_t, joint_t), (new_g, joint_g) = add_class("energy_consumed"), add_class("gpu_energy")
     out += ["## 5 Adding a class (projection, not measured)", "",
             "Assumes a third specialist costs the mean of A and B, the merge stage costs the same for k = 3, and a "
             "4-class joint model costs what the 3-class one does. Measured once the k = 3 design exists.", "",
-            md([{"route": "Train one more specialist + merge again", "kWh": pm([s + m for s, m in zip(spec, merge)])},
-                {"route": "Retrain the joint model", "kWh": pm(joint)}]), ""]
+            md([{"route": "Train one more specialist + merge again", "total kWh": pm(new_t), "GPU kWh": pm(new_g)},
+                {"route": "Retrain the joint model", "total kWh": pm(joint_t), "GPU kWh": pm(joint_g)}]), ""]
 
     # 6 CO2e ------------------------------------------------------------------------------------------
     ci = m0["location"]["carbon_intensity_g_per_kwh"]
