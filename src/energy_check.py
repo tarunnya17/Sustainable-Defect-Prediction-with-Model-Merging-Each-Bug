@@ -84,7 +84,7 @@ def main() -> None:
         "driver": pynvml.nvmlSystemGetDriverVersion(), "bf16": torch.cuda.is_bf16_supported(),
         "cpu": {"model": getattr(cpu, "_model", "?"), "threads": psutil.cpu_count(),
                 "cores": psutil.cpu_count(logical=False)},
-        "ram_gb": round(psutil.virtual_memory().total / 1e9, 1),
+        "ram_gib": round(psutil.virtual_memory().total / 2**30, 1),
         "rapl_readable": rapl_readable(),
         "codecarbon": {
             "version": version("codecarbon"), "tracking_mode": "machine",
@@ -114,7 +114,7 @@ def main() -> None:
 
     cc = machine["codecarbon"]
     print(f"{machine['host']}: {', '.join(g['name'] for g in machine['gpus'])} (driver {machine['driver']}), "
-          f"{machine['cpu']['model']} ({machine['cpu']['threads']} threads), {machine['ram_gb']} GB RAM")
+          f"{machine['cpu']['model']} ({machine['cpu']['threads']} threads), {machine['ram_gib']} GiB RAM")
     print(f"  GPU {cc['gpu']}; NVML energy counter works: {all(g['nvml_energy_counter'] for g in machine['gpus'])}")
     print(f"  CPU {cc['cpu']}  (RAPL readable: {machine['rapl_readable']})")
     print(f"  RAM {cc['ram']}")

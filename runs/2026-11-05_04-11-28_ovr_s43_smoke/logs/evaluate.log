@@ -1,0 +1,28 @@
+[codecarbon INFO @ 04:13:46] offline tracker init
+[codecarbon WARNING @ 04:13:46] Multiple instances of codecarbon are allowed to run at the same time.
+[codecarbon WARNING @ 04:13:46] 	RAPL - Permission denied reading RAPL file /sys/class/powercap/intel-rapl/subsystem/intel-rapl:1/intel-rapl:1:0/energy_uj. You can grant read permission with: sudo chmod -R a+r /sys/class/powercap/* (this does not persist across reboots, see https://docs.codecarbon.io/latest/how-to/troubleshooting/#rapl-permission-denied for a permanent setup)
+[codecarbon WARNING @ 04:13:48] No CPU tracking mode found. Falling back on estimation based on TDP for CPU. 
+ Linux OS detected: Please ensure RAPL files exist, and are readable, at /sys/class/powercap/intel-rapl/subsystem to measure CPU
+
+[codecarbon WARNING @ 04:13:48] No CPU tracking mode found. Falling back on CPU load mode.
+Map:   0%|          | 0/300 [00:00<?, ? examples/s]Map: 100%|██████████| 300/300 [00:00<00:00, 6999.29 examples/s]
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  59%|█████▉    | 119/201 [00:00<00:00, 1176.44it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1342.68it/s]
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  67%|██████▋   | 134/201 [00:00<00:00, 1308.79it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1418.48it/s]
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  53%|█████▎    | 106/201 [00:00<00:00, 1050.00it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1219.60it/s]
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  54%|█████▍    | 109/201 [00:00<00:00, 1087.07it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1192.35it/s]
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 2617.46it/s]
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  59%|█████▊    | 118/201 [00:00<00:00, 1171.31it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1298.53it/s]
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  57%|█████▋    | 114/201 [00:00<00:00, 1130.58it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1207.56it/s]
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  41%|████      | 82/201 [00:00<00:00, 807.95it/s]Loading weights:  84%|████████▍ | 169/201 [00:00<00:00, 843.37it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 929.89it/s]
+spec_a: own-class AUC 0.6056  P 0.0000  R 0.0000  F1 0.0000  claims per true class {'A': 0.0, 'B': 0.0, 'Other': 0.0}
+spec_b: own-class AUC 0.5926  P 0.0000  R 0.0000  F1 0.0000  claims per true class {'A': 0.0, 'B': 0.0, 'Other': 0.0}
+majority          acc 0.3333  macro-P 0.1111  macro-R 0.3333  macro-F1 0.1667 [0.1458, 0.1871]  macro-AUC 0.5000
+tfidf             acc 0.5833  macro-P 0.5863  macro-R 0.5833  macro-F1 0.5823 [0.5262, 0.637]  macro-AUC 0.7519
+base              acc 0.3333  macro-P 0.1111  macro-R 0.3333  macro-F1 0.1667 [0.1458, 0.1871]  macro-AUC 0.5034
+joint             acc 0.3433  macro-P 0.2793  macro-R 0.3433  macro-F1 0.1978 [0.165, 0.2346]  macro-AUC 0.5921
+ensemble          acc 0.3333  macro-P 0.1111  macro-R 0.3333  macro-F1 0.1667 [0.1445, 0.1859]  macro-AUC 0.5892
+merged_avg        acc 0.3333  macro-P 0.1111  macro-R 0.3333  macro-F1 0.1667 [0.1445, 0.1859]  macro-AUC 0.5788
+merged_ta         acc 0.3333  macro-P 0.1111  macro-R 0.3333  macro-F1 0.1667 [0.1445, 0.1859]  macro-AUC 0.5790
+merged_ties       acc 0.3333  macro-P 0.1111  macro-R 0.3333  macro-F1 0.1667 [0.1445, 0.1859]  macro-AUC 0.5871
+merged_dare_ties  acc 0.3333  macro-P 0.1111  macro-R 0.3333  macro-F1 0.1667 [0.1445, 0.1859]  macro-AUC 0.5881
+macro-F1 without calibration: {'ensemble': 0.2762, 'merged_avg': 0.1667, 'merged_ta': 0.1667, 'merged_ties': 0.18, 'merged_dare_ties': 0.2734}

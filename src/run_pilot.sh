@@ -22,13 +22,15 @@
 #         PAUSE=60 ...                                  seconds between stages (default 60; smoke 0)
 # A run that is not a smoke run refuses to start while src/ or requirements*.txt has uncommitted changes,
 # so every measured result can be traced to a commit (recorded in results/machine.json).
-# HOME is set to .cache/home, so a long run never reads the Kerberos-protected home directory.
+# HOME is set to .cache/home and PATH loses its /student entries, so a long run never reads the
+# Kerberos-protected /student (checked with strace on soarserver-5, 2026-11-05).
 # Detached:  setsid nohup bash src/run_pilot.sh > /dev/null 2>&1 &   (log: <run>/logs/pipeline.log)
 # Stop:      kill -- -$(cat <run>/pipeline.pid)   (the file holds the process group, so this also
 #            stops a chained launch such as  bash -c 'bash src/run_pilot.sh && SEED=43 bash src/run_pilot.sh')
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export HOME="$PWD/.cache/home"; mkdir -p "$HOME"
+PATH=$(tr ':' '\n' <<< "$PATH" | grep -v '^/student' | paste -sd:); export PATH   # e.g. /student/binfo/bin
 PY=.venv/bin/python
 FROM=${FROM:-0}
 INPUT=${INPUT:-edit}

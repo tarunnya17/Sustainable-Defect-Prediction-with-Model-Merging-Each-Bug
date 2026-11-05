@@ -55,6 +55,12 @@ def pm(values, d: int = 4) -> str:
     return f"{v.mean():.{d}f}" + (f" ± {v.std(ddof=1):.{d}f}" if len(v) > 1 else "")
 
 
+def sci(values) -> str:
+    """mean ± SD in scientific notation (FLOPs)."""
+    v = np.asarray(values, dtype=float)
+    return f"{v.mean():.3e}" + (f" ± {v.std(ddof=1):.1e}" if len(v) > 1 else "")
+
+
 def md(rows) -> str:
     return pd.DataFrame(rows).to_markdown(index=False, disable_numparse=True)
 
@@ -107,7 +113,7 @@ def main() -> None:
     cc, g, v = m0["codecarbon"], m0["gpus"][0], m0["versions"]
     rows = [("Host", m0["host"] + ("" if same else " (WARNING: the runs differ in host or GPU)")),
             ("GPU", f"{g['name']}, {g['memory_mib']:,} MiB, power limit {g['power_limit_w']:.0f} W, driver {m0['driver']}"),
-            ("CPU", f"{m0['cpu']['model']}, {m0['cpu']['threads']} threads"), ("RAM", f"{m0['ram_gb']} GB"),
+            ("CPU", f"{m0['cpu']['model']}, {m0['cpu']['threads']} threads"), ("RAM", f"{m0['ram_gib']} GiB"),
             ("OS", m0["os"]), ("Software", ", ".join(f"{k} {x}" for k, x in v.items())),
             ("CodeCarbon", f"{cc['version']}, whole machine (tracking_mode {cc['tracking_mode']})"),
             ("GPU energy", cc["gpu"]), ("CPU energy", cc["cpu"]), ("RAM energy", cc["ram"]),
@@ -134,7 +140,7 @@ def main() -> None:
                      **{f"{c} kWh": pm([p[f"{c.lower()}_energy"].sum() for p in per]) for c in ["GPU", "CPU", "RAM"]},
                      "total kWh": pm([p.energy_consumed.sum() for p in per]),
                      "mean GPU W": pm([1000 * p.gpu_energy.sum() / h for p, h in zip(per, hours)], 1),
-                     "training FLOPs": pm(flos, 0) if any(flos) else "–"})
+                     "training FLOPs": sci(flos) if any(flos) else "–"})
     out += ["## 2 Stages (mean ± SD over the runs)", "",
             "`check` is the 5-minute idle baseline; `evaluate` (test scores) is not part of any route.", "", md(rows), ""]
     per_run = [{"run": r["name"], "seed": r["machine"]["seed"],
@@ -224,7 +230,8 @@ def main() -> None:
         rows.append({"run": r["name"],
                      "E1 clean": "pass" if e1 else "FAIL",
                      "blocks with foreign GPU processes": ", ".join(gpu_bad.stage + ":" + gpu_bad.task) or "–",
-                     f"blocks with foreign CPU > idle {idle_cpu:.2f} + {E1_CPU_MARGIN:g} cores":
+                     "idle foreign CPU cores": f"{idle_cpu:.2f}",
+                     f"blocks with foreign CPU > idle + {E1_CPU_MARGIN:g} core":
                          ", ".join(cpu_bad.stage + ":" + cpu_bad.task) or "–",
                      "CodeCarbon GPU warnings": len(warn),
                      "E2 coverage": "pass" if (cover >= E2_MIN_COVER).all() else "FAIL",
