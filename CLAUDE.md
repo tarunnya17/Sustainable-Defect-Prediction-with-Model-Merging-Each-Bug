@@ -2,14 +2,14 @@
 
 Can two CodeBERT **specialists**, each trained only to recognise its own bug type, be **weight-merged** (task arithmetic, TIES, DARE-TIES) into one model that classifies the defect, and how close does it get to a **jointly trained** model? Data: ManySStuBs4J (full dataset, cleaned by the sibling project `../merge-defect-pred`).
 
-**Branch `method/per-class-specialist`** (since 2026-10-28): one-vs-rest specialists. Branch `main` keeps the label-skewed design and its runs.
+**Branch `method/per-class-specialist`** (since 2026-10-28): one-vs-rest specialists. Branch `main` keeps the label-skewed design and its runs. **Branch `feat/sustainability-analysis`** (since 2026-11-03): energy measurement (CodeCarbon) on top of the one-vs-rest design.
 
 Reports:
 - `reports/ovr_specialists_report.md`: this branch's design (one-vs-rest specialists), written after its first full run.
 - `reports/label_skew_report.md`: label-skewed design (on `main`), key shares 50% / 80% / 95%; `reports/key_share_comparison.md`: the three runs on the same test rows.
 - `reports/pilot_report.md`: first design (loss-weighted specialists), superseded; its code is in `runs/2026-10-25_01-10-49/code/`.
 - Data counts: `reports/data_summary.md`.
-- Energy measurement with CodeCarbon (draft, not implemented): `reports/energy_plan.md` (full plan), `reports/energy_pipeline.md` (short version with diagrams).
+- Energy measurement with CodeCarbon (implemented 2026-11-05, not measured yet): `reports/energy_plan.md` (full plan, user decisions, soarserver-5), `reports/energy_pipeline.md` (short version with diagrams).
 
 ## Design (decided by the user, 2026-10-28; don't reopen unless the user asks)
 
@@ -67,30 +67,36 @@ Reports:
 
 | Path | What |
 |---|---|
-| `src/common.py` | Paths, labels, `load_split`, `ovr_rows` ("mine" + "not mine" rows), `tokenized`, `predict_logits` / `predict_proba` (Trainer), `fit_platt` + `combine_ovr` (two one-vs-rest scores → 3 classes), `specialist_metrics`, `metrics` (sklearn), `bootstrap_ci` (scipy), `headline_merge`, `pick_gpu` |
+| `src/common.py` | Paths, labels, `load_split`, `ovr_rows` ("mine" + "not mine" rows; `seed`), `tokenized`, `predict_logits` / `predict_proba` (Trainer), `fit_platt` + `combine_ovr` (two one-vs-rest scores → 3 classes), `specialist_metrics`, `metrics` (sklearn), `bootstrap_ci` (scipy), `headline_merge`, `pick_gpu`; energy: `energy_tracker`, `measured` (one CodeCarbon task = one row of `energy.csv`, with foreign GPU processes and CPU use), `energy_rows`, `log_wall` |
 | `src/prepare_data.py` | `data/pilot.parquet`: 3-class `y` and the one `split` column every script uses |
 | `src/make_base.py` | `models/base/`: CodeBERT + 8 marker tokens (ids 50265–50272), embedding resized once, 3-class head |
-| `src/train.py` | `--model spec_a\|spec_b\|joint --neg-ratio`: HF Trainer; specialists: own-output BCE via `compute_loss_func`, early stopping on own-class AUC, Platt fitted on validation; joint: the model's own CE, early stopping on val macro-F1 |
-| `src/merge.py` | mergekit `run_merge`: `linear` (avg), `task_arithmetic`, `ties`, `dare_ties`; grid chosen on calibrated validation macro-F1; sanity checks |
+| `src/train.py` | `--model spec_a\|spec_b\|joint --neg-ratio --seed`: HF Trainer; energy blocks `setup`, `train`, `finish`; specialists: own-output BCE via `compute_loss_func`, early stopping on own-class AUC, Platt fitted on validation; joint: the model's own CE, early stopping on val macro-F1 |
+| `src/merge.py` | mergekit `run_merge`: `linear` (avg), `task_arithmetic`, `ties`, `dare_ties`; grid chosen on calibrated validation macro-F1; sanity checks; seed from the specialists' settings; energy blocks `setup`, `checks`, `grid_<m>`, `final_<m>` |
 | `src/evaluate.py` | **Only script that reads the test rows.** Joint, ensemble, merges, majority + TF-IDF baselines, bootstrap CIs, paired Δ vs joint and vs ensemble; specialists as binary detectors; uncalibrated scores |
-| `src/report.py` | Markdown tables of one run → `<run>/summary.md`, with checks G1–G3 |
+| `src/report.py` | Markdown tables of one run → `<run>/summary.md`, with checks G1–G3 and a per-stage energy table |
+| `src/energy_check.py` | Stage 0: `machine.json` (hardware, measured vs estimated, versions, git commit, who else is on the machine) + 5-min idle power |
+| `src/energy_bench.py` | Stage 7 (`BENCH=1`, seed-42 run): J per prediction of joint, headline merge, ensemble, TF-IDF, idle; validation rows; 10 shuffled repetitions ≥ 60 s |
+| `src/energy_report.py` | `--runs <s42> <s43> <s44>`: the paper's energy tables (setup, stages, routes, inference + break-even, adding a class, CO₂e) and checks E1–E3 |
 | `src/compare_runs.py` | Label-skew runs only (from `main`; reads `key_share`); not used on this branch |
-| `src/run_pilot.sh` | Whole pipeline on one free GPU; `NEG_RATIO=1`; `SMOKE=1` tiny check; `RUN=… FROM=<1-6>` resumes |
-| `runs/<time>_ovr/` | One folder per run: `models/` (weights, large), `results/*.json`, `results/test_probs.parquet`, `logs/`, `summary.md`. The `_k*` folders are label-skew runs from `main` |
+| `src/run_pilot.sh` | Whole pipeline on one free GPU; stage 0 `energy_check` … 6 `report`, 7 `energy_bench` with `BENCH=1`; `SEED=42` (suffix `_s<seed>`, training order rotates); `NEG_RATIO=1`; `SMOKE=1` tiny check; `RUN=… FROM=<0-7>` resumes; refuses non-smoke runs with uncommitted code; `HOME=.cache/home` |
+| `runs/<time>_ovr/` | One folder per run: `models/` (weights, large), `results/*.json`, `results/test_probs.parquet`, `results/energy.csv` + `wall.csv` + `machine.json`, `logs/`, `summary.md`. The `_k*` folders are label-skew runs from `main` |
+| `requirements-lock.txt` | Exact versions of all 114 packages (`uv pip freeze` of soarserver-1); soarserver-5's venv is synced to it |
 
 ## Setup
 
 - `.venv` lives entirely on the local `/u1` disk:
   - Python 3.11 is in `.cache/uv-python`, created with `uv` (`~/.local/bin/uv`).
-  - Package versions are in `requirements.txt`; `UV_CACHE_DIR=.cache/uv`.
+  - Package versions: top-level pins in `requirements.txt`, every package in `requirements-lock.txt`; `UV_CACHE_DIR=.cache/uv`.
   - Long runs therefore don't need a Kerberos ticket.
 - Rebuild the environment:
   ```
-  UV_CACHE_DIR=.cache/uv UV_PYTHON_INSTALL_DIR=.cache/uv-python ~/.local/bin/uv python install 3.11
+  UV_CACHE_DIR=.cache/uv UV_PYTHON_INSTALL_DIR=.cache/uv-python ~/.local/bin/uv python install 3.11.16
   ~/.local/bin/uv venv --python .cache/uv-python/cpython-3.11.16-linux-x86_64-gnu/bin/python3.11 .venv
   UV_CACHE_DIR=.cache/uv ~/.local/bin/uv pip install --python .venv/bin/python torch==2.14.0 --index-url https://download.pytorch.org/whl/cu126
   UV_CACHE_DIR=.cache/uv ~/.local/bin/uv pip install --python .venv/bin/python -r requirements.txt
+  UV_CACHE_DIR=.cache/uv ~/.local/bin/uv pip sync --python .venv/bin/python requirements-lock.txt --extra-index-url https://download.pytorch.org/whl/cu126 --index-strategy unsafe-best-match
   ```
+  The last line makes every package version identical on both servers (done on soarserver-5, 2026-11-05).
 - Don't install mergekit into the sibling's venv; it could change that project's torch/transformers versions.
 - CodeBERT weights are read from `../merge-defect-pred/.cache/huggingface/hub`.
 
@@ -102,7 +108,12 @@ Reports:
   - A run on a shared GPU is slower but gives the same results.
 - Run detached: `setsid nohup bash src/run_pilot.sh > /dev/null 2>&1 &`. Several runs one after the other: `setsid nohup bash -c 'bash src/run_pilot.sh && NEG_RATIO=2 bash src/run_pilot.sh' > /dev/null 2>&1 &`.
 - Stop a run with `kill -- -$(cat runs/<time>/pipeline.pid)`. The file holds the process group, so this also stops a chained launch.
-- `SEED = 42`. Scripts run as `.venv/bin/python src/<script>.py` and use `ROOT = Path(__file__).resolve().parents[1]`.
+- `SEED = 42` (default; `--seed` / `SEED=` for the energy runs). Scripts run as `.venv/bin/python src/<script>.py` and use `ROOT = Path(__file__).resolve().parents[1]`.
+- **Energy runs (user, 2026-11-05):** code is written and tested on soarserver-1; measured runs go to **soarserver-5** (1 × L4, otherwise quiet).
+  - Same path there: `/u1/users/scb052/Projects/each-bug-class-predictor-merge`, cloned from soarserver-1 (`git pull` there to update). Never edit code on soarserver-5.
+  - Results come back with `rsync -a --exclude models/ soarserver-5:<repo>/runs/<run>/ runs/<run>/`, then are committed here.
+  - During measured runs: no VS Code / Claude session there and no polling; launch detached over SSH and leave it alone.
+  - `/student` is NFS with Kerberos (`sec=krb5p`, tickets 10 h). Runs don't need it (`HOME=.cache/home`), but SSH key login to soarserver-5 does: if it fails, ask the user to log in there or run `kinit -R`.
 - Test rows are read only by `evaluate.py`. Every choice (early stopping, merge λ / density) is made on validation.
 - Keep code and explanations simple; the user is learning.
 

@@ -24,9 +24,13 @@ percentile 95% CI) for macro-F1 and macro-AUC, for each model's difference to th
 and for each merged model's difference to the ensemble. Every bootstrap call uses the same seed,
 so all models see the same resamples (paired).
 
+Energy: one CodeCarbon block ("evaluate", task "all"). Evaluation is not part of any route's cost
+(energy_report.py); it is recorded so that the run's total is complete.
+
 Writes  <run>/results/test_metrics.json   metrics + CIs of every model, specialists, uncalibrated scores
         <run>/results/test_probs.parquet  per-row test probabilities of every 3-class model, plus each
                                           specialist's own logit (spec_*_z) and calibrated p (spec_*_p)
+        <run>/results/energy.csv, wall.csv  energy row of the block, the script's wall time
 
 Usage:  .venv/bin/python src/evaluate.py --run-dir runs/<time> [--smoke]
 """
@@ -45,20 +49,24 @@ from sklearn.pipeline import make_pipeline, make_union
 from transformers import AutoTokenizer
 
 from common import (BASE, CLASSES, LOC, MERGED, MODELS, N_BOOT, OWN, ROOT, SEED, bootstrap_ci, combine_ovr,
-                    load_model, load_split, macro_auc, macro_f1, metrics, pick_gpu, platt, predict_logits,
-                    set_seed, specialist_metrics, tokenized, write_json)
+                    energy_tracker, load_model, load_split, log_wall, macro_auc, macro_f1, measured, metrics,
+                    pick_gpu, platt, predict_logits, set_seed, specialist_metrics, tokenized, write_json)
 
 
-def baselines(train: pd.DataFrame, test: pd.DataFrame) -> dict[str, np.ndarray]:
-    tfidf = make_pipeline(
+def make_tfidf():
+    """The TF-IDF baseline, not fitted yet (energy_bench.py uses it too)."""
+    return make_pipeline(
         make_union(TfidfVectorizer(token_pattern=r"[A-Za-z_]\w*|\d+|[^\sA-Za-z_\d]+", lowercase=False,
                                    ngram_range=(1, 2), min_df=2, sublinear_tf=True),
                    TfidfVectorizer(analyzer="char_wb", ngram_range=(2, 4), lowercase=False,
                                    min_df=2, sublinear_tf=True)),
         LogisticRegression(max_iter=3000, random_state=SEED))
+
+
+def baselines(train: pd.DataFrame, test: pd.DataFrame) -> dict[str, np.ndarray]:
     majority = DummyClassifier(strategy="prior")
     return {name: clf.fit(train.text, train.y).predict_proba(test.text)
-            for name, clf in [("majority", majority), ("tfidf", tfidf)]}
+            for name, clf in [("majority", majority), ("tfidf", make_tfidf())]}
 
 
 def main() -> None:
@@ -67,12 +75,19 @@ def main() -> None:
     ap.add_argument("--smoke", action="store_true")
     args = ap.parse_args()
     run = args.run_dir if args.run_dir.is_absolute() else ROOT / args.run_dir
-    res = lambda name: json.loads((run / "results" / name).read_text())
-    settings = res("spec_a_train.json")["settings"]
+    settings = json.loads((run / "results" / "spec_a_train.json").read_text())["settings"]
     pick_gpu()
     set_seed(SEED)
+    tracker = energy_tracker("evaluate")
+    with measured(tracker, run, "evaluate", "all", settings["seed"]):
+        score_all(run, settings, args.smoke)
+    log_wall(run, "evaluate", settings["seed"])
 
-    test = load_split("test", settings["input"], args.smoke)
+
+def score_all(run: Path, settings: dict, smoke: bool) -> None:
+    """Everything evaluate.py measures and writes (see the module docstring)."""
+    res = lambda name: json.loads((run / "results" / name).read_text())
+    test = load_split("test", settings["input"], smoke)
     y = test.y.to_numpy()
     tok = AutoTokenizer.from_pretrained(BASE)
     test_ds = tokenized(test, tok)
@@ -89,7 +104,7 @@ def main() -> None:
               f"claims per true class {s['claim_rate']}", flush=True)
 
     # 3-class models.
-    probs = baselines(load_split("train", settings["input"], args.smoke), test)
+    probs = baselines(load_split("train", settings["input"], smoke), test)
     probs["base"], probs["joint"] = softmax(logits["base"], axis=1), softmax(logits["joint"], axis=1)
     probs["ensemble"] = combine_ovr(z["spec_a"], z["spec_b"], cal["spec_a"], cal["spec_b"])
     raw = {"ensemble": combine_ovr(z["spec_a"], z["spec_b"])}

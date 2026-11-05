@@ -1,6 +1,6 @@
 # Energy measurement pipeline (CodeCarbon)
 
-**Status: draft plan, 2026-11-03. Nothing is implemented or measured yet.** Full plan: `reports/energy_plan.md`.
+**Status: implemented 2026-11-05; nothing measured yet.** Full plan: `reports/energy_plan.md`.
 
 ## Question
 
@@ -8,11 +8,11 @@ Is "train two specialists, then merge them" cheaper or dearer in energy than tra
 
 ## Pipeline
 
-All measured runs happen on a personal PC that nobody else uses, so CodeCarbon can measure the whole machine. The pipeline runs three times, with seeds 42, 43 and 44.
+All measured runs happen on **soarserver-5** (one NVIDIA L4; quiet, but not only ours), launched over SSH from soarserver-1, where the code is written and tested. CodeCarbon measures the whole machine, so every block also records whether anyone else used it (check E1). The pipeline runs three times, with seeds 42, 43 and 44.
 
 ```mermaid
 flowchart TD
-    S0["0 · energy_check.py<br/>hardware record, RAPL readable?<br/>5 min idle power"]
+    S0["0 · energy_check.py<br/>hardware, what is measured or estimated,<br/>git commit, 5 min idle power"]
     A["Specialist A<br/>task: train"]
     B["Specialist B<br/>task: train"]
     J["Joint model<br/>task: train"]
@@ -20,7 +20,7 @@ flowchart TD
     E["5 · evaluate.py<br/>test scores; stage total only"]
     R["6 · report.py<br/>per-run energy table"]
     BN["7 · energy_bench.py (seed 42 only)<br/>joint · merged · ensemble · TF-IDF · idle<br/>10 repetitions × ≥ 60 s, shuffled"]
-    OUT[("results/<br/>machine.json · emissions.csv · energy.csv")]
+    OUT[("results/<br/>machine.json · energy.csv · wall.csv")]
     ER["energy_report.py over seeds 42, 43, 44<br/>stages · routes · inference · break-even<br/>CO₂e · checks E1–E3"]
 
     subgraph T["3 · train.py, order rotates with the seed"]
@@ -73,11 +73,13 @@ flowchart LR
 
 | Stage | Script | CodeCarbon blocks | Units of work |
 |---|---|---|---|
-| 0 Preflight | `energy_check.py` | idle | – |
-| 3 Training ×3 | `train.py` | stage total + `train` | rows, epochs, steps, FLOPs |
-| 4 Merge | `merge.py` | stage total + `checks`, `grid_<method>`, `final_<method>` | merges |
-| 5 Evaluate | `evaluate.py` | stage total (not part of any route) | – |
-| 7 Benchmark | `energy_bench.py` | one block per configuration × repetition | predictions |
+| 0 Preflight | `energy_check.py` | `idle` | – |
+| 3 Training ×3 | `train.py` | `setup`, `train`, `finish` | rows, epochs, steps, FLOPs (`train`) |
+| 4 Merge | `merge.py` | `setup`, `checks`, `grid_<method>`, `final_<method>` | merges |
+| 5 Evaluate | `evaluate.py` | `all` (not part of any route) | – |
+| 7 Benchmark | `energy_bench.py` | one block per configuration × repetition | predictions, forward passes |
+
+The blocks of a script follow each other without gaps, and a stage's energy is the sum of its blocks. (CodeCarbon 3.3.2 gets a stage total wrong when tasks run inside it, so there is no separate stage total.)
 
 ## Values
 
@@ -88,26 +90,26 @@ flowchart LR
 | Duration | seconds | clock | measured |
 | **GPU energy** | kWh | NVIDIA's built-in energy counter | **measured** (the main number) |
 | GPU power | W | GPU energy ÷ duration | from the measurement |
-| CPU energy and power | kWh, W | RAPL counter if readable on the PC | measured, or **estimated** from rated power × load if RAPL isn't readable |
+| CPU energy and power | kWh, W | RAPL is root-only on soarserver-5, so: rated power (TDP) × (0.1 + 0.9 × load³), machine-wide load | **estimated** |
 | RAM energy and power | kWh, W | number of memory modules × ~5 W each | **always estimated** |
 | **Total energy** | kWh | GPU + CPU + RAM | sum |
 | CPU, GPU and RAM utilisation; RAM used | %, GB | sampled during the block | measured |
-| CO₂e | kg | total energy × carbon intensity of the PC's location | computed |
+| CO₂e | kg | total energy × carbon intensity of the location (Saskatchewan) | computed |
 
-On this GPU-heavy job, GPU energy should be most of the total, and it is the part that is properly measured.
+GPU energy is the part that is properly measured. soarserver-5's L4 draws at most 72 W, so the CPU and RAM estimates may be a large share of the total; the smoke run shows the split.
 
 ### 2. Recorded next to each block (added by our scripts)
 
-- **Labels:** stage, task and seed.
+- **Labels:** stage, task, seed, process ID (a rerun stage replaces its first attempt).
 - **Units of work:**
   - training: rows, epochs run, steps, and FLOPs (HF Trainer's estimate);
   - merge: the number of merges in each grid;
   - benchmark: the number of predictions.
-- **Validity check:** how many other processes were on the GPU during the block (check E1).
+- **Validity check (E1):** the most processes of others seen on the GPU during the block, and the CPU cores used by everything outside this run.
 - **Once per run (preflight):**
-  - the PC's hardware and software versions;
-  - whether the NVML energy counter and RAPL work;
-  - **idle power** of the whole PC, from 5 minutes doing nothing.
+  - the machine's hardware and software versions, and the git commit;
+  - whether the NVML energy counter and RAPL work, and what CodeCarbon estimates (TDP, RAM watts);
+  - **idle power** of the whole machine, from 5 minutes doing nothing.
 
 ### 3. Computed in the analysis (`energy_report.py`)
 
@@ -116,36 +118,33 @@ On this GPU-heavy job, GPU energy should be most of the total, and it is the par
 - **Inference:** joules per 1,000 predictions for joint, merged, ensemble and TF-IDF, both total and with idle power subtracted.
 - **Break-even:** how many predictions it takes before the ensemble's cheaper training is cancelled out by its double inference cost.
 - **Adding a class:** projected cost of one more specialist + merge vs retraining the joint model.
-- **CO₂e:** total kWh × carbon intensity, with a sensitivity table of other intensity values.
+- **CO₂e:** total kWh × carbon intensity, with a sensitivity table of other intensity values and one row × PUE 1.56.
 - **Hardware-independent cost:** FLOPs and GPU-hours.
 
 Accuracy (macro-F1 and the rest) still comes from `evaluate.py`, unchanged.
 
 ## Checks (fixed before the first measured run)
 
-- **E1:** no other process on the GPU during any measured block, and no GPU fallback warning.
-- **E2:** a stage's blocks add up to no more than its stage total.
+- **E1:** no other process on the GPU during any measured block, other CPU use at most the idle value + 1 core, and no GPU fallback warning. A run that fails is rerun.
+- **E2:** a stage's blocks cover at least 90% of its wall time.
 - **E3:** joint and merged inference cost agree within 5% (same architecture). The ensemble costs 2× ± 15%.
 
 ## Reporting
 
 The paper reports:
 
-- **Setup:** hardware and software versions; CodeCarbon version and mode; which parts were measured and which estimated; location, carbon intensity and its source; PUE = 1 (personal PC); idle power.
+- **Setup:** hardware and software versions; CodeCarbon version and mode; which parts were measured and which estimated; location, carbon intensity and its source; PUE = 1 (IT energy only; one row × 1.56); idle power.
 - **Results:** kWh per stage and per route (mean ± SD over 3 seeds); inference energy, with Mann-Whitney U and Cliff's δ; CO₂e with a sensitivity table.
 - **Cost of adding a class:** projected from the k = 2 numbers until a k = 3 run exists.
 
 **Limitations:**
 - Software measurement is a lower bound (power-supply losses aren't seen).
+- CPU and RAM energy are estimates; the server room's cooling is not counted (PUE 1).
 - Manufacturing (embodied) emissions are excluded.
 - Earlier runs are not counted.
 
-## Still open
+## Decided (2026-11-05)
 
-These defaults have not been confirmed yet:
-
-- **Carbon intensity:** the PC's region via CodeCarbon, plus sensitivity values.
-- **PUE:** 1.
-- **Embodied emissions:** excluded.
-- **What a seed changes:** training order, dropout, the "not mine" draw and DARE's random drop. The split and the base head stay fixed.
-- **Target venue:** not decided.
+- **Machine:** soarserver-5; CPU estimated (RAPL root-only); PUE 1 + one row × 1.56; other users: log, flag, rerun.
+- **Kept:** carbon intensity of Saskatchewan via CodeCarbon plus sensitivity values; embodied emissions excluded; a seed changes training order, dropout, the "not mine" draw and DARE's random drop (split and base head fixed); the paper's numbers come from the 3 soarserver-5 runs.
+- **Still open:** target venue; whether the headline is total kWh or GPU kWh (decided after the smoke run shows the split).

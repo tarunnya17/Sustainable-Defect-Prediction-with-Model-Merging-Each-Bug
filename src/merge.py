@@ -30,9 +30,15 @@ Test rows are never loaded here.
 Checks before merging: each method applied to Specialist A alone (lambda 1, density 1) must
 give back Specialist A: the same weights and the same sign of its own logit on every validation row.
 
+The seed (DARE's random drop) is the specialists' training seed, read from spec_a_train.json.
+Energy: CodeCarbon blocks one after the other (common.measured), stage "merge": setup (data,
+task-vector statistics), checks, then per method grid_<method> (all grid merges and their
+validation scores) and final_<method> (merge the chosen setting again, score it, write it).
+
 Writes  <run>/models/merged_<method>/                 merged model (+ mergekit_config.yml)
         <run>/results/merged_<method>_select.json     grid, chosen setting, Platt parameters, validation metrics
         <run>/results/task_vectors.json               norms, cosines and sign conflicts of tau_A, tau_B, tau_joint
+        <run>/results/energy.csv, wall.csv            energy rows of the blocks, the script's wall time
 
 Usage:  .venv/bin/python src/merge.py --run-dir runs/<time> [--methods avg ta ties dare_ties] [--smoke]
 """
@@ -53,8 +59,9 @@ from mergekit.options import MergeOptions
 from safetensors.torch import load_file
 from transformers import AutoTokenizer
 
-from common import (BASE, ROOT, SEED, combine_ovr, fit_platt, head_state, load_model, load_split, macro_f1,
-                    metrics, pick_gpu, predict_logits, set_seed, tokenized, write_json)
+from common import (BASE, ROOT, combine_ovr, energy_tracker, fit_platt, head_state, load_model, load_split,
+                    log_wall, macro_f1, measured, metrics, pick_gpu, predict_logits, set_seed, tokenized,
+                    write_json)
 
 TA_LAMBDAS = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]
 TIES_DENSITIES = [0.1, 0.2, 0.3, 0.5, 0.7, 1.0]
@@ -85,9 +92,9 @@ def merge_config(method: str, params: dict, models: list[Path]) -> MergeConfigur
     return MergeConfiguration.model_validate(cfg)
 
 
-def do_merge(cfg: MergeConfiguration, out: Path) -> None:
+def do_merge(cfg: MergeConfiguration, out: Path, seed: int) -> None:
     shutil.rmtree(out, ignore_errors=True)
-    run_merge(cfg, str(out), MergeOptions(cuda=True, random_seed=SEED, quiet=True, copy_tokenizer=True),
+    run_merge(cfg, str(out), MergeOptions(cuda=True, random_seed=seed, quiet=True, copy_tokenizer=True),
               config_source=cfg.to_yaml())
 
 
@@ -117,16 +124,20 @@ def main() -> None:
     args = ap.parse_args()
     run = args.run_dir if args.run_dir.is_absolute() else ROOT / args.run_dir
     settings = json.loads((run / "results" / "spec_a_train.json").read_text())["settings"]
+    seed = settings["seed"]
     pick_gpu()
-    set_seed(SEED)
+    set_seed(seed)
+    tracker = energy_tracker("merge")
     grids = SMOKE_GRIDS if args.smoke else GRIDS
 
-    tok = AutoTokenizer.from_pretrained(BASE)
-    val_df = load_split("val", settings["input"], args.smoke)
-    val_ds, y = tokenized(val_df, tok), val_df.y.to_numpy()
-    specs = [run / "models" / "spec_a", run / "models" / "spec_b"]
-    head0 = head_state(load_model(BASE))
-    scratch = run / "scratch" / "merge"
+    with measured(tracker, run, "merge", "setup", seed):
+        tok = AutoTokenizer.from_pretrained(BASE)
+        val_df = load_split("val", settings["input"], args.smoke)
+        val_ds, y = tokenized(val_df, tok), val_df.y.to_numpy()
+        specs = [run / "models" / "spec_a", run / "models" / "spec_b"]
+        head0 = head_state(load_model(BASE))
+        scratch = run / "scratch" / "merge"
+        write_json(run / "results" / "task_vectors.json", task_vector_stats(run))
 
     def score(path: Path) -> np.ndarray:
         """Validation logits (rows x 3) of a merged model."""
@@ -139,55 +150,57 @@ def main() -> None:
         cal = {"A": fit_platt(z[:, 0], y == 0), "B": fit_platt(z[:, 1], y == 1)}
         return combine_ovr(z[:, 0], z[:, 1], cal["A"], cal["B"]), cal
 
-    write_json(run / "results" / "task_vectors.json", task_vector_stats(run))
-
     # Check: each method on Specialist A alone gives back Specialist A. base + (theta_A - base) is not
     # always exactly theta_A in float32 (~1e-9 round-off), and bf16 inference can magnify that on a
     # borderline row, so the check is: same weights within 1e-6 and the same sign of Specialist A's
     # own logit (its "mine / not mine" call) on every validation row. The largest logit difference is
     # recorded for information.
-    stored = pd.read_parquet(run / "results" / "spec_a_val.parquet")["z_A"].to_numpy()
-    spec_a = load_file(specs[0] / "model.safetensors")
-    checks = {}
-    for method in ["ta", "ties", "dare_ties"]:
-        do_merge(merge_config(method, {"lambda": 1.0, "density": 1.0} if method != "ta" else {"lambda": 1.0},
-                              specs[:1]), scratch)
-        merged = load_file(scratch / "model.safetensors")
-        z = score(scratch)[:, 0]
-        checks[method] = {
-            "max_abs_weight_diff": max(float((merged[k] - v).abs().max()) for k, v in spec_a.items()
-                                       if v.is_floating_point()),
-            "same_predictions": bool(((z > 0) == (stored > 0)).all()),
-            "max_abs_logit_diff": float(np.abs(z - stored).max())}
-        assert checks[method]["max_abs_weight_diff"] < 1e-6 and checks[method]["same_predictions"], checks
-    print("check, each method on spec_a alone:", checks)
+    with measured(tracker, run, "merge", "checks", seed, merges=3):
+        stored = pd.read_parquet(run / "results" / "spec_a_val.parquet")["z_A"].to_numpy()
+        spec_a = load_file(specs[0] / "model.safetensors")
+        checks = {}
+        for method in ["ta", "ties", "dare_ties"]:
+            do_merge(merge_config(method, {"lambda": 1.0, "density": 1.0} if method != "ta" else {"lambda": 1.0},
+                                  specs[:1]), scratch, seed)
+            merged = load_file(scratch / "model.safetensors")
+            z = score(scratch)[:, 0]
+            checks[method] = {
+                "max_abs_weight_diff": max(float((merged[k] - v).abs().max()) for k, v in spec_a.items()
+                                           if v.is_floating_point()),
+                "same_predictions": bool(((z > 0) == (stored > 0)).all()),
+                "max_abs_logit_diff": float(np.abs(z - stored).max())}
+            assert checks[method]["max_abs_weight_diff"] < 1e-6 and checks[method]["same_predictions"], checks
+        print("check, each method on spec_a alone:", checks)
 
     for method in args.methods:
         t0 = time.time()
-        grid = []
-        for params in grids[method]:
-            do_merge(merge_config(method, params, specs), scratch)
-            z = score(scratch)
-            f1 = round(macro_f1(y, calibrated(z)[0].argmax(1)), 4)
-            raw = round(macro_f1(y, combine_ovr(z[:, 0], z[:, 1]).argmax(1)), 4)
-            grid.append(params | {"val_macro_f1": f1, "val_macro_f1_raw": raw})
-            print(f"  {method} {params}: val macro-F1 {f1} (uncalibrated {raw})", flush=True)
-        best = max(grid, key=lambda r: r["val_macro_f1"])    # ties: first in grid order
-        params = {k: v for k, v in best.items() if not k.startswith("val_")}
-        cfg = merge_config(method, params, specs)
-        out = run / "models" / f"merged_{method}"
-        do_merge(cfg, out)
-        prob, cal = calibrated(score(out))
-        val_m = metrics(y, prob)
-        assert round(val_m["macro_f1"], 4) == best["val_macro_f1"], "re-merge gives a different model"
-        write_json(run / "results" / f"merged_{method}_select.json", {
-            "model": f"merged_{method}", "method": method, "mergekit_method": cfg.merge_method,
-            "mergekit_config": yaml.safe_load(cfg.to_yaml()), "selected": params, "platt": cal,
-            "best_val_macro_f1": best["val_macro_f1"], "best_val_macro_f1_raw": best["val_macro_f1_raw"],
-            "val": val_m, "grid": grid,
-            "sanity_check_spec_a_alone": checks, "seed": SEED, "minutes": round((time.time() - t0) / 60, 2)})
-        print(f"{method}: chose {params}  val macro-F1 {best['val_macro_f1']}  ({len(grid)} merges)")
+        with measured(tracker, run, "merge", f"grid_{method}", seed, merges=len(grids[method])):
+            grid = []
+            for params in grids[method]:
+                do_merge(merge_config(method, params, specs), scratch, seed)
+                z = score(scratch)
+                f1 = round(macro_f1(y, calibrated(z)[0].argmax(1)), 4)
+                raw = round(macro_f1(y, combine_ovr(z[:, 0], z[:, 1]).argmax(1)), 4)
+                grid.append(params | {"val_macro_f1": f1, "val_macro_f1_raw": raw})
+                print(f"  {method} {params}: val macro-F1 {f1} (uncalibrated {raw})", flush=True)
+        with measured(tracker, run, "merge", f"final_{method}", seed, merges=1):
+            best = max(grid, key=lambda r: r["val_macro_f1"])    # ties: first in grid order
+            params = {k: v for k, v in best.items() if not k.startswith("val_")}
+            cfg = merge_config(method, params, specs)
+            out = run / "models" / f"merged_{method}"
+            do_merge(cfg, out, seed)
+            prob, cal = calibrated(score(out))
+            val_m = metrics(y, prob)
+            assert round(val_m["macro_f1"], 4) == best["val_macro_f1"], "re-merge gives a different model"
+            write_json(run / "results" / f"merged_{method}_select.json", {
+                "model": f"merged_{method}", "method": method, "mergekit_method": cfg.merge_method,
+                "mergekit_config": yaml.safe_load(cfg.to_yaml()), "selected": params, "platt": cal,
+                "best_val_macro_f1": best["val_macro_f1"], "best_val_macro_f1_raw": best["val_macro_f1_raw"],
+                "val": val_m, "grid": grid,
+                "sanity_check_spec_a_alone": checks, "seed": seed, "minutes": round((time.time() - t0) / 60, 2)})
+            print(f"{method}: chose {params}  val macro-F1 {best['val_macro_f1']}  ({len(grid)} merges)")
     shutil.rmtree(scratch, ignore_errors=True)
+    log_wall(run, "merge", seed)
 
 
 if __name__ == "__main__":

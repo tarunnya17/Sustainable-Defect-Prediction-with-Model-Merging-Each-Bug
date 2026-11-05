@@ -1,19 +1,24 @@
 """Shared paths, labels, data loading, the specialists' training rows, inference, the rule that
-turns two one-vs-rest scores into one 3-class answer, and metrics.
+turns two one-vs-rest scores into one 3-class answer, metrics, and energy measurement.
 
 Every script imports from here, so all models are loaded, scored and measured by the
 same code. Libraries do the work: Hugging Face `datasets` (tokenising), `transformers`
 (`Trainer` for training and inference), scikit-learn (row sampling, Platt scaling, metrics),
-SciPy (bootstrap).
+SciPy (bootstrap), CodeCarbon (energy), psutil and NVML (who else uses the machine).
 """
+import dataclasses
 import json
 import os
 import random
 import subprocess
+import threading
+import time
+from contextlib import contextmanager
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import psutil
 
 ROOT = Path(__file__).resolve().parents[1]
 SIBLING = ROOT.parent / "merge-defect-pred"            # project the cleaned data comes from
@@ -87,7 +92,7 @@ def load_split(split: str, input: str = "edit", smoke: bool = False) -> pd.DataF
     return df.assign(text=df[TEXT[input]])
 
 
-def ovr_rows(df: pd.DataFrame, model: str, neg_ratio: float = 1.0) -> pd.DataFrame:
+def ovr_rows(df: pd.DataFrame, model: str, neg_ratio: float = 1.0, seed: int = SEED) -> pd.DataFrame:
     """Training rows of one model. joint: all rows. A specialist: every row of its own class ("mine")
     plus round(neg_ratio x that many) other rows ("not mine"), drawn with a seeded split stratified by
     bug type. Without such rows a specialist learns "everything is mine" (sibling project, step 9;
@@ -99,7 +104,7 @@ def ovr_rows(df: pd.DataFrame, model: str, neg_ratio: float = 1.0) -> pd.DataFra
     pos, pool = df.index[df.y == own], df[df.y != own]
     n_neg = round(neg_ratio * len(pos))
     assert 0 < n_neg < len(pool), f"--neg-ratio {neg_ratio} asks for {n_neg} of {len(pool)} other rows"
-    neg, _ = train_test_split(pool.index, train_size=n_neg, random_state=SEED, stratify=pool.label)
+    neg, _ = train_test_split(pool.index, train_size=n_neg, random_state=seed, stratify=pool.label)
     rows = df.loc[pos.union(neg)].reset_index(drop=True)
     assert (rows.y == own).sum() == len(pos) and len(rows) == len(pos) + n_neg
     return rows
@@ -208,3 +213,113 @@ def headline_merge(run: Path) -> str:
 def write_json(path: Path, obj) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(obj, indent=2))
+
+
+# Energy (CodeCarbon) ------------------------------------------------------------------------------
+# Every script cuts its work into blocks that follow each other without gaps (e.g. train.py: setup,
+# train, finish). Each block is one CodeCarbon task and one row of <run>/results/energy.csv, so a
+# stage's energy is the sum of its rows. Only the task API is used: in CodeCarbon 3.3.2 a task inside
+# start() / stop() resets the tracker's start time, so a stage total measured around tasks would be wrong
+# (tested 2026-11-05: an 11 s stage with a 3 s task was reported as 7 s).
+
+WORK = ["rows", "epochs", "steps", "flos", "merges", "rep", "loops", "predictions", "passes"]  # units of work
+
+
+def energy_tracker(stage: str):
+    """One CodeCarbon tracker per script: whole machine (CodeCarbon always measures the whole GPU), location
+    set by hand (no IP lookup), PUE 1 (IT energy only), no CSV of its own (measured() writes energy.csv)."""
+    from codecarbon import OfflineEmissionsTracker
+    return OfflineEmissionsTracker(project_name="each-bug-class-predictor-merge", experiment_name=stage,
+                                   country_iso_code=os.environ.get("CC_COUNTRY", "CAN"),
+                                   region=os.environ.get("CC_REGION", "saskatchewan"),
+                                   tracking_mode="machine", pue=1.0, output_methods=[], log_level="warning")
+
+
+def gpu_indices() -> list[int]:
+    """NVML indices of the GPUs this run uses (CUDA_VISIBLE_DEVICES; run_pilot.sh sets
+    CUDA_DEVICE_ORDER=PCI_BUS_ID so that CUDA's numbering is NVML's)."""
+    import pynvml
+    pynvml.nvmlInit()
+    vis = os.environ.get("CUDA_VISIBLE_DEVICES")
+    return [int(i) for i in vis.split(",")] if vis else list(range(pynvml.nvmlDeviceGetCount()))
+
+
+def foreign_gpu_procs() -> int:
+    """Number of processes on our GPU(s) that are neither this process nor one of its children."""
+    import pynvml
+    me = psutil.Process()
+    own = {me.pid} | {c.pid for c in me.children(recursive=True)}
+    pids = set()
+    for i in gpu_indices():
+        h = pynvml.nvmlDeviceGetHandleByIndex(i)
+        procs = pynvml.nvmlDeviceGetComputeRunningProcesses(h) + pynvml.nvmlDeviceGetGraphicsRunningProcesses(h)
+        pids |= {p.pid for p in procs}
+    return len(pids - own)
+
+
+def cpu_seconds() -> tuple[float, float]:
+    """(busy CPU seconds of the whole machine, CPU seconds of this process and its children).
+    Guest time (virtual machines) is already part of user time on Linux, so it is not added twice."""
+    t = psutil.cpu_times()
+    busy = t.user + t.nice + t.system + t.irq + t.softirq + t.steal
+    me = psutil.Process()
+    c = me.cpu_times()
+    own = c.user + c.system + c.children_user + c.children_system     # children_*: children that have ended
+    for child in me.children(recursive=True):                          # children still running
+        try:
+            ct = child.cpu_times()
+            own += ct.user + ct.system
+        except psutil.NoSuchProcess:
+            pass
+    return busy, own
+
+
+@contextmanager
+def measured(tracker, run: Path, stage: str, task: str, seed: int = SEED, **work):
+    """Measure one block of work as a CodeCarbon task and append one row to <run>/results/energy.csv.
+    The row has the labels, all of CodeCarbon's numbers for the block (duration s; cpu / gpu / ram / total
+    energy kWh; mean power W; emissions kg), the units of work (WORK; the block can add some to the
+    yielded dict) and two numbers that show whether someone else used the machine meanwhile:
+      foreign_gpu_procs   most processes of others seen on our GPU (checked every 5 s)
+      foreign_cpu_cores   CPU cores used on average by everything except this process and its children."""
+    most, done = [foreign_gpu_procs()], threading.Event()
+
+    def watch():
+        while not done.wait(5):
+            most[0] = max(most[0], foreign_gpu_procs())
+
+    watcher = threading.Thread(target=watch, daemon=True)
+    watcher.start()
+    busy0, own0 = cpu_seconds()
+    tracker.start_task(f"{stage}:{task}")
+    try:
+        yield work
+    finally:
+        d = tracker.stop_task()
+        busy1, own1 = cpu_seconds()
+        done.set()
+        watcher.join()
+    row = {"stage": stage, "task": task, "seed": seed, "pid": os.getpid(), **dataclasses.asdict(d),
+           **{k: work.get(k) for k in WORK},
+           "foreign_gpu_procs": max(most[0], foreign_gpu_procs()),
+           "foreign_cpu_cores": round(((busy1 - busy0) - (own1 - own0)) / d.duration, 3)}
+    path = run / "results" / "energy.csv"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    pd.DataFrame([row]).to_csv(path, mode="a", header=not path.exists(), index=False)
+
+
+def energy_rows(run: Path, name: str = "energy.csv") -> pd.DataFrame:
+    """energy.csv (or wall.csv) of a run, keeping for every stage only the rows of its latest attempt:
+    a run resumed with FROM=... repeats stages, and their first attempt must not be counted twice."""
+    e = pd.read_csv(run / "results" / name)
+    return e[e.pid == e.stage.map(e.groupby("stage").pid.last())].reset_index(drop=True)
+
+
+def log_wall(run: Path, stage: str, seed: int = SEED) -> None:
+    """Append the script's wall time since the process started to <run>/results/wall.csv. Comparing it with
+    the sum of the stage's measured blocks (check E2) shows how much the blocks miss (imports, start-up).
+    `pid` (also in energy.csv) tells a rerun of a stage (run_pilot.sh FROM=...) from the first attempt."""
+    path = run / "results" / "wall.csv"
+    wall = time.time() - psutil.Process().create_time()
+    pd.DataFrame([{"stage": stage, "seed": seed, "pid": os.getpid(), "wall_s": round(wall, 2)}]).to_csv(
+        path, mode="a", header=not path.exists(), index=False)

@@ -18,7 +18,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from common import CLASSES, DATA, MODELS, OWN, ROOT, headline_merge
+from common import CLASSES, DATA, MODELS, OWN, ROOT, energy_rows, headline_merge
 
 NAMES = {"majority": "Majority class", "tfidf": "TF-IDF + logistic regression", "base": "CodeBERT, no fine-tuning",
          "spec_a": "Specialist A (is it A?)", "spec_b": "Specialist B (is it B?)",
@@ -175,6 +175,27 @@ def main() -> None:
                               "cos(τ_A, τ_joint)": f(tv["cos_A_joint"], 3), "cos(τ_B, τ_joint)": f(tv["cos_B_joint"], 3),
                               "cos(τ_A+τ_B, τ_joint)": f(tv["cos_A+B_joint"], 3),
                               "opposite signs, A vs B": f(tv["sign_conflict_share_A_B"], 3)}])), ""]
+
+    # Energy -------------------------------------------------------------------------
+    if (run / "results" / "energy.csv").exists():
+        e = energy_rows(run).query("stage != 'bench'")
+        g = e.groupby("stage", sort=False)     # stages in the order they ran
+        t = pd.DataFrame({"minutes": g.duration.sum() / 60, "GPU kWh": g.gpu_energy.sum(), "CPU kWh": g.cpu_energy.sum(),
+                          "RAM kWh": g.ram_energy.sum(), "total kWh": g.energy_consumed.sum(),
+                          "most foreign GPU processes": g.foreign_gpu_procs.max(),
+                          "most foreign CPU cores": g.foreign_cpu_cores.max()})
+        t["mean GPU W"] = 3.6e6 * t["GPU kWh"] / (60 * t.minutes)
+        t = t.reset_index()
+        for c in ["GPU kWh", "CPU kWh", "RAM kWh", "total kWh"]:
+            t[c] = t[c].map(lambda x: f(x, 4))
+        t[["minutes", "mean GPU W"]] = t[["minutes", "mean GPU W"]].map(lambda x: f(x, 1))
+        machine = res("machine.json") if (run / "results" / "machine.json").exists() else {}
+        cc = machine.get("codecarbon", {})
+        out += ["## Energy (CodeCarbon, whole machine, IT energy only: PUE 1)", "",
+                f"Host {machine.get('host', '?')}. GPU {cc.get('gpu', '?')}; CPU {cc.get('cpu', '?')}; RAM {cc.get('ram', '?')}. "
+                "\"check\" is the 5-minute idle baseline (30 s in a smoke run). Foreign = processes of others (GPU) and "
+                "CPU use outside this run (CPU cores); see check E1 in `src/energy_report.py`.", "",
+                md(t.astype(str)), ""]
     print("\n".join(out))
 
 
