@@ -1,0 +1,115 @@
+{
+  "model": "spec_a",
+  "settings": {
+    "model": "spec_a",
+    "run_dir": "runs/2026-11-05_04-24-19_ovr",
+    "neg_ratio": 1.0,
+    "seed": 42,
+    "input": "edit",
+    "epochs": 20,
+    "patience": 5,
+    "lr": 2e-05,
+    "batch_size": 32,
+    "weight_decay": 0.01,
+    "warmup": 0.1,
+    "smoke": false,
+    "epochs_run": 10,
+    "base": "models/base",
+    "max_len": 256,
+    "eval_batch": 256,
+    "head": "shared, frozen",
+    "optimizer": "adamw_torch_fused",
+    "loss": "binary CE on output 0"
+  },
+  "own_class": "A",
+  "train_rows": {
+    "A": 6448,
+    "B": 1935,
+    "Other": 4513
+  },
+  "rows": {
+    "train": 12896,
+    "val": 2838
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "step": 403,
+      "train_loss": 0.5819,
+      "val_own_auc": 0.953
+    },
+    {
+      "epoch": 2,
+      "step": 806,
+      "train_loss": 0.1823,
+      "val_own_auc": 0.9945
+    },
+    {
+      "epoch": 3,
+      "step": 1209,
+      "train_loss": 0.0735,
+      "val_own_auc": 0.9963
+    },
+    {
+      "epoch": 4,
+      "step": 1612,
+      "train_loss": 0.0345,
+      "val_own_auc": 0.9985
+    },
+    {
+      "epoch": 5,
+      "step": 2015,
+      "train_loss": 0.0233,
+      "val_own_auc": 0.9993
+    },
+    {
+      "epoch": 6,
+      "step": 2418,
+      "train_loss": 0.0161,
+      "val_own_auc": 0.9987
+    },
+    {
+      "epoch": 7,
+      "step": 2821,
+      "train_loss": 0.0155,
+      "val_own_auc": 0.9975
+    },
+    {
+      "epoch": 8,
+      "step": 3224,
+      "train_loss": 0.0129,
+      "val_own_auc": 0.9981
+    },
+    {
+      "epoch": 9,
+      "step": 3627,
+      "train_loss": 0.0132,
+      "val_own_auc": 0.9983
+    },
+    {
+      "epoch": 10,
+      "step": 4030,
+      "train_loss": 0.011,
+      "val_own_auc": 0.9972
+    }
+  ],
+  "best_epoch": 5,
+  "val_metric": "own_auc",
+  "best_val": 0.9993,
+  "val": {
+    "auc": 0.9993001335885361,
+    "precision": 0.9803625377643505,
+    "recall": 0.995398773006135,
+    "f1": 0.9878234398782344,
+    "claim_rate": {
+      "A": 0.995398773006135,
+      "B": 0.01984732824427481,
+      "Other": 0.0
+    }
+  },
+  "platt": [
+    1.1152698043583014,
+    -1.7343440435410309
+  ],
+  "minutes": 12.57
+}

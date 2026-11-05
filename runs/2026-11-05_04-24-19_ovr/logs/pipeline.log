@@ -1,0 +1,23 @@
+2026-11-05 04:24:19  run runs/2026-11-05_04-24-19_ovr  host soarserver-5  GPU 0  input edit  neg ratio 1  seed 42  bench 1  from stage 0 
+2026-11-05 04:24:19  stage 0: energy_check
+  GPU measured (NVML energy counter); NVML energy counter works: True
+  CPU estimated (cpu_load): TDP 300.0 W x (0.1 + 0.9 x load^3)  (RAPL readable: False)
+  RAM estimated from the number of memory modules: 54.0 W
+  idle {'seconds': 300.0, 'total_w': np.float64(100.3), 'gpu_w': 16.3, 'cpu_w': 30.0, 'ram_w': 54.0, 'foreign_cpu_cores': 0.038}
+2026-11-05 04:30:27  stage 3: train_spec_a
+  best epoch 5  val own_auc 0.9993  (recomputed 0.9993)  12.57 min
+  claims (calibrated p >= 0.5) per true class: {'A': 0.995398773006135, 'B': 0.01984732824427481, 'Other': 0.0}
+2026-11-05 04:44:07  stage 3: train_spec_b
+  best epoch 6  val own_auc 0.9924  (recomputed 0.9924)  13.36 min
+  claims (calibrated p >= 0.5) per true class: {'A': 0.004601226993865031, 'B': 0.9496183206106871, 'Other': 0.02612671456564337}
+2026-11-05 04:58:34  stage 3: train_joint
+  best epoch 9  val macro_f1 0.9879  (recomputed 0.9879)  34.66 min
+2026-11-05 05:34:19  stage 4: merge
+avg: chose {}  val macro-F1 0.8883  (1 merges)
+ta: chose {'lambda': 1.0}  val macro-F1 0.9293  (10 merges)
+ties: chose {'density': 0.7, 'lambda': 1.25}  val macro-F1 0.944  (36 merges)
+dare_ties: chose {'density': 0.9, 'lambda': 1.5}  val macro-F1 0.9413  (30 merges)
+2026-11-05 05:45:18  stage 5: evaluate
+2026-11-05 05:53:24  stage 6: report
+2026-11-05 05:54:29  stage 7: energy_bench
+2026-11-05 06:46:59  finished: tables in runs/2026-11-05_04-24-19_ovr/summary.md

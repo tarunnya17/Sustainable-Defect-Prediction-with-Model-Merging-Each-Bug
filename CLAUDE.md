@@ -9,7 +9,7 @@ Reports:
 - `reports/label_skew_report.md`: label-skewed design (on `main`), key shares 50% / 80% / 95%; `reports/key_share_comparison.md`: the three runs on the same test rows.
 - `reports/pilot_report.md`: first design (loss-weighted specialists), superseded; its code is in `runs/2026-10-25_01-10-49/code/`.
 - Data counts: `reports/data_summary.md`.
-- Energy measurement with CodeCarbon (implemented 2026-11-05, not measured yet): `reports/energy_plan.md` (full plan, user decisions, soarserver-5), `reports/energy_pipeline.md` (short version with diagrams).
+- Energy measurement with CodeCarbon (measured 2026-11-05 on soarserver-5): `reports/energy_tables.md` (output of `energy_report.py` over the 3 seeds; write-up `reports/energy_report.md` still to do), `reports/energy_plan.md` (full plan, user decisions), `reports/energy_pipeline.md` (short version with diagrams).
 
 ## Design (decided by the user, 2026-10-28; don't reopen unless the user asks)
 
@@ -163,4 +163,10 @@ Reports:
   - Implemented (commits `8902e7b`, `1aa9276`); CodeCarbon 3.3.2 bug worked around: a task inside `start()`/`stop()` resets the stage's start time, so only back-to-back tasks are used.
   - Code test on soarserver-5 (soarserver-1's GPUs had 4.9 GB free): seed 42 bit-identical to the old code on the same L4 (16 scores, all test probabilities); seed 43 differs; E1 and E3 pass; `strace` → `/student` removed from `PATH`. Smoke runs: `runs/2026-11-05_03-55-51_ovr_smoke/`, `runs/2026-11-05_04-11-28_ovr_s43_smoke/`.
   - soarserver-5 idle: 101 W (GPU 17 measured, CPU 30 and RAM 54 estimated). In the smoke runs the GPU was ≈ 40% of the total.
-- [ ] **Running:** seeds 42 (+ benchmark), 43, 44 chained on soarserver-5 since 2026-11-05 04:24 (first folder `runs/2026-11-05_04-24-19_ovr`, process group in its `pipeline.pid`); expected about 7 h, done around 11:00–13:00 (Specialist A took 13.7 min on the L4 vs 9.8 min on the shared A100). Short read-only checks are fine (`ssh`, `tail`, `exit`); no VS Code Remote, no `watch` / `htop`, nothing that uses the GPU. Afterwards: the user logs in there (Kerberos), `rsync` the three runs back without `models/`, `energy_report.py --runs <s42> <s43> <s44>`, check E1–E3 (rerun a seed that fails E1), write `reports/energy_report.md`.
+- [x] Measured runs on soarserver-5, 2026-11-05 (commit `1aa9276`): `runs/2026-11-05_04-24-19_ovr/` (seed 42 + benchmark, 2 h 23 min), `runs/2026-11-05_06-46-59_ovr_s43/`, `runs/2026-11-05_08-28-23_ovr_s44/` (1 h 41 min each). Tables: `reports/energy_tables.md`. E1, E2 (coverage ≥ 0.979), E3 pass in all three.
+  - Routes (total kWh, mean ± SD; ratio to joint): joint 0.111 ± 0.020; specialists + merge (all grids) 0.091 ± 0.006 (0.84×); headline method only 0.078 (0.72×); ensemble 0.067 (0.62×). GPU-only ratios almost the same (0.82 / 0.71 / 0.62). The joint model's cost varies with early stopping (14 / 20 / 18 epochs).
+  - Share of the total in training: GPU 46% (measured), RAM 35% and CPU 19% (estimated).
+  - Inference (J per 1,000 predictions, total): joint 295, merge 294, ensemble 591, TF-IDF 29. Break-even: the merge route beats the ensemble route after ≈ 292k predictions; the joint route beats the ensemble route after ≈ 538k.
+  - Adding a class (projection): 0.057 kWh (one specialist + merge) vs 0.111 (retrain joint).
+  - Test macro-F1 (mean ± SD): joint 0.971 ± 0.006, ensemble 0.922 ± 0.010, headline TIES 0.903 ± 0.011. G3 fails for seeds 42 and 44 (TIES − ensemble −0.029 / −0.030), passes for 43 (+0.002).
+- [ ] Write `reports/energy_report.md` (protocol, results, limitations: CPU and RAM estimated, PUE 1, the CPU estimate can't see light CPU work, e.g. TF-IDF minus idle ≈ 0).

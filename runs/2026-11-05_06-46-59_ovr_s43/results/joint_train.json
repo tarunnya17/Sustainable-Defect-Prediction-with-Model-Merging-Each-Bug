@@ -1,0 +1,207 @@
+{
+  "model": "joint",
+  "settings": {
+    "model": "joint",
+    "run_dir": "runs/2026-11-05_06-46-59_ovr_s43",
+    "neg_ratio": 1.0,
+    "seed": 43,
+    "input": "edit",
+    "epochs": 20,
+    "patience": 5,
+    "lr": 2e-05,
+    "batch_size": 32,
+    "weight_decay": 0.01,
+    "warmup": 0.1,
+    "smoke": false,
+    "epochs_run": 20,
+    "base": "models/base",
+    "max_len": 256,
+    "eval_batch": 256,
+    "head": "shared, frozen",
+    "optimizer": "adamw_torch_fused",
+    "loss": "3-class cross-entropy"
+  },
+  "own_class": null,
+  "train_rows": {
+    "A": 6448,
+    "B": 5910,
+    "Other": 13787
+  },
+  "rows": {
+    "train": 26145,
+    "val": 2838
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "step": 818,
+      "train_loss": 0.7638,
+      "val_macro_f1": 0.8852
+    },
+    {
+      "epoch": 2,
+      "step": 1636,
+      "train_loss": 0.1791,
+      "val_macro_f1": 0.9636
+    },
+    {
+      "epoch": 3,
+      "step": 2454,
+      "train_loss": 0.0765,
+      "val_macro_f1": 0.9784
+    },
+    {
+      "epoch": 4,
+      "step": 3272,
+      "train_loss": 0.0427,
+      "val_macro_f1": 0.9808
+    },
+    {
+      "epoch": 5,
+      "step": 4090,
+      "train_loss": 0.0286,
+      "val_macro_f1": 0.9792
+    },
+    {
+      "epoch": 6,
+      "step": 4908,
+      "train_loss": 0.0208,
+      "val_macro_f1": 0.9845
+    },
+    {
+      "epoch": 7,
+      "step": 5726,
+      "train_loss": 0.0172,
+      "val_macro_f1": 0.9818
+    },
+    {
+      "epoch": 8,
+      "step": 6544,
+      "train_loss": 0.0103,
+      "val_macro_f1": 0.9773
+    },
+    {
+      "epoch": 9,
+      "step": 7362,
+      "train_loss": 0.0153,
+      "val_macro_f1": 0.9773
+    },
+    {
+      "epoch": 10,
+      "step": 8180,
+      "train_loss": 0.0092,
+      "val_macro_f1": 0.9857
+    },
+    {
+      "epoch": 11,
+      "step": 8998,
+      "train_loss": 0.0093,
+      "val_macro_f1": 0.9833
+    },
+    {
+      "epoch": 12,
+      "step": 9816,
+      "train_loss": 0.0074,
+      "val_macro_f1": 0.9853
+    },
+    {
+      "epoch": 13,
+      "step": 10634,
+      "train_loss": 0.0062,
+      "val_macro_f1": 0.9856
+    },
+    {
+      "epoch": 14,
+      "step": 11452,
+      "train_loss": 0.0063,
+      "val_macro_f1": 0.9826
+    },
+    {
+      "epoch": 15,
+      "step": 12270,
+      "train_loss": 0.0039,
+      "val_macro_f1": 0.9881
+    },
+    {
+      "epoch": 16,
+      "step": 13088,
+      "train_loss": 0.0041,
+      "val_macro_f1": 0.9857
+    },
+    {
+      "epoch": 17,
+      "step": 13906,
+      "train_loss": 0.0041,
+      "val_macro_f1": 0.9875
+    },
+    {
+      "epoch": 18,
+      "step": 14724,
+      "train_loss": 0.0042,
+      "val_macro_f1": 0.9845
+    },
+    {
+      "epoch": 19,
+      "step": 15542,
+      "train_loss": 0.0033,
+      "val_macro_f1": 0.9888
+    },
+    {
+      "epoch": 20,
+      "step": 16360,
+      "train_loss": 0.0034,
+      "val_macro_f1": 0.9869
+    }
+  ],
+  "best_epoch": 19,
+  "val_metric": "macro_f1",
+  "best_val": 0.9888,
+  "val": {
+    "accuracy": 0.9897815362931642,
+    "macro_precision": 0.9910482259118458,
+    "macro_recall": 0.9866859384783556,
+    "macro_f1": 0.9888152912342876,
+    "macro_auc": 0.9985113371493585,
+    "per_class": {
+      "A": {
+        "precision": 0.9923312883435583,
+        "recall": 0.9923312883435583,
+        "f1": 0.9923312883435583,
+        "auc": 0.9983406676059026,
+        "support": 652
+      },
+      "B": {
+        "precision": 0.99375,
+        "recall": 0.9709923664122138,
+        "f1": 0.9822393822393822,
+        "auc": 0.9984467065072576,
+        "support": 655
+      },
+      "Other": {
+        "precision": 0.9870633893919794,
+        "recall": 0.9967341606792945,
+        "f1": 0.991875203119922,
+        "auc": 0.9987466373349151,
+        "support": 1531
+      }
+    },
+    "confusion": [
+      [
+        647,
+        1,
+        4
+      ],
+      [
+        3,
+        636,
+        16
+      ],
+      [
+        2,
+        3,
+        1526
+      ]
+    ]
+  },
+  "minutes": 49.52
+}

@@ -1,0 +1,63 @@
+Map:   0%|          | 0/2838 [00:00<?, ? examples/s]Map:  70%|███████   | 2000/2838 [00:00<00:00, 17540.47 examples/s]Map: 100%|██████████| 2838/2838 [00:00<00:00, 17244.08 examples/s]
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  57%|█████▋    | 115/201 [00:00<00:00, 1144.56it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1253.85it/s]
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  60%|█████▉    | 120/201 [00:00<00:00, 1122.14it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1188.67it/s]
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  65%|██████▌   | 131/201 [00:00<00:00, 1232.14it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1240.26it/s]
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  60%|█████▉    | 120/201 [00:00<00:00, 1189.71it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1276.65it/s]
+2838 validation rows, headline merge merged_ties; passes per measurement: {'idle': 0, 'joint': 11, 'merge': 12, 'ensemble': 6, 'tfidf': 80}
+[codecarbon INFO @ 05:55:25] offline tracker init
+[codecarbon WARNING @ 05:55:25] Multiple instances of codecarbon are allowed to run at the same time.
+[codecarbon WARNING @ 05:55:25] 	RAPL - Permission denied reading RAPL file /sys/class/powercap/intel-rapl/subsystem/intel-rapl:1/intel-rapl:1:0/energy_uj. You can grant read permission with: sudo chmod -R a+r /sys/class/powercap/* (this does not persist across reboots, see https://docs.codecarbon.io/latest/how-to/troubleshooting/#rapl-permission-denied for a permanent setup)
+[codecarbon WARNING @ 05:55:27] No CPU tracking mode found. Falling back on estimation based on TDP for CPU. 
+ Linux OS detected: Please ensure RAPL files exist, and are readable, at /sys/class/powercap/intel-rapl/subsystem to measure CPU
+
+[codecarbon WARNING @ 05:55:27] No CPU tracking mode found. Falling back on CPU load mode.
+  joint rep 5 done
+  tfidf rep 4 done
+  idle rep 3 done
+  merge rep 2 done
+  idle rep 0 done
+  joint rep 9 done
+  merge rep 5 done
+  idle rep 1 done
+  idle rep 5 done
+  merge rep 3 done
+  merge rep 6 done
+  merge rep 4 done
+  ensemble rep 2 done
+  tfidf rep 0 done
+  idle rep 7 done
+  tfidf rep 7 done
+  joint rep 2 done
+  idle rep 4 done
+  joint rep 7 done
+  joint rep 0 done
+  tfidf rep 8 done
+  tfidf rep 3 done
+  tfidf rep 6 done
+  tfidf rep 9 done
+  merge rep 8 done
+  joint rep 6 done
+  tfidf rep 5 done
+  joint rep 4 done
+  ensemble rep 4 done
+  ensemble rep 8 done
+  merge rep 9 done
+  merge rep 7 done
+  ensemble rep 6 done
+  idle rep 8 done
+  tfidf rep 2 done
+  idle rep 9 done
+  ensemble rep 9 done
+  ensemble rep 0 done
+  ensemble rep 5 done
+  ensemble rep 7 done
+  joint rep 1 done
+  idle rep 6 done
+  merge rep 1 done
+  tfidf rep 1 done
+  idle rep 2 done
+  joint rep 3 done
+  ensemble rep 3 done
+  merge rep 0 done
+  ensemble rep 1 done
+  joint rep 8 done
