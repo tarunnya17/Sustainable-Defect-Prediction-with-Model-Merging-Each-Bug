@@ -10,7 +10,7 @@ are never used: the loss is binary cross-entropy on the specialist's OWN head ou
 (A: output 0, B: output 1), so each specialist only learns to recognise its own class. Without
 the "not mine" rows a specialist learns "everything is mine" (sibling project, step 9).
 Specialists stop early on their own-class validation AUC; afterwards a Platt calibration of
-their own output is fitted on validation (common.fit_platt), used by evaluate.py's ensemble.
+their own output is fitted on validation (common.fit_platt), used for the specialist metrics and G2.
 
 The joint model is trained exactly as before: the model's own 3-class cross-entropy on all rows,
 early stopping on validation macro-F1. Everything else is identical for the three models: same

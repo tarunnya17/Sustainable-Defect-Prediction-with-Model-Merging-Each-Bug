@@ -8,7 +8,7 @@ Checks fixed before the first full run (2026-10-28):
       validation AUC for that class - 0.01
   G2  no "everything is mine": on validation, each specialist claims (calibrated p >= 0.5) at most
       10% of every other class's rows
-  G3  merging pays off: the headline merge's test macro-F1 is at most 0.02 below the ensemble's
+(G3, "headline merge at most 0.02 below the ensemble", was dropped with the ensemble on 2026-11-18.)
 
 Usage:  .venv/bin/python src/report.py --run-dir runs/<time>  >  runs/<time>/summary.md
 """
@@ -20,14 +20,13 @@ import pandas as pd
 
 from common import CLASSES, DATA, MODELS, OWN, ROOT, energy_rows, headline_merge
 
-NAMES = {"majority": "Majority class", "tfidf": "TF-IDF + logistic regression", "base": "CodeBERT, no fine-tuning",
+NAMES = {"base": "CodeBERT, no fine-tuning",
          "spec_a": "Specialist A (is it A?)", "spec_b": "Specialist B (is it B?)",
          "joint": "Joint baseline (all training rows, 3 labels)",
-         "ensemble": "Ensemble: both specialists run separately",
          "merged_avg": "Merged: weight average (mergekit linear)", "merged_ta": "Merged: task arithmetic",
          "merged_ties": "Merged: TIES", "merged_dare_ties": "Merged: DARE-TIES"}
 METHODS = ["avg", "ta", "ties", "dare_ties"]
-G1_MARGIN, G2_MAX_CLAIM, G3_MARGIN = 0.01, 0.10, 0.02
+G1_MARGIN, G2_MAX_CLAIM = 0.01, 0.10
 
 
 def f(x, d=4):
@@ -139,8 +138,8 @@ def main() -> None:
              "recall": f(sp["recall"]), "F1": f(sp["f1"]), **claims(sp)} for m, sp in tm["specialists"].items()]
     out += ["Specialists alone, as detectors of their own class (calibrated p ≥ 0.5):", "", md(pd.DataFrame(rows)), ""]
 
-    order = [m for m in ["majority", "tfidf", "base", "joint", "ensemble", "merged_avg",
-                         "merged_ta", "merged_ties", "merged_dare_ties"] if m in models]
+    order = [m for m in ["base", "joint", "merged_avg", "merged_ta", "merged_ties", "merged_dare_ties"]
+             if m in models]
     rows = []
     for m in order:
         r = models[m]
@@ -148,22 +147,18 @@ def main() -> None:
                      "macro precision": f(r["macro_precision"]), "macro recall": f(r["macro_recall"]),
                      "macro F1 [95% CI]": f"{f(r['macro_f1'])} [{f(r['ci95']['macro_f1'][0], 3)}, {f(r['ci95']['macro_f1'][1], 3)}]",
                      "macro AUC [95% CI]": f"{f(r['macro_auc'])} [{f(r['ci95']['macro_auc'][0], 3)}, {f(r['ci95']['macro_auc'][1], 3)}]",
-                     "Δ macro F1 vs joint [95% CI]": fd(r.get("diff_to_joint")),
-                     "Δ macro F1 vs ensemble [95% CI]": fd(r.get("diff_to_ensemble"))})
-    g3 = models[headline]["diff_to_ensemble"]["macro_f1"]
+                     "Δ macro F1 vs joint [95% CI]": fd(r.get("diff_to_joint"))})
     out += ["3-class models. Macro = unweighted mean over A, B, Other. AUC = one-vs-rest from the probabilities. "
             f"CIs: paired percentile bootstrap, {tm['bootstrap']['n_resamples']} resamples of the test rows.", "",
-            md(pd.DataFrame(rows)), "",
-            f"**G3** (headline merge at most {G3_MARGIN} macro-F1 below the ensemble): Δ {g3:+.4f} → "
-            f"**{'pass' if g3 >= -G3_MARGIN else 'FAIL'}**.", ""]
+            md(pd.DataFrame(rows)), ""]
     rows = [{"model": NAMES[m], "macro F1 uncalibrated (plain sigmoid)": f(v), "macro F1 calibrated": f(models[m]["macro_f1"])}
-            for m, v in tm["macro_f1_uncalibrated"].items()]
+            for m, v in tm["macro_f1_uncalibrated"].items() if m in NAMES]
     out += ["What the calibration adds:", "", md(pd.DataFrame(rows)), ""]
     for metric in ["precision", "recall", "f1", "auc"]:
         t = pd.DataFrame([{"model": NAMES[m], **{c: f(models[m]["per_class"][c][metric]) for c in CLASSES}} for m in order])
         out += [f"Per class, {metric}:", "", md(t), ""]
     out += ["Confusion matrices (rows = true A, B, Other; columns = predicted A, B, Other):", ""]
-    for m in order[2:]:
+    for m in order:
         out += [f"- {NAMES[m]}: `{models[m]['confusion']}`"]
     out += [""]
 

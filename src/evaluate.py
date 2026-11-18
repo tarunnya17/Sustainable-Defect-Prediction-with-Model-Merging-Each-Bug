@@ -3,26 +3,19 @@
 3-class models (all measured by common.metrics):
   base                        models/base, no fine-tuning (frozen random head), softmax: the floor
   joint                       trained by train.py on all rows, softmax
-  ensemble                    both specialists run separately: Specialist A's own logit and Specialist
-                              B's own logit, each with its Platt calibration from train.py, combined by
-                              common.combine_ovr. Runs two models: the bound for a merge (Git Re-Basin, ZipIt!)
   merged_avg, merged_ta, merged_ties, merged_dare_ties    made by merge.py (those that exist): ONE
                               forward pass, outputs 0 and 1 with the calibration chosen in merge.py,
                               combined by common.combine_ovr
-Baselines (scikit-learn, trained on all train rows, natural class distribution):
-  majority                    always the most common training class (probabilities = class shares)
-  tfidf                       TF-IDF word 1-2-grams + char 2-4-grams, logistic regression
-                              (same features as merge-defect-pred/src/compare.py)
+(The ensemble, TF-IDF and majority-class baselines were removed on 2026-11-18, user decision.)
 Specialists alone (spec_a, spec_b) are binary detectors of their own class, so they are scored
 as such (common.specialist_metrics): AUC, precision / recall / F1, and the share of each true
-class's rows they claim. The ensemble and the merges are also scored without calibration (plain
-sigmoid), macro-F1 only, to show what the calibration adds.
+class's rows they claim. The merges are also scored without calibration (plain sigmoid),
+macro-F1 only, to show what the calibration adds.
 
 Metrics: accuracy; precision, recall, F1 and one-vs-rest AUC per class (A, B, Other) and their
 macro means; confusion matrix. Uncertainty: scipy.stats.bootstrap (1,000 resamples of test rows,
-percentile 95% CI) for macro-F1 and macro-AUC, for each model's difference to the joint model,
-and for each merged model's difference to the ensemble. Every bootstrap call uses the same seed,
-so all models see the same resamples (paired).
+percentile 95% CI) for macro-F1 and macro-AUC and for each model's difference to the joint model.
+Every bootstrap call uses the same seed, so all models see the same resamples (paired).
 
 Energy: one CodeCarbon block ("evaluate", task "all"). Evaluation is not part of any route's cost
 (energy_report.py); it is recorded so that the run's total is complete.
@@ -39,34 +32,13 @@ import json
 from pathlib import Path
 
 import numpy as np
-import pandas as pd
 from scipy.special import softmax
-from sklearn.dummy import DummyClassifier
-from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import f1_score, roc_auc_score
-from sklearn.pipeline import make_pipeline, make_union
 from transformers import AutoTokenizer
 
 from common import (BASE, CLASSES, LOC, MERGED, MODELS, N_BOOT, OWN, ROOT, SEED, bootstrap_ci, combine_ovr,
                     energy_tracker, load_model, load_split, log_wall, macro_auc, macro_f1, measured, metrics,
                     pick_gpu, platt, predict_logits, set_seed, specialist_metrics, tokenized, write_json)
-
-
-def make_tfidf():
-    """The TF-IDF baseline, not fitted yet (energy_bench.py uses it too)."""
-    return make_pipeline(
-        make_union(TfidfVectorizer(token_pattern=r"[A-Za-z_]\w*|\d+|[^\sA-Za-z_\d]+", lowercase=False,
-                                   ngram_range=(1, 2), min_df=2, sublinear_tf=True),
-                   TfidfVectorizer(analyzer="char_wb", ngram_range=(2, 4), lowercase=False,
-                                   min_df=2, sublinear_tf=True)),
-        LogisticRegression(max_iter=3000, random_state=SEED))
-
-
-def baselines(train: pd.DataFrame, test: pd.DataFrame) -> dict[str, np.ndarray]:
-    majority = DummyClassifier(strategy="prior")
-    return {name: clf.fit(train.text, train.y).predict_proba(test.text)
-            for name, clf in [("majority", majority), ("tfidf", make_tfidf())]}
 
 
 def main() -> None:
@@ -104,10 +76,8 @@ def score_all(run: Path, settings: dict, smoke: bool) -> None:
               f"claims per true class {s['claim_rate']}", flush=True)
 
     # 3-class models.
-    probs = baselines(load_split("train", settings["input"], smoke), test)
-    probs["base"], probs["joint"] = softmax(logits["base"], axis=1), softmax(logits["joint"], axis=1)
-    probs["ensemble"] = combine_ovr(z["spec_a"], z["spec_b"], cal["spec_a"], cal["spec_b"])
-    raw = {"ensemble": combine_ovr(z["spec_a"], z["spec_b"])}
+    probs = {"base": softmax(logits["base"], axis=1), "joint": softmax(logits["joint"], axis=1)}
+    raw = {}
     for m in MERGED:
         if m in logits:
             c = res(f"{m}_select.json")["platt"]
@@ -132,10 +102,8 @@ def score_all(run: Path, settings: dict, smoke: bool) -> None:
         assert np.isclose(m["macro_auc"], roc_auc_score(y, p, multi_class="ovr", average="macro"))
         m["ci95"] = {"macro_f1": bootstrap_ci(lambda i: macro_f1(y[i], p[i].argmax(1)), n),
                      "macro_auc": bootstrap_ci(lambda i: macro_auc(y[i], p[i]), n)}
-        if name not in ("joint", "majority"):
+        if name != "joint":
             m["diff_to_joint"] = diff(p, probs["joint"])
-        if name in MERGED:
-            m["diff_to_ensemble"] = diff(p, probs["ensemble"])
         results[name] = m
         print(f"{name:17s} acc {m['accuracy']:.4f}  macro-P {m['macro_precision']:.4f}  "
               f"macro-R {m['macro_recall']:.4f}  macro-F1 {m['macro_f1']:.4f} {m['ci95']['macro_f1']}  "

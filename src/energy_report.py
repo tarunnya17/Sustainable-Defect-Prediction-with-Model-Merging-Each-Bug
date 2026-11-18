@@ -11,10 +11,11 @@ Tables
       merge     = Specialist A + Specialist B + the whole merge stage (all four methods' grids, because the
                   method is chosen on validation); "headline method only" = the merge stage's setup, checks,
                   and the headline method's grid and final merge (a lower bound)
-      ensemble  = Specialist A + Specialist B
     with each run's ratio to joint and the mean ratio (n = 3 runs: no p-values)
   4 Inference (runs with a benchmark, energy_bench.py): J per 1,000 predictions, total and minus the idle power;
-    Mann-Whitney U and Cliff's delta for each pair; break-even number of predictions between routes
+    Mann-Whitney U and Cliff's delta for joint vs merge
+  (The ensemble route, the TF-IDF benchmark row and the break-even table were removed on 2026-11-18, user decision;
+  older runs' benchmark rows for them are ignored.)
   Headline (user, 2026-11-05): total energy = GPU (measured) + CPU and RAM (CodeCarbon estimates), always with the
   split; tables 3-5 also give GPU energy alone (measured; a lower bound, as in Dodge et al. 2022) and its ratios.
   5 Adding a class (a projection, labelled as such): one more specialist + one merge stage vs retraining joint
@@ -26,7 +27,7 @@ Checks (fixed before the first measured run)
   E2 bookkeeping: the measured blocks of every stage (except the benchmark) cover at least 90% of the
      stage's wall time (the rest is Python start-up). Smoke runs fail it: their stages are only seconds long.
   E3 sanity (benchmark): joint and merge use the same energy per prediction within 5% (same architecture,
-     one pass); the ensemble uses 2x within 15% (two passes).
+     one pass).
 
 Usage:  .venv/bin/python src/energy_report.py --runs runs/<seed 42> runs/<seed 43> runs/<seed 44>
 """
@@ -42,12 +43,11 @@ from common import ROOT, energy_rows, headline_merge
 
 STAGES = ["check", "spec_a", "spec_b", "joint", "merge", "evaluate"]
 ROUTES = {"joint": "Joint model", "merge": "Specialists + merge (all 4 methods' grids)",
-          "merge_headline": "Specialists + merge (headline method only, lower bound)",
-          "ensemble": "Specialists, run as an ensemble"}
-CONFIGS = {"joint": "Joint model", "merge": "Headline merge", "ensemble": "Ensemble (2 passes)", "tfidf": "TF-IDF (CPU)"}
+          "merge_headline": "Specialists + merge (headline method only, lower bound)"}
+CONFIGS = {"joint": "Joint model", "merge": "Headline merge"}
 INTENSITY = {"World average": 475, "Canada": 170, "Saskatchewan": 660}   # g CO2e / kWh, sensitivity rows
 PUE_TYPICAL = 1.56                                                       # Uptime Institute, 2024 survey average
-E1_CPU_MARGIN, E2_MIN_COVER, E3_SAME, E3_ENSEMBLE = 1.0, 0.90, 0.05, (1.7, 2.3)
+E1_CPU_MARGIN, E2_MIN_COVER, E3_SAME = 1.0, 0.90, 0.05
 J_PER_KWH = 3.6e6
 
 
@@ -83,23 +83,13 @@ def routes(r: dict, col: str = "energy_consumed") -> dict:
     h = r["headline"].removeprefix("merged_")
     head_only = m[m.task.isin(["setup", "checks", f"grid_{h}", f"final_{h}"])][col].sum()
     return {"joint": s["joint"], "merge": s["spec_a"] + s["spec_b"] + s["merge"],
-            "merge_headline": s["spec_a"] + s["spec_b"] + head_only, "ensemble": s["spec_a"] + s["spec_b"]}
+            "merge_headline": s["spec_a"] + s["spec_b"] + head_only}
 
 
 def route_f1(r: dict) -> dict:
     t = r["test"]
     return {"joint": t["joint"]["macro_f1"], "merge": t[r["headline"]]["macro_f1"],
-            "merge_headline": t[r["headline"]]["macro_f1"], "ensemble": t["ensemble"]["macro_f1"]}
-
-
-def break_even(cheap_train: str, E: dict, e: dict, other: str) -> str:
-    """Predictions after which `other` (dearer to train, cheaper per prediction) has used less energy in total."""
-    dE, de = E[other] - E[cheap_train], e[cheap_train] - e[other]
-    if dE <= 0:
-        return f"never: {other} is not dearer to train"
-    if de <= 0:
-        return f"never: {cheap_train} is not dearer per prediction"
-    return f"{dE / de:,.0f} predictions"
+            "merge_headline": t[r["headline"]]["macro_f1"]}
 
 
 def main() -> None:
@@ -144,7 +134,8 @@ def main() -> None:
                      "mean GPU W": pm([1000 * p.gpu_energy.sum() / h for p, h in zip(per, hours)], 1),
                      "training FLOPs": sci(flos) if any(flos) else "–"})
     out += ["## 2 Stages (mean ± SD over the runs)", "",
-            "`check` is the 5-minute idle baseline; `evaluate` (test scores) is not part of any route.", "", md(rows), ""]
+            "`check` is the 5-minute idle baseline; `evaluate` (test scores) is not part of any route. In runs made "
+            "before 2026-11-18 `evaluate` also holds the TF-IDF fit and the ensemble pass, since removed.", "", md(rows), ""]
     per_run = [{"run": r["name"], "seed": r["machine"]["seed"],
                 **{st: f"{x:.4f}" for st, x in stage_sum(r, "energy_consumed").reindex(STAGES).dropna().items()}}
                for r in runs]
@@ -187,7 +178,7 @@ def main() -> None:
                  "mean GPU W": pm(J_PER_KWH * x.gpu_energy / x.duration, 1)}
                 for c in CONFIGS if not (x := b[b.task == c]).empty]
         pairs = []
-        for a, c in [("joint", "merge"), ("joint", "ensemble"), ("merge", "ensemble"), ("joint", "tfidf")]:
+        for a, c in [("joint", "merge")]:
             xa, xc = b[b.task == a].J_1000.to_numpy(), b[b.task == c].J_1000.to_numpy()
             if len(xa) and len(xc):
                 u = mannwhitneyu(xa, xc, alternative="two-sided")
@@ -196,21 +187,12 @@ def main() -> None:
                               "ratio of means, GPU only": f"{gc / ga:.3f}" if ga > 0 else "–",
                               "Mann-Whitney U": f"{u.statistic:.0f}", "p": f"{u.pvalue:.2g}",
                               "Cliff's δ": f"{2 * u.statistic / (len(xa) * len(xc)) - 1:+.2f}"})
-        per_pred = lambda col: {c: b[b.task == c][col].sum() / b[b.task == c].predictions.sum()
-                                for c in ["joint", "merge", "ensemble"]}
-        e_pred, g_pred = per_pred("J"), per_pred("J_gpu")
-        E_mean = {k: J_PER_KWH * np.mean([x[k] for x in E]) for k in ROUTES}
-        G_mean = {k: J_PER_KWH * np.mean([x[k] for x in G]) for k in ROUTES}
-        be = [{"comparison": f"Ensemble route vs {other} route",
-               "after this many predictions the second is cheaper (total energy)": break_even("ensemble", E_mean, e_pred, other),
-               "the same with GPU energy only": break_even("ensemble", G_mean, g_pred, other)}
-              for other in ["merge", "joint"]]
+        e_pred = {c: b[b.task == c].J.sum() / b[b.task == c].predictions.sum() for c in CONFIGS}
         out += [f"## 4 Inference (run {r['name']}; idle power from {len(idle)} idle blocks: {p_idle:.1f} W)", "",
                 "Validation rows, predicted the way evaluate.py does. \"Minus idle\" subtracts the idle power over the "
                 "block's duration.", "", md(rows), "",
-                "Pairs (Mann-Whitney U and Cliff's δ on total J per 1,000 predictions; δ > 0: the second uses more):", "",
-                md(pairs), "",
-                "Break-even (mean route energies of table 3, energy per prediction of this table):", "", md(be), ""]
+                "Pair (Mann-Whitney U and Cliff's δ on total J per 1,000 predictions; δ > 0: the second uses more):", "",
+                md(pairs), ""]
 
     # 5 Adding a class (projection) -------------------------------------------------------------------
     def add_class(col: str) -> tuple[list, list]:
@@ -255,10 +237,8 @@ def main() -> None:
     out += ["## Checks E1 (clean measurement) and E2 (blocks cover the stages)", "", md(rows), ""]
     if e_pred:
         same_e = abs(e_pred["merge"] / e_pred["joint"] - 1)
-        ens = e_pred["ensemble"] / e_pred["joint"]
-        ok = same_e <= E3_SAME and E3_ENSEMBLE[0] <= ens <= E3_ENSEMBLE[1]
-        out += [f"**E3** (merge vs joint per prediction within {E3_SAME:.0%}: {same_e:.1%}; ensemble / joint in "
-                f"[{E3_ENSEMBLE[0]}, {E3_ENSEMBLE[1]}]: {ens:.2f}) → **{'pass' if ok else 'FAIL'}**.", ""]
+        out += [f"**E3** (merge vs joint per prediction within {E3_SAME:.0%}: {same_e:.1%}) → "
+                f"**{'pass' if same_e <= E3_SAME else 'FAIL'}**.", ""]
     print("\n".join(out))
 
 

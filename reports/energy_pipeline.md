@@ -2,6 +2,8 @@
 
 **Status: implemented and smoke-tested 2026-11-05; the three measured runs started on soarserver-5 at 04:24 that day.** Full plan: `reports/energy_plan.md`.
 
+**Change 2026-11-18 (user decision):** the ensemble, the TF-IDF baseline and the majority baseline were removed from the whole pipeline, and with them the ensemble route, the break-even table, the ensemble half of E3 and check G3. Struck-through items below are no longer computed. The 3 measured runs still contain their numbers (their `evaluate` stage also includes the TF-IDF fit and the ensemble pass).
+
 ## Question
 
 Is "train two specialists, then merge them" cheaper or dearer in energy than training one joint model, and what does each model cost per prediction? The paper reports energy (kWh) as the main number and CO₂e derived from it.
@@ -19,9 +21,9 @@ flowchart TD
     M["4 · merge.py<br/>tasks: checks, grid per method,<br/>final merge per method"]
     E["5 · evaluate.py<br/>test scores; stage total only"]
     R["6 · report.py<br/>per-run energy table"]
-    BN["7 · energy_bench.py (seed 42 only)<br/>joint · merged · ensemble · TF-IDF · idle<br/>10 repetitions × ≥ 60 s, shuffled"]
+    BN["7 · energy_bench.py (seed 42 only)<br/>joint · merged · idle<br/>10 repetitions × ≥ 60 s, shuffled"]
     OUT[("results/<br/>machine.json · energy.csv · wall.csv")]
-    ER["energy_report.py over seeds 42, 43, 44<br/>stages · routes · inference · break-even<br/>CO₂e · checks E1–E3"]
+    ER["energy_report.py over seeds 42, 43, 44<br/>stages · routes · inference<br/>CO₂e · checks E1–E3"]
 
     subgraph T["3 · train.py, order rotates with the seed"]
         A
@@ -45,7 +47,7 @@ flowchart TD
 
 Solid arrows show the order of the stages. Dotted arrows show the measurements each stage writes. A 60 s pause separates the stages.
 
-## The three routes being compared
+## The routes being compared
 
 ```mermaid
 flowchart LR
@@ -56,18 +58,13 @@ flowchart LR
         m1["train A"] --> m3["merge grid<br/>+ final merges"]
         m2["train B"] --> m3
     end
-    subgraph NR["Ensemble route"]
-        e1["train A"]
-        e2["train B"]
-    end
     JR --> ji["1 forward pass<br/>per prediction"]
     MR --> mi["1 forward pass<br/>per prediction"]
-    NR --> ni["2 forward passes<br/>per prediction"]
 ```
 
 - **Training cost:** kWh of each route, next to its test macro-F1.
 - **Inference cost:** joules per 1,000 predictions.
-- **Break-even:** the number of predictions after which the ensemble's cheaper training is outweighed by its double inference.
+- ~~**Break-even:** the number of predictions after which the ensemble's cheaper training is outweighed by its double inference.~~ (removed 2026-11-18)
 
 ## What is recorded
 
@@ -114,9 +111,9 @@ GPU energy is the part that is properly measured. soarserver-5's L4 draws at mos
 ### 3. Computed in the analysis (`energy_report.py`)
 
 - **Per stage:** kWh, with the GPU / CPU / RAM split, mean ± SD over the 3 seeds.
-- **Per route:** kWh for Joint, Merge and Ensemble, the per-seed ratios Merge/Joint and Ensemble/Joint, and each route's test macro-F1 next to them.
-- **Inference:** joules per 1,000 predictions for joint, merged, ensemble and TF-IDF, both total and with idle power subtracted.
-- **Break-even:** how many predictions it takes before the ensemble's cheaper training is cancelled out by its double inference cost.
+- **Per route:** kWh for Joint and Merge ~~and Ensemble~~, the per-seed ratio Merge/Joint ~~and Ensemble/Joint~~, and each route's test macro-F1 next to them.
+- **Inference:** joules per 1,000 predictions for joint and merged ~~, ensemble and TF-IDF~~, both total and with idle power subtracted.
+- ~~**Break-even:** how many predictions it takes before the ensemble's cheaper training is cancelled out by its double inference cost.~~ (removed 2026-11-18)
 - **Adding a class:** projected cost of one more specialist + merge vs retraining the joint model.
 - **CO₂e:** total kWh × carbon intensity, with a sensitivity table of other intensity values and one row × PUE 1.56.
 - **Hardware-independent cost:** FLOPs and GPU-hours.
@@ -127,7 +124,7 @@ Accuracy (macro-F1 and the rest) still comes from `evaluate.py`, unchanged.
 
 - **E1:** no other process on the GPU during any measured block, other CPU use at most the idle value + 1 core, and no GPU fallback warning. A run that fails is rerun.
 - **E2:** a stage's blocks cover at least 90% of its wall time.
-- **E3:** joint and merged inference cost agree within 5% (same architecture). The ensemble costs 2× ± 15%.
+- **E3:** joint and merged inference cost agree within 5% (same architecture). ~~The ensemble costs 2× ± 15%.~~
 
 ## Reporting
 

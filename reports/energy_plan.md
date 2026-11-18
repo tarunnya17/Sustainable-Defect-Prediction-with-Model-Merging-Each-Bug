@@ -2,6 +2,8 @@
 
 **Status: approved and implemented, 2026-11-05** (drafted 2026-11-03 for a personal PC; on 2026-11-05 the user moved the measured runs to soarserver-5, see "Hardware"). Summary with diagrams: `reports/energy_pipeline.md`.
 
+**Change 2026-11-18 (user decision):** the ensemble, the TF-IDF baseline and the majority baseline were removed from the whole pipeline, and with them the ensemble route, the break-even table, the ensemble half of E3 and check G3. Struck-through items below are no longer computed. The 3 measured runs still contain their numbers (their `evaluate` stage also includes the TF-IDF fit and the ensemble pass).
+
 ## Context
 
 The paper should report the computational sustainability of the method. The question is whether "two one-vs-rest specialists + mergekit merge" is cheaper or dearer than the jointly trained model, both to obtain and to use. The measurement method should follow the literature (Strubell 2019, Schwartz 2020, Henderson 2020, Lannelongue 2021, Luccioni 2023/2024, Bouza 2023, Cruz 2021) and be reproducible.
@@ -19,7 +21,7 @@ Facts that shape the plan (checked on 2026-11-03):
 User decisions (2026-11-03):
 
 - **Scope:**
-  - training cost (joint vs specialists + merge vs ensemble);
+  - training cost (joint vs specialists + merge ~~vs ensemble~~);
   - inference cost;
   - cost of adding a class (projected now, measured when k = 3 exists).
   - No whole-project footprint.
@@ -82,8 +84,8 @@ User decisions (2026-11-05):
    - **Configurations:**
      - joint;
      - headline merge;
-     - ensemble (Specialist A pass + Specialist B pass);
-     - TF-IDF baseline (CPU);
+     - ~~ensemble (Specialist A pass + Specialist B pass);~~ (removed 2026-11-18)
+     - ~~TF-IDF baseline (CPU);~~ (removed 2026-11-18)
      - `idle` (sleep, for the dynamic-power baseline).
    - **Procedure:**
      - one warm-up pass per configuration;
@@ -106,9 +108,9 @@ User decisions (2026-11-05):
   - `ovr_rows(..., seed=SEED)`: new parameter. `SEED` stays 42.
 - `src/train.py`: `--seed` (default 42) passed to `set_seed`, `TrainingArguments(seed, data_seed)` and `ovr_rows`; recorded in `settings`. Blocks `setup`, `train` (rows, epochs, steps, `total_flos`), `finish`.
 - `src/merge.py`: seed read from `spec_a_train.json` settings and passed to `set_seed` and `MergeOptions(random_seed=...)`. Blocks `setup`, `checks`, `grid_<method>` (merges = grid size), `final_<method>`.
-- `src/evaluate.py`: one block `all` (evaluation is reported but not part of any route). `make_tfidf()` split out of `baselines()` for the benchmark; scores unchanged.
+- `src/evaluate.py`: one block `all` (evaluation is reported but not part of any route). ~~`make_tfidf()` split out of `baselines()` for the benchmark; scores unchanged.~~ (TF-IDF and majority removed 2026-11-18)
 - **New `src/energy_check.py`:** preflight + idle baseline, written to `<run>/results/machine.json`; the idle row goes to `energy.csv`.
-- **New `src/energy_bench.py`:** `--run-dir --reps 10 --min-secs 60`. It reuses `predict_logits`, `load_model`, `tokenized`, `combine_ovr`, `headline_merge`, and `make_tfidf()` from evaluate.py; the TF-IDF fit stays outside measurement.
+- **New `src/energy_bench.py`:** `--run-dir --reps 10 --min-secs 60`. It reuses `predict_logits`, `load_model`, `tokenized`, `combine_ovr`, `headline_merge` ~~, and `make_tfidf()` from evaluate.py; the TF-IDF fit stays outside measurement~~.
 - `src/run_pilot.sh`:
   - `SEED` (default 42; folder suffix `_s<seed>` when not 42);
   - `CC_COUNTRY` / `CC_REGION` default to `CAN` / `saskatchewan`;
@@ -136,10 +138,10 @@ User decisions (2026-11-05):
 3. **Routes:**
    - Joint = `joint`;
    - Merge = `spec_a` + `spec_b` + whole `merge` stage (all 4 methods' grids, because the method is chosen on validation). Also a "headline method only" lower bound;
-   - Ensemble = `spec_a` + `spec_b`.
+   - ~~Ensemble = `spec_a` + `spec_b`.~~ (removed 2026-11-18)
 
-   The table shows kWh per route next to test macro-F1 (from `test_metrics.json`), the per-seed paired ratios Merge/Joint and Ensemble/Joint, and their mean. With n = 3 there are no p-values.
-4. **Inference:** J per 1,000 predictions (total and idle-subtracted), mean ± SD over the 10 repetitions. Pairs are compared with `scipy.stats.mannwhitneyu` plus Cliff's δ (= 2U/(n₁n₂) − 1). **Break-even**: the number of predictions N* after which the ensemble's cheaper training is outweighed by its 2× inference.
+   The table shows kWh per route next to test macro-F1 (from `test_metrics.json`), the per-seed paired ratios Merge/Joint ~~and Ensemble/Joint~~, and their mean. With n = 3 there are no p-values.
+4. **Inference:** J per 1,000 predictions (total and idle-subtracted), mean ± SD over the 10 repetitions. Pairs are compared with `scipy.stats.mannwhitneyu` plus Cliff's δ (= 2U/(n₁n₂) − 1). ~~**Break-even**: the number of predictions N* after which the ensemble's cheaper training is outweighed by its 2× inference.~~ (removed 2026-11-18)
 5. **Adding a class (projection, labelled as such):** one more specialist (mean specialist kWh) + one merge stage vs retraining the joint model. Measured for real once the k = 3 design exists (CLAUDE.md: k = 3 comes later).
 6. **CO₂e:** kWh × intensity, with the sensitivity rows, and one row × PUE 1.56.
 7. **Limitations:**
@@ -154,7 +156,7 @@ User decisions (2026-11-05):
 
 - **E1 (clean measurement):** in every block of a run, no foreign GPU process, and `foreign_cpu_cores` ≤ the run's idle value + 1.0; no CodeCarbon warning about the GPU in the logs. A seed that fails E1 is rerun.
 - **E2 (bookkeeping):** the blocks of every stage (except the benchmark, which loads models outside its blocks on purpose) cover ≥ 90% of the stage's wall time. (Was "task energies ≤ stage total"; there is no stage total any more, see "Task API".) Smoke runs fail E2, because their stages last only seconds.
-- **E3 (sanity):** joint and headline-merge inference energy per 1,000 predictions agree within 5% (identical architecture, one pass). The ensemble is 2× ± 15%.
+- **E3 (sanity):** joint and headline-merge inference energy per 1,000 predictions agree within 5% (identical architecture, one pass). ~~The ensemble is 2× ± 15%.~~
 
 ## Verification
 

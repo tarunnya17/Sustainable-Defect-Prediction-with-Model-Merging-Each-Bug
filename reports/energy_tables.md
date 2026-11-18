@@ -21,7 +21,7 @@
 
 ## 2 Stages (mean ± SD over the runs)
 
-`check` is the 5-minute idle baseline; `evaluate` (test scores) is not part of any route.
+`check` is the 5-minute idle baseline; `evaluate` (test scores) is not part of any route. In runs made before 2026-11-18 `evaluate` also holds the TF-IDF fit and the ensemble pass, since removed.
 
 | stage    | minutes    | GPU kWh         | CPU kWh         | RAM kWh         | total kWh       | mean GPU W   | training FLOPs      |
 |:---------|:-----------|:----------------|:----------------|:----------------|:----------------|:-------------|:--------------------|
@@ -51,34 +51,21 @@ Headline merge per run: 42: merged_ties, 43: merged_ties, 44: merged_ties. Total
 | Joint model                                             | 0.1109 ± 0.0196 | 0.0896, 0.1281, 0.1151 | 1.00, 1.00, 1.00               | 1.00               | 0.0509 ± 0.0090      | 1.00             | 0.71 ± 0.13 | 0.9709 ± 0.0065 |
 | Specialists + merge (all 4 methods' grids)              | 0.0907 ± 0.0063 | 0.0909, 0.0844, 0.0969 | 1.01, 0.66, 0.84               | 0.84               | 0.0407 ± 0.0029      | 0.82             | 0.59 ± 0.04 | 0.9028 ± 0.0107 |
 | Specialists + merge (headline method only, lower bound) | 0.0783 ± 0.0063 | 0.0785, 0.0719, 0.0845 | 0.88, 0.56, 0.73               | 0.72               | 0.0354 ± 0.0029      | 0.71             | 0.51 ± 0.04 | 0.9028 ± 0.0107 |
-| Specialists, run as an ensemble                         | 0.0667 ± 0.0063 | 0.0668, 0.0603, 0.0729 | 0.75, 0.47, 0.63               | 0.62               | 0.0305 ± 0.0029      | 0.62             | 0.43 ± 0.04 | 0.9217 ± 0.0103 |
 
 ## 4 Inference (run 2026-11-05_04-24-19_ovr; idle power from 10 idle blocks: 114.7 W)
 
 Validation rows, predicted the way evaluate.py does. "Minus idle" subtracts the idle power over the block's duration.
 
-| configuration       | repetitions   | predictions per repetition   | seconds    | J per 1,000 predictions   | J per 1,000, minus idle   | GPU J per 1,000 (measured)   | mean GPU W   |
-|:--------------------|:--------------|:-----------------------------|:-----------|:--------------------------|:--------------------------|:-----------------------------|:-------------|
-| Joint model         | 10            | 31,218                       | 59.9 ± 0.4 | 294.9 ± 2.2               | 74.9 ± 0.7                | 133.7 ± 1.1                  | 69.7 ± 0.1   |
-| Headline merge      | 10            | 34,056                       | 65.2 ± 0.3 | 294.4 ± 1.5               | 74.7 ± 0.4                | 133.5 ± 0.7                  | 69.7 ± 0.1   |
-| Ensemble (2 passes) | 10            | 17,028                       | 65.5 ± 0.3 | 590.8 ± 3.0               | 150.0 ± 0.9               | 267.9 ± 1.5                  | 69.7 ± 0.1   |
-| TF-IDF (CPU)        | 10            | 227,040                      | 58.4 ± 0.6 | 29.4 ± 0.4                | -0.1 ± 0.2                | 7.8 ± 0.2                    | 30.4 ± 0.6   |
+| configuration   | repetitions   | predictions per repetition   | seconds    | J per 1,000 predictions   | J per 1,000, minus idle   | GPU J per 1,000 (measured)   | mean GPU W   |
+|:----------------|:--------------|:-----------------------------|:-----------|:--------------------------|:--------------------------|:-----------------------------|:-------------|
+| Joint model     | 10            | 31,218                       | 59.9 ± 0.4 | 294.9 ± 2.2               | 74.9 ± 0.7                | 133.7 ± 1.1                  | 69.7 ± 0.1   |
+| Headline merge  | 10            | 34,056                       | 65.2 ± 0.3 | 294.4 ± 1.5               | 74.7 ± 0.4                | 133.5 ± 0.7                  | 69.7 ± 0.1   |
 
-Pairs (Mann-Whitney U and Cliff's δ on total J per 1,000 predictions; δ > 0: the second uses more):
+Pair (Mann-Whitney U and Cliff's δ on total J per 1,000 predictions; δ > 0: the second uses more):
 
-| pair                                  | ratio of means, total   | ratio of means, GPU only   | Mann-Whitney U   | p       | Cliff's δ   |
-|:--------------------------------------|:------------------------|:---------------------------|:-----------------|:--------|:------------|
-| Joint model vs Headline merge         | 0.998                   | 0.998                      | 63               | 0.34    | +0.26       |
-| Joint model vs Ensemble (2 passes)    | 2.004                   | 2.004                      | 0                | 0.00018 | -1.00       |
-| Headline merge vs Ensemble (2 passes) | 2.007                   | 2.007                      | 0                | 0.00018 | -1.00       |
-| Joint model vs TF-IDF (CPU)           | 0.100                   | 0.059                      | 100              | 0.00018 | +1.00       |
-
-Break-even (mean route energies of table 3, energy per prediction of this table):
-
-| comparison                    | after this many predictions the second is cheaper (total energy)   | the same with GPU energy only   |
-|:------------------------------|:-------------------------------------------------------------------|:--------------------------------|
-| Ensemble route vs merge route | 292,164 predictions                                                | 273,576 predictions             |
-| Ensemble route vs joint route | 538,425 predictions                                                | 546,885 predictions             |
+| pair                          | ratio of means, total   | ratio of means, GPU only   | Mann-Whitney U   | p    | Cliff's δ   |
+|:------------------------------|:------------------------|:---------------------------|:-----------------|:-----|:------------|
+| Joint model vs Headline merge | 0.998                   | 0.998                      | 63               | 0.34 | +0.26       |
 
 ## 5 Adding a class (projection, not measured)
 
@@ -91,13 +78,13 @@ Assumes a third specialist costs the mean of A and B, the merge stage costs the 
 
 ## 6 CO₂e per route (g CO₂e, mean kWh × intensity × PUE)
 
-| carbon intensity                       | Joint model   | Specialists + merge (all 4 methods' grids)   | Specialists + merge (headline method only, lower bound)   | Specialists, run as an ensemble   |
-|:---------------------------------------|:--------------|:---------------------------------------------|:----------------------------------------------------------|:----------------------------------|
-| CodeCarbon, saskatchewan (654.9 g/kWh) | 72.6          | 59.4                                         | 51.3                                                      | 43.7                              |
-| World average (475 g/kWh)              | 52.7          | 43.1                                         | 37.2                                                      | 31.7                              |
-| Canada (170 g/kWh)                     | 18.9          | 15.4                                         | 13.3                                                      | 11.3                              |
-| Saskatchewan (660 g/kWh)               | 73.2          | 59.9                                         | 51.7                                                      | 44.0                              |
-| CodeCarbon's value × PUE 1.56          | 113.3         | 92.7                                         | 80.0                                                      | 68.1                              |
+| carbon intensity                       | Joint model   | Specialists + merge (all 4 methods' grids)   | Specialists + merge (headline method only, lower bound)   |
+|:---------------------------------------|:--------------|:---------------------------------------------|:----------------------------------------------------------|
+| CodeCarbon, saskatchewan (654.9 g/kWh) | 72.6          | 59.4                                         | 51.3                                                      |
+| World average (475 g/kWh)              | 52.7          | 43.1                                         | 37.2                                                      |
+| Canada (170 g/kWh)                     | 18.9          | 15.4                                         | 13.3                                                      |
+| Saskatchewan (660 g/kWh)               | 73.2          | 59.9                                         | 51.7                                                      |
+| CodeCarbon's value × PUE 1.56          | 113.3         | 92.7                                         | 80.0                                                      |
 
 ## Checks E1 (clean measurement) and E2 (blocks cover the stages)
 
@@ -107,5 +94,5 @@ Assumes a third specialist costs the mean of A and B, the merge stage costs the 
 | 2026-11-05_06-46-59_ovr_s43 | pass       | –                                   | 0.03                     | –                                         | 0                         | pass          | 0.980 (check)     |
 | 2026-11-05_08-28-23_ovr_s44 | pass       | –                                   | 0.02                     | –                                         | 0                         | pass          | 0.982 (check)     |
 
-**E3** (merge vs joint per prediction within 5%: 0.2%; ensemble / joint in [1.7, 2.3]: 2.00) → **pass**.
+**E3** (merge vs joint per prediction within 5%: 0.2%) → **pass**.
 

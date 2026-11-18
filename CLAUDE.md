@@ -37,12 +37,13 @@ Reports:
     - normalise; prediction = argmax.
   - Merge settings are chosen on validation macro-F1. Headline merge = the best on validation (`common.headline_merge`).
 - **Evaluate** on the same untouched test set:
-  - accuracy, precision, recall, F1 and AUC for the joint model, the merges and the **ensemble** (both specialists run separately, same rule; the bound for a merge);
+  - accuracy, precision, recall, F1 and AUC for the joint model and the merges (plus untuned CodeBERT as the floor), with paired Δ vs joint;
   - each specialist alone as a binary detector, including its claim rate on other classes' rows.
+  - **No ensemble, TF-IDF or majority baseline** (user, 2026-11-18): removed from evaluation, report, benchmark and energy tables. Older runs and reports still contain them.
 - **Checks fixed before the first full run** (in `src/report.py`):
   - G1: own-class validation AUC ≥ the joint model's − 0.01.
   - G2: each specialist claims ≤ 10% of every other class's validation rows.
-  - G3: headline merge test macro-F1 ≥ ensemble − 0.02.
+  - (G3, headline merge ≥ ensemble − 0.02, was dropped with the ensemble on 2026-11-18; no replacement threshold.)
 - **Use existing libraries** for each task (user request):
   - mergekit for merging;
   - HF `Trainer` with `EarlyStoppingCallback` for training;
@@ -72,11 +73,11 @@ Reports:
 | `src/make_base.py` | `models/base/`: CodeBERT + 8 marker tokens (ids 50265–50272), embedding resized once, 3-class head |
 | `src/train.py` | `--model spec_a\|spec_b\|joint --neg-ratio --seed`: HF Trainer; energy blocks `setup`, `train`, `finish`; specialists: own-output BCE via `compute_loss_func`, early stopping on own-class AUC, Platt fitted on validation; joint: the model's own CE, early stopping on val macro-F1 |
 | `src/merge.py` | mergekit `run_merge`: `linear` (avg), `task_arithmetic`, `ties`, `dare_ties`; grid chosen on calibrated validation macro-F1; sanity checks; seed from the specialists' settings; energy blocks `setup`, `checks`, `grid_<m>`, `final_<m>` |
-| `src/evaluate.py` | **Only script that reads the test rows.** Joint, ensemble, merges, majority + TF-IDF baselines, bootstrap CIs, paired Δ vs joint and vs ensemble; specialists as binary detectors; uncalibrated scores |
-| `src/report.py` | Markdown tables of one run → `<run>/summary.md`, with checks G1–G3 and a per-stage energy table |
+| `src/evaluate.py` | **Only script that reads the test rows.** Untuned base, joint, merges; bootstrap CIs, paired Δ vs joint; specialists as binary detectors; uncalibrated merge scores |
+| `src/report.py` | Markdown tables of one run → `<run>/summary.md`, with checks G1 and G2 and a per-stage energy table |
 | `src/energy_check.py` | Stage 0: `machine.json` (hardware, measured vs estimated, versions, git commit, who else is on the machine) + 5-min idle power |
-| `src/energy_bench.py` | Stage 7 (`BENCH=1`, seed-42 run): J per prediction of joint, headline merge, ensemble, TF-IDF, idle; validation rows; 10 shuffled repetitions ≥ 60 s |
-| `src/energy_report.py` | `--runs <s42> <s43> <s44>`: the paper's energy tables (setup, stages, routes, inference + break-even, adding a class, CO₂e) and checks E1–E3 |
+| `src/energy_bench.py` | Stage 7 (`BENCH=1`, seed-42 run): J per prediction of joint, headline merge, idle; validation rows; 10 shuffled repetitions ≥ 60 s |
+| `src/energy_report.py` | `--runs <s42> <s43> <s44>`: the paper's energy tables (setup, stages, routes joint vs merge, inference, adding a class, CO₂e) and checks E1–E3 (E3: merge ≈ joint per prediction) |
 | `src/compare_runs.py` | Label-skew runs only (from `main`; reads `key_share`); not used on this branch |
 | `src/run_pilot.sh` | Whole pipeline on one free GPU; stage 0 `energy_check` … 6 `report`, 7 `energy_bench` with `BENCH=1`; `SEED=42` (suffix `_s<seed>`, training order rotates); `NEG_RATIO=1`; `SMOKE=1` tiny check; `RUN=… FROM=<0-7>` resumes; refuses non-smoke runs with uncommitted code; `HOME=.cache/home` |
 | `runs/<time>_ovr/` | One folder per run: `models/` (weights, large), `results/*.json`, `results/test_probs.parquet`, `results/energy.csv` + `wall.csv` + `machine.json`, `logs/`, `summary.md`. The `_k*` folders are label-skew runs from `main` |
@@ -169,4 +170,7 @@ Reports:
   - Inference (J per 1,000 predictions, total): joint 295, merge 294, ensemble 591, TF-IDF 29. Break-even: the merge route beats the ensemble route after ≈ 292k predictions; the joint route beats the ensemble route after ≈ 538k.
   - Adding a class (projection): 0.057 kWh (one specialist + merge) vs 0.111 (retrain joint).
   - Test macro-F1 (mean ± SD): joint 0.971 ± 0.006, ensemble 0.922 ± 0.010, headline TIES 0.903 ± 0.011. G3 fails for seeds 42 and 44 (TIES − ensemble −0.029 / −0.030), passes for 43 (+0.002).
-- [ ] Write `reports/energy_report.md` (protocol, results, limitations: CPU and RAM estimated, PUE 1, the CPU estimate can't see light CPU work, e.g. TF-IDF minus idle ≈ 0).
+- [x] 2026-11-18 (user): **ensemble, TF-IDF and majority baselines removed** from the whole pipeline; G3 dropped (no replacement); E3 keeps only merge ≈ joint; break-even table gone. Remaining scores bit-identical (checked by re-evaluating `runs/2026-10-28_13-56-18_ovr_smoke/`: all metrics, CIs and per-row probabilities equal). `reports/energy_tables.md` regenerated; joint and merge numbers unchanged.
+- [x] 2026-11-18: `reports/overlap_setting.md`: old Specialists A and B saw 1,090 / 972 `CHANGE_NUMERAL` rows as "not mine" (overlapped setting, MiB / PLOP; valid, labels stay true). User: overlapped = main k = 3 result, disjoint = ablation, both on seeds 42–44, C = `CHANGE_NUMERAL`.
+- [ ] k = 3 (plan: `/student/scb052/.claude/plans/now-plan-the-retraining-cryptic-kahan.md`): extended frozen head `models/base_k3`; overlapped reuses k = 2 A and B and trains C + 4-class joint; disjoint retrains A and B without C rows and copies C and joint; measured on soarserver-5.
+- [ ] Write `reports/energy_report.md` (protocol, results, limitations: CPU and RAM estimated, PUE 1, the CPU estimate can't see light CPU work).
