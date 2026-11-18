@@ -28,7 +28,7 @@ Tables
 Checks (fixed before the first measured run; E1 and E2 are also applied to the k = 3 runs)
   E1 clean measurement: in every block of the run no foreign process on the GPU, and foreign CPU cores at most
      the run's idle value + 1; no CodeCarbon warning about the GPU in the logs. A run that fails is rerun.
-  E2 bookkeeping: the measured blocks of every stage (except the benchmark) cover at least 90% of the
+  E2 bookkeeping: the measured blocks of every stage (except the benchmark and k = 3's adopt_* stages) cover at least 90% of the
      stage's wall time (the rest is Python start-up). Smoke runs fail it: their stages are only seconds long.
   E3 sanity (benchmark): joint and merge use the same energy per prediction within 5% (same architecture,
      one pass).
@@ -167,41 +167,42 @@ def main() -> None:
             f". Total = GPU (measured) + CPU and RAM (estimated); GPU only = the measured part, a lower bound. "
             f"With {len(runs)} runs there are no p-values; the per-run ratios show the spread.", "", md(rows), ""]
 
-    # 4 Inference -------------------------------------------------------------------------------------
-    bench = [r for r in runs if (r["e"].stage == "bench").any()]
-    e_pred = None
-    if bench:
-        r = bench[0]
-        b = r["e"][r["e"].stage == "bench"].copy()
-        idle = b[b.task == "idle"]
-        p_idle = (J_PER_KWH * idle.energy_consumed / idle.duration).mean()
-        b = b[b.task != "idle"]
-        b["J"] = J_PER_KWH * b.energy_consumed
-        b["J_gpu"] = J_PER_KWH * b.gpu_energy
-        b["J_1000"] = 1000 * b.J / b.predictions
-        b["J_1000_net"] = 1000 * (b.J - p_idle * b.duration) / b.predictions
-        b["J_1000_gpu"] = 1000 * b.J_gpu / b.predictions
-        rows = [{"configuration": CONFIGS[c], "repetitions": len(x), "predictions per repetition": f"{int(x.predictions.iloc[0]):,}",
-                 "seconds": pm(x.duration, 1), "J per 1,000 predictions": pm(x.J_1000, 1),
-                 "J per 1,000, minus idle": pm(x.J_1000_net, 1), "GPU J per 1,000 (measured)": pm(x.J_1000_gpu, 1),
-                 "mean GPU W": pm(J_PER_KWH * x.gpu_energy / x.duration, 1)}
-                for c in CONFIGS if not (x := b[b.task == c]).empty]
-        pairs = []
-        for a, c in [("joint", "merge")]:
-            xa, xc = b[b.task == a].J_1000.to_numpy(), b[b.task == c].J_1000.to_numpy()
-            if len(xa) and len(xc):
-                u = mannwhitneyu(xa, xc, alternative="two-sided")
-                ga, gc = b[b.task == a].J_1000_gpu.mean(), b[b.task == c].J_1000_gpu.mean()
-                pairs.append({"pair": f"{CONFIGS[a]} vs {CONFIGS[c]}", "ratio of means, total": f"{xc.mean() / xa.mean():.3f}",
-                              "ratio of means, GPU only": f"{gc / ga:.3f}" if ga > 0 else "–",
-                              "Mann-Whitney U": f"{u.statistic:.0f}", "p": f"{u.pvalue:.2g}",
-                              "Cliff's δ": f"{2 * u.statistic / (len(xa) * len(xc)) - 1:+.2f}"})
-        e_pred = {c: b[b.task == c].J.sum() / b[b.task == c].predictions.sum() for c in CONFIGS}
-        out += [f"## 4 Inference (run {r['name']}; idle power from {len(idle)} idle blocks: {p_idle:.1f} W)", "",
-                "Validation rows, predicted the way evaluate.py does. \"Minus idle\" subtracts the idle power over the "
-                "block's duration.", "", md(rows), "",
-                "Pair (Mann-Whitney U and Cliff's δ on total J per 1,000 predictions; δ > 0: the second uses more):", "",
-                md(pairs), ""]
+    # 4 Inference (k = 2 benchmark; 4b: k = 3 benchmark, 3-way merge vs 4-class joint) ---------------------
+    e_pred = {}
+    for label, title, group in [("k = 2", "4 Inference", runs), ("k = 3", "4b Inference, k = 3 (3-way merge vs 4-class joint)", k3)]:
+        bench = [r for r in group if (r["e"].stage == "bench").any()]
+        if bench:
+            r = bench[0]
+            b = r["e"][r["e"].stage == "bench"].copy()
+            idle = b[b.task == "idle"]
+            p_idle = (J_PER_KWH * idle.energy_consumed / idle.duration).mean()
+            b = b[b.task != "idle"]
+            b["J"] = J_PER_KWH * b.energy_consumed
+            b["J_gpu"] = J_PER_KWH * b.gpu_energy
+            b["J_1000"] = 1000 * b.J / b.predictions
+            b["J_1000_net"] = 1000 * (b.J - p_idle * b.duration) / b.predictions
+            b["J_1000_gpu"] = 1000 * b.J_gpu / b.predictions
+            rows = [{"configuration": CONFIGS[c], "repetitions": len(x), "predictions per repetition": f"{int(x.predictions.iloc[0]):,}",
+                     "seconds": pm(x.duration, 1), "J per 1,000 predictions": pm(x.J_1000, 1),
+                     "J per 1,000, minus idle": pm(x.J_1000_net, 1), "GPU J per 1,000 (measured)": pm(x.J_1000_gpu, 1),
+                     "mean GPU W": pm(J_PER_KWH * x.gpu_energy / x.duration, 1)}
+                    for c in CONFIGS if not (x := b[b.task == c]).empty]
+            pairs = []
+            for a, c in [("joint", "merge")]:
+                xa, xc = b[b.task == a].J_1000.to_numpy(), b[b.task == c].J_1000.to_numpy()
+                if len(xa) and len(xc):
+                    u = mannwhitneyu(xa, xc, alternative="two-sided")
+                    ga, gc = b[b.task == a].J_1000_gpu.mean(), b[b.task == c].J_1000_gpu.mean()
+                    pairs.append({"pair": f"{CONFIGS[a]} vs {CONFIGS[c]}", "ratio of means, total": f"{xc.mean() / xa.mean():.3f}",
+                                  "ratio of means, GPU only": f"{gc / ga:.3f}" if ga > 0 else "–",
+                                  "Mann-Whitney U": f"{u.statistic:.0f}", "p": f"{u.pvalue:.2g}",
+                                  "Cliff's δ": f"{2 * u.statistic / (len(xa) * len(xc)) - 1:+.2f}"})
+            e_pred[label] = {c: b[b.task == c].J.sum() / b[b.task == c].predictions.sum() for c in CONFIGS}
+            out += [f"## {title} (run {r['name']}; idle power from {len(idle)} idle blocks: {p_idle:.1f} W)", "",
+                    "Validation rows, predicted the way evaluate.py does. \"Minus idle\" subtracts the idle power over the "
+                    "block's duration.", "", md(rows), "",
+                    "Pair (Mann-Whitney U and Cliff's δ on total J per 1,000 predictions; δ > 0: the second uses more):", "",
+                    md(pairs), ""]
 
     # 5 Adding a class -------------------------------------------------------------------------------
     def add_class(col: str) -> tuple[list, list]:
@@ -270,7 +271,9 @@ def main() -> None:
         warn = [l.strip() for f in sorted((r["dir"] / "logs").glob("*.log")) for l in f.read_text(errors="replace").splitlines()
                 if "codecarbon WARNING" in l and "gpu" in l.lower()]
         # The benchmark loads models and warms up outside its blocks on purpose, so E2 leaves it out.
+        # adopt_* stages (k = 3: copying a model in) last seconds, mostly Python start-up, and are not part of any route.
         cover = (e.groupby("stage").duration.sum() / r["wall"].set_index("stage").wall_s).drop("bench", errors="ignore").dropna()
+        cover = cover[~cover.index.str.startswith("adopt_")]
         e1 = gpu_bad.empty and cpu_bad.empty and not warn
         rows.append({"run": r["name"],
                      "E1 clean": "pass" if e1 else "FAIL",
@@ -282,10 +285,10 @@ def main() -> None:
                      "E2 coverage": "pass" if (cover >= E2_MIN_COVER).all() else "FAIL",
                      "lowest coverage": f"{cover.min():.3f} ({cover.idxmin()})"})
     out += ["## Checks E1 (clean measurement) and E2 (blocks cover the stages)", "", md(rows), ""]
-    if e_pred:
-        same_e = abs(e_pred["merge"] / e_pred["joint"] - 1)
-        out += [f"**E3** (merge vs joint per prediction within {E3_SAME:.0%}: {same_e:.1%}) → "
-                f"**{'pass' if same_e <= E3_SAME else 'FAIL'}**.", ""]
+    for label, ep in e_pred.items():
+        same_e = abs(ep["merge"] / ep["joint"] - 1)
+        out += [f"**E3**{'' if label == 'k = 2' else f' ({label})'} (merge vs joint per prediction within {E3_SAME:.0%}: "
+                f"{same_e:.1%}) → **{'pass' if same_e <= E3_SAME else 'FAIL'}**.", ""]
     print("\n".join(out))
 
 

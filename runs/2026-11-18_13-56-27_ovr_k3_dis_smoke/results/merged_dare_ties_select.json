@@ -1,0 +1,174 @@
+{
+  "model": "merged_dare_ties",
+  "method": "dare_ties",
+  "mergekit_method": "dare_ties",
+  "mergekit_config": {
+    "base_model": "/u1/users/scb052/Projects/each-bug-class-predictor-merge/models/base_k3",
+    "dtype": "float32",
+    "merge_method": "dare_ties",
+    "modules": {
+      "default": {
+        "slices": [
+          {
+            "sources": [
+              {
+                "layer_range": [
+                  0,
+                  12
+                ],
+                "model": "/u1/users/scb052/Projects/each-bug-class-predictor-merge/runs/2026-11-18_13-56-27_ovr_k3_dis_smoke/models/spec_a",
+                "parameters": {
+                  "density": 0.5,
+                  "weight": 1.0
+                }
+              },
+              {
+                "layer_range": [
+                  0,
+                  12
+                ],
+                "model": "/u1/users/scb052/Projects/each-bug-class-predictor-merge/runs/2026-11-18_13-56-27_ovr_k3_dis_smoke/models/spec_b",
+                "parameters": {
+                  "density": 0.5,
+                  "weight": 1.0
+                }
+              },
+              {
+                "layer_range": [
+                  0,
+                  12
+                ],
+                "model": "/u1/users/scb052/Projects/each-bug-class-predictor-merge/runs/2026-11-18_13-56-27_ovr_k3_dis_smoke/models/spec_c",
+                "parameters": {
+                  "density": 0.5,
+                  "weight": 1.0
+                }
+              },
+              {
+                "layer_range": [
+                  0,
+                  12
+                ],
+                "model": "/u1/users/scb052/Projects/each-bug-class-predictor-merge/models/base_k3"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "parameters": {
+      "lambda": 1.0,
+      "normalize": true
+    }
+  },
+  "selected": {
+    "density": 0.5,
+    "lambda": 1.0
+  },
+  "platt": {
+    "A": [
+      0.575997665457583,
+      -0.7066476158169879
+    ],
+    "B": [
+      0.7125308429755319,
+      -0.6182595704182546
+    ],
+    "C": [
+      -0.011634136487307645,
+      -2.3517616259752763
+    ]
+  },
+  "best_val_macro_f1": 0.0989,
+  "best_val_macro_f1_raw": 0.0399,
+  "val": {
+    "accuracy": 0.24666666666666667,
+    "macro_precision": 0.06166666666666667,
+    "macro_recall": 0.25,
+    "macro_f1": 0.09893048128342247,
+    "macro_auc": 0.5484630270376363,
+    "per_class": {
+      "A": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "auc": 0.63645,
+        "support": 100
+      },
+      "B": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "auc": 0.6374500000000001,
+        "support": 100
+      },
+      "C": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "auc": 0.5586749017405952,
+        "support": 26
+      },
+      "Other": {
+        "precision": 0.24666666666666667,
+        "recall": 1.0,
+        "f1": 0.39572192513368987,
+        "auc": 0.36127720640994976,
+        "support": 74
+      }
+    },
+    "confusion": [
+      [
+        0,
+        0,
+        0,
+        100
+      ],
+      [
+        0,
+        0,
+        0,
+        100
+      ],
+      [
+        0,
+        0,
+        0,
+        26
+      ],
+      [
+        0,
+        0,
+        0,
+        74
+      ]
+    ]
+  },
+  "grid": [
+    {
+      "density": 0.5,
+      "lambda": 1.0,
+      "val_macro_f1": 0.0989,
+      "val_macro_f1_raw": 0.0399
+    }
+  ],
+  "sanity_check_spec_a_alone": {
+    "ta": {
+      "max_abs_weight_diff": 1.4551915228366852e-11,
+      "same_predictions": true,
+      "max_abs_logit_diff": 0.0003662109375
+    },
+    "ties": {
+      "max_abs_weight_diff": 1.4551915228366852e-11,
+      "same_predictions": true,
+      "max_abs_logit_diff": 0.0003662109375
+    },
+    "dare_ties": {
+      "max_abs_weight_diff": 1.4551915228366852e-11,
+      "same_predictions": true,
+      "max_abs_logit_diff": 0.0003662109375
+    }
+  },
+  "seed": 42,
+  "minutes": 0.1
+}

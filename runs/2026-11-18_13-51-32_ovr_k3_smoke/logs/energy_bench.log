@@ -1,0 +1,17 @@
+Map:   0%|          | 0/300 [00:00<?, ? examples/s]Map: 100%|██████████| 300/300 [00:00<00:00, 10286.46 examples/s]
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  68%|██████▊   | 136/201 [00:00<00:00, 1359.42it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1351.02it/s]
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  79%|███████▉  | 159/201 [00:00<00:00, 1500.31it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1534.68it/s]
+300 validation rows, headline merge merged_avg; passes per measurement: {'idle': 0, 'joint': 5, 'merge': 7}
+[codecarbon INFO @ 13:55:55] offline tracker init
+[codecarbon WARNING @ 13:55:55] Multiple instances of codecarbon are allowed to run at the same time.
+[codecarbon WARNING @ 13:55:55] 	RAPL - Permission denied reading RAPL file /sys/class/powercap/intel-rapl/subsystem/intel-rapl:1/intel-rapl:1:0/energy_uj. You can grant read permission with: sudo chmod -R a+r /sys/class/powercap/* (this does not persist across reboots, see https://docs.codecarbon.io/latest/how-to/troubleshooting/#rapl-permission-denied for a permanent setup)
+[codecarbon WARNING @ 13:55:56] No CPU tracking mode found. Falling back on estimation based on TDP for CPU. 
+ Linux OS detected: Please ensure RAPL files exist, and are readable, at /sys/class/powercap/intel-rapl/subsystem to measure CPU
+
+[codecarbon WARNING @ 13:55:56] No CPU tracking mode found. Falling back on CPU load mode.
+  joint rep 1 done
+  merge rep 0 done
+  idle rep 0 done
+  merge rep 1 done
+  joint rep 0 done
+  idle rep 1 done

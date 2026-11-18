@@ -1,0 +1,26 @@
+2026-11-18 13:56:27  run runs/2026-11-18_13-56-27_ovr_k3_dis_smoke  host soarserver-5  GPU 0  input edit  neg ratio 1  seed 42  bench 0  K 3  disjoint 1  source runs/2026-11-18_13-51-32_ovr_k3_smoke  from stage 0 --smoke
+2026-11-18 13:56:27  stage 0: energy_check
+  GPU measured (NVML energy counter); NVML energy counter works: True
+  CPU estimated (cpu_load): TDP 300.0 W x (0.1 + 0.9 x load^3)  (RAPL readable: False)
+  RAM estimated from the number of memory modules: 54.0 W
+  idle {'seconds': 30.0, 'total_w': np.float64(101.3), 'gpu_w': 17.3, 'cpu_w': 30.0, 'ram_w': 54.0, 'foreign_cpu_cores': 0.044}
+2026-11-18 13:57:04  stage 3: adopt_spec_c
+spec_c: adopted from runs/2026-11-18_13-51-32_ovr_k3_smoke  check {'max_abs_logit_diff': 0.0, 'same_sign_every_row': True, 'outputs': ['C']}  claims {'A': 0.0, 'B': 0.0, 'C': 0.0, 'Other': 0.0}  C rows seen {'train': 43, 'early_stopping_val': 26}
+2026-11-18 13:57:13  stage 3: adopt_joint
+joint: adopted from runs/2026-11-18_13-51-32_ovr_k3_smoke  check {'max_abs_logit_diff': 0.0, 'same_sign_every_row': True, 'outputs': ['A', 'B', 'C', 'Other']}
+2026-11-18 13:57:22  stage 3: train_spec_a
+  best epoch 2  val own_auc 0.6182  (recomputed 0.6185)  0.22 min
+  claims (calibrated p >= 0.5) per true class: {'A': 0.0, 'B': 0.0, 'C': 0.0, 'Other': 0.0}
+  C rows seen: {'train': 0, 'early_stopping_val': 0}
+2026-11-18 13:57:40  stage 3: train_spec_b
+  best epoch 2  val own_auc 0.6411  (recomputed 0.6411)  0.2 min
+  claims (calibrated p >= 0.5) per true class: {'A': 0.0, 'B': 0.0, 'C': 0.0, 'Other': 0.0}
+  C rows seen: {'train': 0, 'early_stopping_val': 0}
+2026-11-18 13:57:57  stage 4: merge
+avg: chose {}  val macro-F1 0.0989  (1 merges)
+ta: chose {'lambda': 0.5}  val macro-F1 0.0989  (2 merges)
+ties: chose {'density': 0.5, 'lambda': 1.0}  val macro-F1 0.0989  (1 merges)
+dare_ties: chose {'density': 0.5, 'lambda': 1.0}  val macro-F1 0.0989  (1 merges)
+2026-11-18 13:58:44  stage 5: evaluate
+2026-11-18 14:00:33  stage 6: report
+2026-11-18 14:00:38  finished: tables in runs/2026-11-18_13-56-27_ovr_k3_dis_smoke/summary.md

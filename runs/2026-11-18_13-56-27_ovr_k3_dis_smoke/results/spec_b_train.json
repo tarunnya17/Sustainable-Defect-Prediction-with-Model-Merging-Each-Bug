@@ -1,0 +1,81 @@
+{
+  "model": "spec_b",
+  "settings": {
+    "model": "spec_b",
+    "run_dir": "runs/2026-11-18_13-56-27_ovr_k3_dis_smoke",
+    "neg_ratio": 1.0,
+    "seed": 42,
+    "input": "edit",
+    "epochs": 20,
+    "patience": 5,
+    "lr": 2e-05,
+    "batch_size": 32,
+    "weight_decay": 0.01,
+    "warmup": 0.1,
+    "smoke": true,
+    "disjoint": true,
+    "adopt": null,
+    "epochs_run": 2,
+    "k": 3,
+    "setting": "disjoint",
+    "base": "models/base_k3",
+    "max_len": 256,
+    "eval_batch": 256,
+    "head": "shared, frozen",
+    "optimizer": "adamw_torch_fused",
+    "loss": "binary CE on output 1"
+  },
+  "own_class": "B",
+  "train_rows": {
+    "A": 112,
+    "B": 200,
+    "C": 0,
+    "Other": 88
+  },
+  "rows": {
+    "train": 400,
+    "val": 300
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "step": 13,
+      "train_loss": 0.6932,
+      "val_own_auc": 0.6193
+    },
+    {
+      "epoch": 2,
+      "step": 26,
+      "train_loss": 0.6878,
+      "val_own_auc": 0.6411
+    }
+  ],
+  "best_epoch": 2,
+  "val_metric": "own_auc",
+  "best_val": 0.6411,
+  "val": {
+    "auc": 0.6393,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "claim_rate": {
+      "A": 0.0,
+      "B": 0.0,
+      "C": 0.0,
+      "Other": 0.0
+    }
+  },
+  "platt": [
+    1.4172539352785138,
+    -0.6391953498188955
+  ],
+  "platt_step1": [
+    1.3684412536598407,
+    -0.5023102385396327
+  ],
+  "c_rows_seen": {
+    "train": 0,
+    "early_stopping_val": 0
+  },
+  "minutes": 0.2
+}

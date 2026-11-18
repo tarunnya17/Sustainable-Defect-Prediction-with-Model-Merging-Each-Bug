@@ -1,0 +1,31 @@
+[codecarbon INFO @ 13:58:00] offline tracker init
+[codecarbon WARNING @ 13:58:00] Multiple instances of codecarbon are allowed to run at the same time.
+[codecarbon WARNING @ 13:58:00] 	RAPL - Permission denied reading RAPL file /sys/class/powercap/intel-rapl/subsystem/intel-rapl:1/intel-rapl:1:0/energy_uj. You can grant read permission with: sudo chmod -R a+r /sys/class/powercap/* (this does not persist across reboots, see https://docs.codecarbon.io/latest/how-to/troubleshooting/#rapl-permission-denied for a permanent setup)
+[codecarbon WARNING @ 13:58:02] No CPU tracking mode found. Falling back on estimation based on TDP for CPU. 
+ Linux OS detected: Please ensure RAPL files exist, and are readable, at /sys/class/powercap/intel-rapl/subsystem to measure CPU
+
+[codecarbon WARNING @ 13:58:02] No CPU tracking mode found. Falling back on CPU load mode.
+Map:   0%|          | 0/300 [00:00<?, ? examples/s]Map: 100%|██████████| 300/300 [00:00<00:00, 7504.21 examples/s]
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  89%|████████▊ | 178/201 [00:00<00:00, 1741.41it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1734.19it/s]
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  61%|██████    | 123/201 [00:00<00:00, 1219.44it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1204.09it/s]
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  61%|██████    | 123/201 [00:00<00:00, 1117.11it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1113.50it/s]
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  55%|█████▍    | 110/201 [00:00<00:00, 1097.58it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1222.57it/s]
+check, each method on spec_a alone: {'ta': {'max_abs_weight_diff': 1.4551915228366852e-11, 'same_predictions': True, 'max_abs_logit_diff': 0.0003662109375}, 'ties': {'max_abs_weight_diff': 1.4551915228366852e-11, 'same_predictions': True, 'max_abs_logit_diff': 0.0003662109375}, 'dare_ties': {'max_abs_weight_diff': 1.4551915228366852e-11, 'same_predictions': True, 'max_abs_logit_diff': 0.0003662109375}}
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  49%|████▉     | 99/201 [00:00<00:00, 981.18it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1242.09it/s]
+  avg {}: val macro-F1 0.0989 (uncalibrated 0.0399)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  67%|██████▋   | 135/201 [00:00<00:00, 1345.51it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1336.96it/s]
+avg: chose {}  val macro-F1 0.0989  (1 merges)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  51%|█████     | 102/201 [00:00<00:00, 1015.39it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1123.74it/s]
+  ta {'lambda': 0.5}: val macro-F1 0.0989 (uncalibrated 0.0399)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  41%|████      | 82/201 [00:00<00:00, 806.76it/s]Loading weights:  84%|████████▍ | 169/201 [00:00<00:00, 837.06it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 914.61it/s]
+  ta {'lambda': 1.0}: val macro-F1 0.0989 (uncalibrated 0.0399)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  48%|████▊     | 97/201 [00:00<00:00, 947.59it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1069.73it/s]
+ta: chose {'lambda': 0.5}  val macro-F1 0.0989  (2 merges)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  65%|██████▍   | 130/201 [00:00<00:00, 1299.22it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1362.26it/s]
+  ties {'density': 0.5, 'lambda': 1.0}: val macro-F1 0.0989 (uncalibrated 0.0399)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  54%|█████▎    | 108/201 [00:00<00:00, 1055.17it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1123.49it/s]
+ties: chose {'density': 0.5, 'lambda': 1.0}  val macro-F1 0.0989  (1 merges)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  38%|███▊      | 77/201 [00:00<00:00, 760.08it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1050.02it/s]
+  dare_ties {'density': 0.5, 'lambda': 1.0}: val macro-F1 0.0989 (uncalibrated 0.0399)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  42%|████▏     | 85/201 [00:00<00:00, 848.15it/s]Loading weights:  85%|████████▍ | 170/201 [00:00<00:00, 811.53it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 947.58it/s]
+dare_ties: chose {'density': 0.5, 'lambda': 1.0}  val macro-F1 0.0989  (1 merges)

@@ -106,8 +106,8 @@ def main() -> None:
                      "precision": f(v["precision"]), "recall": f(v["recall"]), "F1": f(v["f1"]), **claims(v),
                      "G2": "pass" if worst <= G2_MAX_CLAIM else "FAIL",
                      "Platt [coef, intercept]": ", ".join(f(x, 3) for x in train[m]["platt"]),
-                     **({"C rows seen (train / early-stopping val)": "{train} / {early_stopping_val}".format(**train[m]["c_rows_seen"])}
-                        if "c_rows_seen" in train[m] else {})})
+                     **({"C rows seen (train / early-stopping val)": "{train} / {early_stopping_val}".format(**train[m]["c_rows_seen"])
+                         if "c_rows_seen" in train[m] else "– (own class)"} if K == 3 else {})})
     out += ["## Specialists on validation (checks G1 and G2)", "",
             f"G1: own-class AUC ≥ the joint model's one-vs-rest AUC for that class − {G1_MARGIN}. "
             f"G2: claims (calibrated p ≥ 0.5) at most {G2_MAX_CLAIM:.0%} of every other class's rows; a specialist "

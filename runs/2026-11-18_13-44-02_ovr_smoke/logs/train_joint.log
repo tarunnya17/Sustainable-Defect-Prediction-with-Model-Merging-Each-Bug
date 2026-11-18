@@ -1,0 +1,20 @@
+[codecarbon INFO @ 13:45:23] offline tracker init
+[codecarbon WARNING @ 13:45:23] Multiple instances of codecarbon are allowed to run at the same time.
+[codecarbon WARNING @ 13:45:23] 	RAPL - Permission denied reading RAPL file /sys/class/powercap/intel-rapl/subsystem/intel-rapl:1/intel-rapl:1:0/energy_uj. You can grant read permission with: sudo chmod -R a+r /sys/class/powercap/* (this does not persist across reboots, see https://docs.codecarbon.io/latest/how-to/troubleshooting/#rapl-permission-denied for a permanent setup)
+[codecarbon WARNING @ 13:45:24] No CPU tracking mode found. Falling back on estimation based on TDP for CPU. 
+ Linux OS detected: Please ensure RAPL files exist, and are readable, at /sys/class/powercap/intel-rapl/subsystem to measure CPU
+
+[codecarbon WARNING @ 13:45:24] No CPU tracking mode found. Falling back on CPU load mode.
+joint: train 600 {'A': 200, 'B': 200, 'Other': 200}  val 300 (early stopping on 300)  input edit  seed 42  K 2
+Map:   0%|          | 0/600 [00:00<?, ? examples/s]Map: 100%|██████████| 600/600 [00:00<00:00, 14642.10 examples/s]
+Map:   0%|          | 0/300 [00:00<?, ? examples/s]Map: 100%|██████████| 300/300 [00:00<00:00, 10299.85 examples/s]
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  66%|██████▌   | 132/201 [00:00<00:00, 1288.68it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1432.40it/s]
+{'loss': '1.102', 'grad_norm': '1.216', 'learning_rate': '1.176e-05', 'epoch': '1'}
+{'eval_loss': '1.094', 'eval_macro_f1': '0.3036', 'eval_runtime': '0.7168', 'eval_samples_per_second': '418.5', 'eval_steps_per_second': '2.79', 'epoch': '1'}
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  1.94it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  1.94it/s]
+{'loss': '1.086', 'grad_norm': '1.308', 'learning_rate': '5.882e-07', 'epoch': '2'}
+{'eval_loss': '1.088', 'eval_macro_f1': '0.3077', 'eval_runtime': '0.7446', 'eval_samples_per_second': '402.9', 'eval_steps_per_second': '2.686', 'epoch': '2'}
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  2.00it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  2.00it/s]
+{'train_runtime': '9.414', 'train_samples_per_second': '127.5', 'train_steps_per_second': '4.037', 'train_loss': '1.094', 'epoch': '2'}
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  3.05it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  3.05it/s]
+  best epoch 2  val macro_f1 0.3077  (recomputed 0.3077)  0.23 min
