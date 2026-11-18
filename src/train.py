@@ -277,8 +277,9 @@ def adopt(args, run: Path) -> None:
             train_df = ovr_rows(load_split("train", args.input, args.smoke), args.model, s["neg_ratio"], args.seed)
             assert len(train_df) == sum(src["train_rows"].values()), "training rows differ from the source's"
             train_rows = dict(zip(CLASSES, np.bincount(train_df.y, minlength=len(CLASSES)).tolist()))
-            extra["c_rows_seen"] = {"train": int((train_df.label == CLASS_C).sum()),
-                                    "early_stopping_val": int((val_df.label == CLASS_C).sum())}
+            if args.model != "spec_c":
+                extra["c_rows_seen"] = {"train": int((train_df.label == CLASS_C).sum()),
+                                        "early_stopping_val": int((val_df.label == CLASS_C).sum())}
         result = src | {"model": args.model, "train_rows": train_rows, "val": val_m, **extra,
                         "settings": s | {"k": K, "setting": "overlapped", "adopted_from": str(src_run.relative_to(ROOT)),
                                          "run_dir": str(run.relative_to(ROOT))},
@@ -286,7 +287,7 @@ def adopt(args, run: Path) -> None:
         write_json(run / "results" / f"{args.model}_train.json", result)
     log_wall(run, stage, args.seed)
     print(f"{args.model}: adopted from {src_run.relative_to(ROOT)}  check {check}"
-          + ("" if own is None else f"  claims {val_m['claim_rate']}  C rows seen {extra['c_rows_seen']}"))
+          + ("" if own is None else f"  claims {val_m['claim_rate']}  C rows seen {extra.get('c_rows_seen', '–')}"))
 
 
 if __name__ == "__main__":

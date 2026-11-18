@@ -75,10 +75,6 @@
     0.12141653840692428,
     -2.374125634913516
   ],
-  "c_rows_seen": {
-    "train": 43,
-    "early_stopping_val": 26
-  },
   "adopt_check": {
     "max_abs_logit_diff": 0.0,
     "same_sign_every_row": true,
