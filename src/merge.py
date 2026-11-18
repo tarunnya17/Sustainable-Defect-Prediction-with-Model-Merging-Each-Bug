@@ -56,7 +56,7 @@ import yaml
 from mergekit.config import MergeConfiguration
 from mergekit.merge import run_merge
 from mergekit.options import MergeOptions
-from safetensors.torch import load_file
+from safetensors.torch import load_file, save_file
 from transformers import AutoTokenizer
 
 from common import (BASE, CLASSES, OWN, ROOT, combine_ovr, energy_tracker, fit_platt, head_state, load_model,
@@ -92,10 +92,22 @@ def merge_config(method: str, params: dict, models: list[Path]) -> MergeConfigur
     return MergeConfiguration.model_validate(cfg)
 
 
+HEAD_TOL = 1e-6   # float32 round-off of the merge arithmetic on identical heads (e.g. weights 1/3)
+
+
 def do_merge(cfg: MergeConfiguration, out: Path, seed: int) -> None:
+    """Run mergekit, then put the base head back bit for bit. Every specialist has the same frozen head,
+    so every method returns it up to float32 round-off (with 3 models, (h + h + h) / 3 need not be exactly
+    h); the check allows HEAD_TOL and then restores the exact base head."""
     shutil.rmtree(out, ignore_errors=True)
     run_merge(cfg, str(out), MergeOptions(cuda=True, random_seed=seed, quiet=True, copy_tokenizer=True),
               config_source=cfg.to_yaml())
+    w, base = load_file(out / "model.safetensors"), load_file(BASE / "model.safetensors")
+    head = [k for k in base if k.startswith("classifier.")]
+    diff = max(float((w[k] - base[k]).abs().max()) for k in head)
+    assert diff <= HEAD_TOL, f"merged head differs from the base head by {diff}"
+    if diff > 0:
+        save_file(w | {k: base[k] for k in head}, str(out / "model.safetensors"), metadata={"format": "pt"})
 
 
 def task_vector_stats(run: Path) -> dict:

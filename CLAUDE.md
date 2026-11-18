@@ -9,6 +9,7 @@ Reports:
 - `reports/label_skew_report.md`: label-skewed design (on `main`), key shares 50% / 80% / 95%; `reports/key_share_comparison.md`: the three runs on the same test rows.
 - `reports/pilot_report.md`: first design (loss-weighted specialists), superseded; its code is in `runs/2026-10-25_01-10-49/code/`.
 - Data counts: `reports/data_summary.md`.
+- k = 3 settings: `reports/overlap_setting.md` (overlapped vs disjoint, literature, recommendation); results will go to `reports/overlap_comparison.md`.
 - Energy measurement with CodeCarbon (measured 2026-11-05 on soarserver-5): `reports/energy_tables.md` (output of `energy_report.py` over the 3 seeds; write-up `reports/energy_report.md` still to do), `reports/energy_plan.md` (full plan, user decisions), `reports/energy_pipeline.md` (short version with diagrams).
 
 ## Design (decided by the user, 2026-10-28; don't reopen unless the user asks)
@@ -29,6 +30,11 @@ Reports:
   - **Why "not mine" rows:** without them a specialist learns "everything is mine". This happened in the sibling's step 9 (merged 0.43 vs joint 0.97). FedAwS (ICML 2020) and FedOV (ICLR 2023) report the same; the fix is FedOV's "unknown" class.
   - Loss: binary cross-entropy on the specialist's **own** head output only (A: output 0, B: output 1). Early stopping on own-class validation AUC.
   - **k = 2 only for now** (user, 2026-10-28). A third specialist, or all 13 types, comes later.
+  - **k = 3 added (user, 2026-11-18):** class C = `CHANGE_NUMERAL` (labels 0 A, 1 B, 2 C, 3 Other = 10 types), `K=3` in the environment.
+    - Head: `models/base_k3` = `models/base` with `out_proj` rows [A, B, new C, Other] (`make_base.py --k3`), so the k = 2 encoders of A and B fit it unchanged.
+    - **Overlapped** (main): A and B are **reused** from the k = 2 run of the same seed (`train.py --adopt`); only C and a 4-class joint model are trained. The old A and B saw C rows as "not mine" (1,090 / 972); valid, see `reports/overlap_setting.md`.
+    - **Disjoint** (ablation): A and B retrained without any C row (`--disjoint`: the usual "not mine" draw with its C rows swapped for other rows; no C rows in early-stopping validation; Platt refitted on full validation). C and the joint model are copied from the overlapped run, so a pair differs only in A and B.
+    - Both settings on seeds 42, 43, 44. Energy question: Specialist C + 3-way merge vs retraining the 4-class joint model (measured, replaces the projection).
 - **Joint baseline:** all training rows, 3 labels, softmax cross-entropy. Unchanged from `main`, so it is bit-identical to the label-skew runs' joint model.
 - **Merge** the two specialists' encoders (mergekit: average, TA, TIES, DARE-TIES). All models share the frozen 3-output head.
   - The merged model reads outputs 0 and 1 in one forward pass. `common.combine_ovr` turns them into 3 classes:
@@ -68,18 +74,19 @@ Reports:
 
 | Path | What |
 |---|---|
-| `src/common.py` | Paths, labels, `load_split`, `ovr_rows` ("mine" + "not mine" rows; `seed`), `tokenized`, `predict_logits` / `predict_proba` (Trainer), `fit_platt` + `combine_ovr` (two one-vs-rest scores → 3 classes), `specialist_metrics`, `metrics` (sklearn), `bootstrap_ci` (scipy), `headline_merge`, `pick_gpu`; energy: `energy_tracker`, `measured` (one CodeCarbon task = one row of `energy.csv`, with foreign GPU processes and CPU use), `energy_rows`, `log_wall` |
+| `src/common.py` | Paths, labels (`K` from the environment; `class_ids`), `load_split`, `ovr_rows` ("mine" + "not mine" rows; `seed`; `exclude` for disjoint), `tokenized`, `predict_logits` / `predict_proba` (Trainer), `fit_platt` + `combine_ovr` (K one-vs-rest scores → K+1 classes), `specialist_metrics`, `metrics` (sklearn), `bootstrap_ci` (scipy), `headline_merge`, `pick_gpu`; energy: `energy_tracker`, `measured` (one CodeCarbon task = one row of `energy.csv`, with foreign GPU processes and CPU use), `energy_rows`, `log_wall` |
 | `src/prepare_data.py` | `data/pilot.parquet`: 3-class `y` and the one `split` column every script uses |
-| `src/make_base.py` | `models/base/`: CodeBERT + 8 marker tokens (ids 50265–50272), embedding resized once, 3-class head |
-| `src/train.py` | `--model spec_a\|spec_b\|joint --neg-ratio --seed`: HF Trainer; energy blocks `setup`, `train`, `finish`; specialists: own-output BCE via `compute_loss_func`, early stopping on own-class AUC, Platt fitted on validation; joint: the model's own CE, early stopping on val macro-F1 |
+| `src/make_base.py` | `models/base/`: CodeBERT + 8 marker tokens (ids 50265–50272), embedding resized once, 3-class head; `--k3` → `models/base_k3/` (4-row `out_proj`) |
+| `src/train.py` | `--model spec_a\|spec_b[\|spec_c]\|joint --neg-ratio --seed [--disjoint \| --adopt <run>]`: HF Trainer; energy blocks `setup`, `train`, `finish`; specialists: own-output BCE via `compute_loss_func`, early stopping on own-class AUC, Platt fitted on validation; joint: the model's own CE, early stopping on val macro-F1 |
 | `src/merge.py` | mergekit `run_merge`: `linear` (avg), `task_arithmetic`, `ties`, `dare_ties`; grid chosen on calibrated validation macro-F1; sanity checks; seed from the specialists' settings; energy blocks `setup`, `checks`, `grid_<m>`, `final_<m>` |
 | `src/evaluate.py` | **Only script that reads the test rows.** Untuned base, joint, merges; bootstrap CIs, paired Δ vs joint; specialists as binary detectors; uncalibrated merge scores |
 | `src/report.py` | Markdown tables of one run → `<run>/summary.md`, with checks G1 and G2 and a per-stage energy table |
 | `src/energy_check.py` | Stage 0: `machine.json` (hardware, measured vs estimated, versions, git commit, who else is on the machine) + 5-min idle power |
 | `src/energy_bench.py` | Stage 7 (`BENCH=1`, seed-42 run): J per prediction of joint, headline merge, idle; validation rows; 10 shuffled repetitions ≥ 60 s |
-| `src/energy_report.py` | `--runs <s42> <s43> <s44>`: the paper's energy tables (setup, stages, routes joint vs merge, inference, adding a class, CO₂e) and checks E1–E3 (E3: merge ≈ joint per prediction) |
+| `src/energy_report.py` | `--runs <s42> <s43> <s44> [--k3-runs … --dis-runs …]`: the paper's energy tables (setup, stages, routes joint vs merge, inference, adding a class: projected, or measured with k = 3 runs, CO₂e) and checks E1–E3 (E3: merge ≈ joint per prediction) |
 | `src/compare_runs.py` | Label-skew runs only (from `main`; reads `key_share`); not used on this branch |
-| `src/run_pilot.sh` | Whole pipeline on one free GPU; stage 0 `energy_check` … 6 `report`, 7 `energy_bench` with `BENCH=1`; `SEED=42` (suffix `_s<seed>`, training order rotates); `NEG_RATIO=1`; `SMOKE=1` tiny check; `RUN=… FROM=<0-7>` resumes; refuses non-smoke runs with uncommitted code; `HOME=.cache/home` |
+| `src/compare_settings.py` | `K=3`, `--pairs <dis> <ovl> ...`: disjoint vs overlapped per seed (checks shared C and joint, 0 C rows seen), paired Δ, C claims |
+| `src/run_pilot.sh` | Whole pipeline on one free GPU; stage 0 `energy_check` … 6 `report`, 7 `energy_bench` with `BENCH=1`; `SEED=42` (suffix `_s<seed>`, training order rotates); `NEG_RATIO=1`; `K=3 SOURCE_RUN=<k2 run>` (suffix `_k3`) and `K=3 DISJOINT=1 SOURCE_RUN=<k3 run>` (`_k3_dis`); `SMOKE=1` tiny check; `RUN=… FROM=<0-7>` resumes; refuses non-smoke runs with uncommitted code; `HOME=.cache/home` |
 | `runs/<time>_ovr/` | One folder per run: `models/` (weights, large), `results/*.json`, `results/test_probs.parquet`, `results/energy.csv` + `wall.csv` + `machine.json`, `logs/`, `summary.md`. The `_k*` folders are label-skew runs from `main` |
 | `requirements-lock.txt` | Exact versions of all 114 packages (`uv pip freeze` of soarserver-1); soarserver-5's venv is synced to it |
 

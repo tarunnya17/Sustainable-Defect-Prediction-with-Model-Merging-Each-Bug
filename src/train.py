@@ -173,7 +173,7 @@ def main() -> None:
             recomputed = float(roc_auc_score(y[stop_mask] == own, val_z[stop_mask, own]))
             if args.disjoint:
                 extra["platt_step1"] = fit_platt(val_z[stop_mask, own], y[stop_mask] == own)
-            if K == 3:
+            if K == 3 and args.model != "spec_c":
                 extra["c_rows_seen"] = {"train": int((train_df.label == CLASS_C).sum()),
                                         "early_stopping_val": int((val_df.label[stop_mask] == CLASS_C).sum())}
 

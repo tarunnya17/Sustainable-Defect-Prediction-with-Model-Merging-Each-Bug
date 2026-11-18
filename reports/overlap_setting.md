@@ -69,7 +69,7 @@ How large this effect is can only be measured by running the disjoint version.
 
 **Plus a disjoint check as an ablation (recommended: seed 42).**
 
-- **How:** retrain A and B with the C rows removed from their "not mine" pool (the same number of rows, drawn from the other types), then add C and merge as in the main run.
+- **How:** retrain A and B without C rows: their usual "not mine" rows with each C row swapped for an unused row of another type (same count; every other row unchanged, so the swap is the only difference), and no C rows in the validation rows used for early stopping. Then add C and merge as in the main run. Specialist C and the 4-class joint model are shared with the overlapped run of the same seed.
 - **What it shows:** how much of the merge's k = 3 score comes from A and B having already seen C.
   - If the two settings are close, the result does not depend on the overlap.
   - If disjoint is clearly worse, the paper reports both numbers and says the add-a-class result holds for re-labelled existing types, not for never-seen ones.

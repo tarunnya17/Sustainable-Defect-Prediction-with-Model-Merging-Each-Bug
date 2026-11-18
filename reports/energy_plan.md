@@ -174,3 +174,19 @@ User decisions (2026-11-05):
    - the user logs in to soarserver-5 (or runs `kinit -R` there) before the results are fetched, because SSH key login needs a valid ticket there;
    - `rsync` each run back without `models/`, then `energy_report.py`;
    - check E1–E3 (rerun a seed that fails E1), then write `reports/energy_report.md`.
+
+## k = 3: measuring "adding a class" (added 2026-11-18)
+
+User decisions (2026-11-18): class C = `CHANGE_NUMERAL`; **overlapped** setting = main result, **disjoint** = ablation (`reports/overlap_setting.md`); seeds 42, 43, 44 for both.
+
+- **Overlapped run per seed** (`K=3 SOURCE_RUN=<k = 2 run of that seed>`):
+  - Specialists A and B are taken from the measured k = 2 run (`adopt_*` stages, not counted).
+  - Specialist C and a 4-class joint model are trained, then A, B and C are merged (the same 4 grids).
+- **Disjoint run per seed** (`K=3 DISJOINT=1 SOURCE_RUN=<overlapped run>`):
+  - A and B are retrained without any C row.
+  - C and the joint model are copied from the overlapped run.
+- **`energy_report.py --runs <k2 ×3> --k3-runs <ovl ×3> --dis-runs <dis ×3>`**, table 5, measured:
+  - add a class = `spec_c` + `merge`, vs `joint` (4 classes);
+  - plus the whole k = 3 merge route (A, B from k = 2, + C + merge) and the disjoint add-a-class route.
+  - The projection stays beside it.
+- **Checks:** E1 and E2 also cover the k = 3 runs. The benchmark (E3) runs once, on the seed-42 overlapped run (`BENCH=1`).
