@@ -25,7 +25,7 @@ from pathlib import Path
 from scipy.special import softmax
 from transformers import AutoTokenizer
 
-from common import (BASE, ROOT, SEED, combine_ovr, energy_tracker, headline_merge, load_model, load_split,
+from common import (BASE, CLASSES, OWN, ROOT, SEED, combine_ovr, energy_tracker, headline_merge, load_model, load_split,
                     log_wall, measured, pick_gpu, predict_logits, set_seed, tokenized)
 
 CONFIGS = ["joint", "merge", "idle"]
@@ -57,16 +57,16 @@ def main() -> None:
     logits = lambda m: predict_logits(models[m], val_ds, tok, scratch)
 
     def once(config: str):
-        """Predict every validation row once (3-class probabilities)."""
+        """Predict every validation row once (class probabilities)."""
         if config == "joint":
             return softmax(logits("joint"), axis=1)
         z = logits(headline)
-        return combine_ovr(z[:, 0], z[:, 1], cal["merge"]["A"], cal["merge"]["B"])
+        return combine_ovr([z[:, k] for k in OWN.values()], [cal["merge"][CLASSES[k]] for k in OWN.values()])
 
     loops = {"idle": 0}
     for c in CONFIGS[:-1]:                       # warm-up pass, which also times one pass
         t = time.perf_counter()
-        assert once(c).shape == (n, 3)
+        assert once(c).shape == (n, len(CLASSES))
         loops[c] = max(1, math.ceil(min_secs / (time.perf_counter() - t)))
     print(f"{n} validation rows, headline merge {headline}; passes per measurement: {loops}", flush=True)
 

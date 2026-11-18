@@ -1,5 +1,9 @@
 """Shared paths, labels, data loading, the specialists' training rows, inference, the rule that
-turns two one-vs-rest scores into one 3-class answer, metrics, and energy measurement.
+turns K one-vs-rest scores into one (K+1)-class answer, metrics, and energy measurement.
+
+K (environment variable, default 2) is the number of specialists:
+  K=2  classes A, B, Other (the original design; every k = 2 result was made this way)
+  K=3  classes A, B, C, Other with C = CHANGE_NUMERAL, models/base_k3 (the k = 3 runs, 2026-11-18)
 
 Every script imports from here, so all models are loaded, scored and measured by the
 same code. Libraries do the work: Hugging Face `datasets` (tokenising), `transformers`
@@ -42,17 +46,23 @@ from transformers.utils import logging  # noqa: E402
 SEED = 42
 SOURCE = SIBLING / "data" / "processed_large" / "all.parquet"   # 36,598 rows, 13 bug types
 DATA = ROOT / "data" / "pilot.parquet"                          # + 3-class label `y` and `split`
-BASE = ROOT / "models" / "base"                                 # shared starting checkpoint
+BASE_K2 = ROOT / "models" / "base"                              # shared starting checkpoint, 3-output head
+BASE_K3 = ROOT / "models" / "base_k3"                           # the same, head extended to 4 outputs
 CODEBERT_CACHE = SIBLING / ".cache" / "huggingface" / "hub"     # holds microsoft/codebert-base
 
 CLASS_A = "DIFFERENT_METHOD_SAME_ARGS"
 CLASS_B = "CHANGE_IDENTIFIER"
-CLASSES = ["A", "B", "Other"]                 # label ids 0, 1, 2
+CLASS_C = "CHANGE_NUMERAL"                    # the third class (k = 3; user, 2026-11-18)
+K = int(os.environ.get("K", 2))
+assert K in (2, 3), f"K={K}: only 2 or 3 specialists are implemented"
+OWN_TYPES = [CLASS_A, CLASS_B, CLASS_C][:K]   # bug type of each specialist's own class
+CLASSES = ["A", "B", "C"][:K] + ["Other"]     # label ids 0 .. K
+BASE = BASE_K3 if K == 3 else BASE_K2
 TEXT = {"edit": "text_edit", "buggy": "text"}  # --input -> data column
 MAX_LEN = 256
 EVAL_BATCH = 256
-MODELS = ["spec_a", "spec_b", "joint"]
-OWN = {"spec_a": 0, "spec_b": 1}               # each specialist's own class = its own head output
+OWN = {f"spec_{c.lower()}": k for k, c in enumerate(CLASSES[:-1])}   # own class = own head output
+MODELS = list(OWN) + ["joint"]
 MERGED = ["merged_avg", "merged_ta", "merged_ties", "merged_dare_ties"]
 LOC =["projectName", "fixCommitSHA1", "bugFilePath", "bugLineNum", "bugNodeStartChar"]
 N_BOOT = 1000                                  # bootstrap resamples of the test rows
@@ -81,23 +91,34 @@ def pick_gpu(min_free: int = 20000) -> None:
     os.environ["CUDA_VISIBLE_DEVICES"] = str(gpu)
 
 
+def class_ids(label: pd.Series) -> np.ndarray:
+    """Bug type -> label id for the current K: own types 0 .. K-1, everything else K (Other)."""
+    return label.map({t: k for k, t in enumerate(OWN_TYPES)}).fillna(K).astype(int).to_numpy()
+
+
 def load_split(split: str, input: str = "edit", smoke: bool = False) -> pd.DataFrame:
-    """Rows of one split ("train", "val" or "test") with the model input in `text`.
-    Only evaluate.py asks for "test"."""
+    """Rows of one split ("train", "val" or "test") with the model input in `text` and the label id
+    in `y` (for the current K). Only evaluate.py asks for "test". The smoke sample is drawn on the
+    stored 3-class label, so k = 2 and k = 3 smoke runs use the same rows."""
     df = pd.read_parquet(DATA)
     df = df[df.split == split].reset_index(drop=True)
     if smoke:  # tiny stratified sample for the end-to-end check
         df = df.groupby("y", group_keys=False).sample(frac=1, random_state=SEED).groupby("y").head(
             {"train": 200, "val": 100, "test": 100}[split]).reset_index(drop=True)
-    return df.assign(text=df[TEXT[input]])
+    return df.assign(text=df[TEXT[input]], y=class_ids(df.label))
 
 
-def ovr_rows(df: pd.DataFrame, model: str, neg_ratio: float = 1.0, seed: int = SEED) -> pd.DataFrame:
+def ovr_rows(df: pd.DataFrame, model: str, neg_ratio: float = 1.0, seed: int = SEED,
+             exclude: list[str] | None = None) -> pd.DataFrame:
     """Training rows of one model. joint: all rows. A specialist: every row of its own class ("mine")
     plus round(neg_ratio x that many) other rows ("not mine"), drawn with a seeded split stratified by
     bug type. Without such rows a specialist learns "everything is mine" (sibling project, step 9;
     FedOV, Diao et al., ICLR 2023). The negatives' real types are never used in training: the loss
-    only sees y == own class. Rows keep their file order."""
+    only sees y == own class. Rows keep their file order.
+    exclude: bug types a specialist must never see (the disjoint setting; reports/overlap_setting.md).
+    The usual "not mine" rows are drawn first, then the excluded types' rows among them are swapped for
+    as many other unused rows (seeded, stratified by bug type). So the disjoint rows differ from the
+    usual ones only in those swapped rows, and the number of "not mine" rows stays the same."""
     if model == "joint":
         return df
     own = OWN[model]
@@ -105,8 +126,17 @@ def ovr_rows(df: pd.DataFrame, model: str, neg_ratio: float = 1.0, seed: int = S
     n_neg = round(neg_ratio * len(pos))
     assert 0 < n_neg < len(pool), f"--neg-ratio {neg_ratio} asks for {n_neg} of {len(pool)} other rows"
     neg, _ = train_test_split(pool.index, train_size=n_neg, random_state=seed, stratify=pool.label)
+    if exclude:
+        drop = neg[pool.loc[neg].label.isin(exclude)]
+        rest = pool.drop(neg)
+        rest = rest[~rest.label.isin(exclude)]
+        if len(drop):
+            strat = rest.label if rest.label.value_counts().min() >= 2 else None   # tiny smoke pools
+            swap, _ = train_test_split(rest.index, train_size=len(drop), random_state=seed, stratify=strat)
+            neg = neg.difference(drop).union(swap)
     rows = df.loc[pos.union(neg)].reset_index(drop=True)
     assert (rows.y == own).sum() == len(pos) and len(rows) == len(pos) + n_neg
+    assert not exclude or not rows.label.isin(exclude).any()
     return rows
 
 
@@ -123,14 +153,14 @@ def eval_args(out_dir: Path) -> TrainingArguments:
 
 
 def predict_logits(model, ds: Dataset, tok, scratch: Path) -> np.ndarray:
-    """Raw head outputs (rows x 3) of a model on a tokenised dataset."""
+    """Raw head outputs (rows x (K+1)) of a model on a tokenised dataset."""
     trainer = Trainer(model=model, args=eval_args(scratch), data_collator=DataCollatorWithPadding(tok),
                       processing_class=tok)
     return trainer.predict(ds).predictions.astype(np.float64)
 
 
 def predict_proba(model, ds: Dataset, tok, scratch: Path) -> np.ndarray:
-    """Class probabilities (rows x 3, softmax) of a model on a tokenised dataset."""
+    """Class probabilities (rows x (K+1), softmax) of a model on a tokenised dataset."""
     return softmax(predict_logits(model, ds, tok, scratch), axis=1)
 
 
@@ -146,11 +176,15 @@ def platt(z: np.ndarray, params: list[float] | None) -> np.ndarray:
     return expit(z if params is None else params[0] * z + params[1])
 
 
-def combine_ovr(z_a: np.ndarray, z_b: np.ndarray, platt_a=None, platt_b=None) -> np.ndarray:
-    """Two one-vs-rest scores -> 3-class probabilities (rows x 3): p_A, p_B and
-    p_Other = (1 - p_A)(1 - p_B) ("neither claims it"), normalised to sum to 1. argmax = prediction."""
-    p_a, p_b = platt(z_a, platt_a), platt(z_b, platt_b)
-    p = np.stack([p_a, p_b, (1 - p_a) * (1 - p_b)], axis=1)
+def combine_ovr(zs: list[np.ndarray], platts: list | None = None) -> np.ndarray:
+    """K one-vs-rest scores -> (K+1)-class probabilities: p_1 .. p_K and p_Other = (1 - p_1)...(1 - p_K)
+    ("no specialist claims it"), normalised to sum to 1. argmax = prediction. platts: one Platt
+    calibration per score (None = plain sigmoid)."""
+    ps = [platt(z, c) for z, c in zip(zs, platts or [None] * len(zs))]
+    other = 1 - ps[0]
+    for p in ps[1:]:
+        other = other * (1 - p)
+    p = np.stack(ps + [other], axis=1)
     return p / p.sum(axis=1, keepdims=True)
 
 
@@ -173,21 +207,21 @@ def head_state(model) -> dict:
 
 
 def macro_f1(y, pred) -> float:
-    return float(f1_score(y, pred, labels=[0, 1, 2], average="macro", zero_division=0))
+    return float(f1_score(y, pred, labels=list(range(len(CLASSES))), average="macro", zero_division=0))
 
 
 def metrics(y: np.ndarray, prob: np.ndarray) -> dict:
     """Accuracy, per-class and macro precision / recall / F1, one-vs-rest AUC, confusion matrix."""
-    pred = prob.argmax(1)
-    p, r, f, support = precision_recall_fscore_support(y, pred, labels=[0, 1, 2], zero_division=0)
-    auc = [float(roc_auc_score(y == k, prob[:, k])) for k in range(3)]
+    pred, labels = prob.argmax(1), list(range(len(CLASSES)))
+    p, r, f, support = precision_recall_fscore_support(y, pred, labels=labels, zero_division=0)
+    auc = [float(roc_auc_score(y == k, prob[:, k])) for k in labels]
     per_class = {c: {"precision": float(p[k]), "recall": float(r[k]), "f1": float(f[k]),
                      "auc": auc[k], "support": int(support[k])} for k, c in enumerate(CLASSES)}
     return {"accuracy": float(accuracy_score(y, pred)),
             "macro_precision": float(p.mean()), "macro_recall": float(r.mean()),
             "macro_f1": float(f.mean()), "macro_auc": float(np.mean(auc)),
             "per_class": per_class,
-            "confusion": confusion_matrix(y, pred, labels=[0, 1, 2]).tolist()}
+            "confusion": confusion_matrix(y, pred, labels=labels).tolist()}
 
 
 def macro_auc(y, prob) -> float:

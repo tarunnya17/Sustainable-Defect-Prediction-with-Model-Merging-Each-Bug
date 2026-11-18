@@ -1,15 +1,15 @@
-"""Merge Specialist A and Specialist B with mergekit, choosing each method's settings on validation.
+"""Merge the specialists (A and B; with K=3 also C) with mergekit, choosing each method's settings on validation.
 
 The specialists come from train.py: one-vs-rest, each trained only to say whether a row is its own
-class (A: head output 0, B: head output 1). The merged model reads both outputs in one forward
-pass and turns them into one 3-class answer with common.combine_ovr: Platt-calibrated p_A, p_B,
-and p_Other = (1 - p_A)(1 - p_B). The calibration is fitted on validation for every merge.
+class (A: head output 0, B: head output 1, C: head output 2). The merged model reads all own outputs
+in one forward pass and turns them into one answer with common.combine_ovr: Platt-calibrated p_A, p_B
+(, p_C) and p_Other = (1 - p_A)(1 - p_B)(...). The calibration is fitted on validation for every merge.
 
 All merging is done by mergekit (`run_merge`, architecture RobertaForSequenceClassification).
-Task vectors: tau_A = theta_A - theta_base, tau_B = theta_B - theta_base (theta_base = models/base).
+Task vectors: tau_A = theta_A - theta_base, ... (theta_base = models/base, K=3: models/base_k3).
 
-  avg        mergekit `linear`, weights 0.5 / 0.5: plain weight average (= TA with lambda 0.5)
-  ta         mergekit `task_arithmetic`: base + lambda * (tau_A + tau_B)
+  avg        mergekit `linear`, weights 1/K each: plain weight average (k = 2: = TA with lambda 0.5)
+  ta         mergekit `task_arithmetic`: base + lambda * (tau_A + tau_B [+ tau_C])
   ties       mergekit `ties`: per tensor keep the top `density` share of |tau| entries of each task
              vector, elect the sign of their sum, average the entries that agree (normalize: true),
              then base + lambda * that
@@ -17,11 +17,11 @@ Task vectors: tau_A = theta_A - theta_base, tau_B = theta_B - theta_base (theta_
              the rest to the same L1 norm, then the same sign election and disjoint mean as TIES
              (normalize: true, so TIES and DARE-TIES differ only in how entries are dropped)
 
-The 3-output head is frozen and identical in both specialists, so its task vector is 0 and every
+The head is frozen and identical in all specialists, so its task vector is 0 and every
 method returns the base head unchanged (checked). That shared head is the merged model's head.
 
 Per method, each grid point is merged into a scratch folder and scored on the validation rows:
-Platt calibration of outputs 0 and 1 fitted on those rows, then 3-class macro-F1 of
+Platt calibration of each own output fitted on those rows, then macro-F1 of
 combine_ovr; ties go to the first grid point. The uncalibrated score (plain sigmoid) is recorded
 too. The best setting is merged again into <run>/models/merged_<method>/ and must give the same
 validation score (checks that DARE's random drop is reproducible with the fixed seed).
@@ -37,7 +37,7 @@ validation scores) and final_<method> (merge the chosen setting again, score it,
 
 Writes  <run>/models/merged_<method>/                 merged model (+ mergekit_config.yml)
         <run>/results/merged_<method>_select.json     grid, chosen setting, Platt parameters, validation metrics
-        <run>/results/task_vectors.json               norms, cosines and sign conflicts of tau_A, tau_B, tau_joint
+        <run>/results/task_vectors.json               norms, pairwise cosines and sign conflicts of the task vectors
         <run>/results/energy.csv, wall.csv            energy rows of the blocks, the script's wall time
 
 Usage:  .venv/bin/python src/merge.py --run-dir runs/<time> [--methods avg ta ties dare_ties] [--smoke]
@@ -59,8 +59,8 @@ from mergekit.options import MergeOptions
 from safetensors.torch import load_file
 from transformers import AutoTokenizer
 
-from common import (BASE, ROOT, combine_ovr, energy_tracker, fit_platt, head_state, load_model, load_split,
-                    log_wall, macro_f1, measured, metrics, pick_gpu, predict_logits, set_seed, tokenized,
+from common import (BASE, CLASSES, OWN, ROOT, combine_ovr, energy_tracker, fit_platt, head_state, load_model,
+                    load_split, log_wall, macro_f1, measured, metrics, pick_gpu, predict_logits, set_seed, tokenized,
                     write_json)
 
 TA_LAMBDAS = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]
@@ -99,21 +99,30 @@ def do_merge(cfg: MergeConfiguration, out: Path, seed: int) -> None:
 
 
 def task_vector_stats(run: Path) -> dict:
-    """Size and direction of the encoder task vectors (diagnostic, plain torch)."""
+    """Size and direction of the encoder task vectors (diagnostic, plain torch). Keys name the classes,
+    e.g. cos_A_B, cos_A_joint, cos_A+B_joint, sign_conflict_share_A_B (k = 2 keys unchanged)."""
     base = load_file(BASE / "model.safetensors")
     keys = [k for k in base if k.startswith("roberta.") and base[k].is_floating_point()]
     tau = {}
-    for m in ["spec_a", "spec_b", "joint"]:
+    for m in list(OWN) + ["joint"]:
         w = load_file(run / "models" / m / "model.safetensors")
         tau[m] = torch.cat([(w[k] - base[k]).flatten().double() for k in keys])
     cos = lambda a, b: float(a @ b / (a.norm() * b.norm()))
-    a, b = tau["spec_a"], tau["spec_b"]
-    both = (a != 0) & (b != 0)
-    return {"encoder_tensors": len(keys), "encoder_params": int(a.numel()),
-            "norm": {m: float(t.norm()) for m, t in tau.items()},
-            "cos_A_B": cos(a, b), "cos_A_joint": cos(a, tau["joint"]), "cos_B_joint": cos(b, tau["joint"]),
-            "cos_A+B_joint": cos(a + b, tau["joint"]),
-            "sign_conflict_share_A_B": float(((torch.sign(a) != torch.sign(b)) & both).sum() / both.sum())}
+    name = {m: CLASSES[k] for m, k in OWN.items()}
+    out = {"encoder_tensors": len(keys), "encoder_params": int(tau["joint"].numel()),
+           "norm": {m: float(t.norm()) for m, t in tau.items()}}
+    for i, a in enumerate(OWN):
+        for b in list(OWN)[i + 1:]:
+            out[f"cos_{name[a]}_{name[b]}"] = cos(tau[a], tau[b])
+    for a in OWN:
+        out[f"cos_{name[a]}_joint"] = cos(tau[a], tau["joint"])
+    out["cos_" + "+".join(name.values()) + "_joint"] = cos(sum(tau[m] for m in OWN), tau["joint"])
+    for i, a in enumerate(OWN):
+        for b in list(OWN)[i + 1:]:
+            both = (tau[a] != 0) & (tau[b] != 0)
+            out[f"sign_conflict_share_{name[a]}_{name[b]}"] = float(
+                ((torch.sign(tau[a]) != torch.sign(tau[b])) & both).sum() / both.sum())
+    return out
 
 
 def main() -> None:
@@ -134,21 +143,23 @@ def main() -> None:
         tok = AutoTokenizer.from_pretrained(BASE)
         val_df = load_split("val", settings["input"], args.smoke)
         val_ds, y = tokenized(val_df, tok), val_df.y.to_numpy()
-        specs = [run / "models" / "spec_a", run / "models" / "spec_b"]
+        specs = [run / "models" / m for m in OWN]
         head0 = head_state(load_model(BASE))
         scratch = run / "scratch" / "merge"
         write_json(run / "results" / "task_vectors.json", task_vector_stats(run))
 
     def score(path: Path) -> np.ndarray:
-        """Validation logits (rows x 3) of a merged model."""
+        """Validation logits (rows x (K+1)) of a merged model."""
         model = load_model(path)
         assert all(torch.equal(v, head0[k]) for k, v in head_state(model).items()), f"{path}: head changed"
         return predict_logits(model, val_ds, tok, run / "scratch")
 
+    own = list(OWN.values())                       # the own outputs: 0 (A), 1 (B)[, 2 (C)]
+
     def calibrated(z: np.ndarray) -> tuple[np.ndarray, dict]:
-        """3-class probabilities from outputs 0 (A) and 1 (B), Platt-calibrated on these validation rows."""
-        cal = {"A": fit_platt(z[:, 0], y == 0), "B": fit_platt(z[:, 1], y == 1)}
-        return combine_ovr(z[:, 0], z[:, 1], cal["A"], cal["B"]), cal
+        """Class probabilities from the own outputs, each Platt-calibrated on these validation rows."""
+        cal = {CLASSES[k]: fit_platt(z[:, k], y == k) for k in own}
+        return combine_ovr([z[:, k] for k in own], list(cal.values())), cal
 
     # Check: each method on Specialist A alone gives back Specialist A. base + (theta_A - base) is not
     # always exactly theta_A in float32 (~1e-9 round-off), and bf16 inference can magnify that on a
@@ -180,7 +191,7 @@ def main() -> None:
                 do_merge(merge_config(method, params, specs), scratch, seed)
                 z = score(scratch)
                 f1 = round(macro_f1(y, calibrated(z)[0].argmax(1)), 4)
-                raw = round(macro_f1(y, combine_ovr(z[:, 0], z[:, 1]).argmax(1)), 4)
+                raw = round(macro_f1(y, combine_ovr([z[:, k] for k in own]).argmax(1)), 4)
                 grid.append(params | {"val_macro_f1": f1, "val_macro_f1_raw": raw})
                 print(f"  {method} {params}: val macro-F1 {f1} (uncalibrated {raw})", flush=True)
         with measured(tracker, run, "merge", f"final_{method}", seed, merges=1):

@@ -18,10 +18,14 @@ Tables
   older runs' benchmark rows for them are ignored.)
   Headline (user, 2026-11-05): total energy = GPU (measured) + CPU and RAM (CodeCarbon estimates), always with the
   split; tables 3-5 also give GPU energy alone (measured; a lower bound, as in Dodge et al. 2022) and its ratios.
-  5 Adding a class (a projection, labelled as such): one more specialist + one merge stage vs retraining joint
+  5 Adding a class. Without k = 3 runs: a projection (one more specialist + one merge stage vs retraining joint).
+    With --k3-runs (overlapped) [and --dis-runs (disjoint)], one per seed: measured. Overlapped: Specialist C +
+    the 3-way merge vs the 4-class joint model, and the whole k = 3 merge route (A and B from the k = 2 run of the
+    same seed). Disjoint: Specialist C (shared with the overlapped run) + its own merge; retraining A and B without
+    C is shown but is not a route. The projection is kept beside it.
   6 CO2e: kWh x carbon intensity (CodeCarbon's for the location, and fixed values), and x PUE 1.56
 
-Checks (fixed before the first measured run)
+Checks (fixed before the first measured run; E1 and E2 are also applied to the k = 3 runs)
   E1 clean measurement: in every block of the run no foreign process on the GPU, and foreign CPU cores at most
      the run's idle value + 1; no CodeCarbon warning about the GPU in the logs. A run that fails is rerun.
   E2 bookkeeping: the measured blocks of every stage (except the benchmark) cover at least 90% of the
@@ -30,6 +34,7 @@ Checks (fixed before the first measured run)
      one pass).
 
 Usage:  .venv/bin/python src/energy_report.py --runs runs/<seed 42> runs/<seed 43> runs/<seed 44>
+            [--k3-runs runs/<k3 s42> ... --dis-runs runs/<k3 disjoint s42> ...]
 """
 import argparse
 import json
@@ -94,9 +99,13 @@ def route_f1(r: dict) -> dict:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--runs", nargs="+", required=True, type=Path)
+    ap.add_argument("--runs", nargs="+", required=True, type=Path, help="the k = 2 runs, one per seed")
+    ap.add_argument("--k3-runs", nargs="*", default=[], type=Path, help="k = 3 overlapped runs, one per seed")
+    ap.add_argument("--dis-runs", nargs="*", default=[], type=Path, help="k = 3 disjoint runs, one per seed")
     args = ap.parse_args()
     runs = [load(p if p.is_absolute() else ROOT / p) for p in args.runs]
+    k3 = [load(p if p.is_absolute() else ROOT / p) for p in args.k3_runs]
+    dis = [load(p if p.is_absolute() else ROOT / p) for p in args.dis_runs]
     m0 = runs[0]["machine"]
     out = [f"# Energy: {len(runs)} run(s), seeds {', '.join(str(r['machine']['seed']) for r in runs)}", ""]
 
@@ -194,16 +203,54 @@ def main() -> None:
                 "Pair (Mann-Whitney U and Cliff's δ on total J per 1,000 predictions; δ > 0: the second uses more):", "",
                 md(pairs), ""]
 
-    # 5 Adding a class (projection) -------------------------------------------------------------------
+    # 5 Adding a class -------------------------------------------------------------------------------
     def add_class(col: str) -> tuple[list, list]:
         spec = [np.mean([stage_sum(r, col)[m] for m in ["spec_a", "spec_b"]]) for r in runs]
         return [s + stage_sum(r, col)["merge"] for s, r in zip(spec, runs)], [stage_sum(r, col)["joint"] for r in runs]
     (new_t, joint_t), (new_g, joint_g) = add_class("energy_consumed"), add_class("gpu_energy")
-    out += ["## 5 Adding a class (projection, not measured)", "",
-            "Assumes a third specialist costs the mean of A and B, the merge stage costs the same for k = 3, and a "
-            "4-class joint model costs what the 3-class one does. Measured once the k = 3 design exists.", "",
-            md([{"route": "Train one more specialist + merge again", "total kWh": pm(new_t), "GPU kWh": pm(new_g)},
-                {"route": "Retrain the joint model", "total kWh": pm(joint_t), "GPU kWh": pm(joint_g)}]), ""]
+    projection = [{"route": "Projection: train one more specialist + merge again", "total kWh": pm(new_t), "GPU kWh": pm(new_g)},
+                  {"route": "Projection: retrain the joint model", "total kWh": pm(joint_t), "GPU kWh": pm(joint_g)}]
+    if not k3:
+        out += ["## 5 Adding a class (projection, not measured)", "",
+                "Assumes a third specialist costs the mean of A and B, the merge stage costs the same for k = 3, and a "
+                "4-class joint model costs what the 3-class one does. Measured once the k = 3 design exists.", "",
+                md([{**r, "route": r["route"].removeprefix("Projection: ").capitalize()} for r in projection]), ""]
+    else:
+        seed = lambda r: r["machine"]["seed"]
+        by_seed = lambda rs: {seed(r): r for r in rs}
+        k2s, k3s, diss = by_seed(runs), by_seed(k3), by_seed(dis)
+        assert set(k3s) <= set(k2s) and set(diss) <= set(k3s), "every k = 3 run needs the k = 2 / overlapped run of its seed"
+        f1 = lambda r, m: r["test"][r["headline"] if m == "headline" else m]["macro_f1"]
+
+        def route(name: str, parts, model=None, runs3=k3s):
+            """parts(seed, col) -> kWh; model(seed) -> test macro-F1 or None."""
+            seeds = sorted(runs3)
+            tot, gpu = [parts(x, "energy_consumed") for x in seeds], [parts(x, "gpu_energy") for x in seeds]
+            ref = [stage_sum(k3s[x], "energy_consumed")["joint"] for x in seeds]
+            return {"route": name, "total kWh": pm(tot), "GPU kWh": pm(gpu),
+                    "ratio to the 4-class joint (total)": f"{np.mean([t / r for t, r in zip(tot, ref)]):.2f}",
+                    "seeds": ", ".join(map(str, seeds)),
+                    "test macro-F1": pm([model(x) for x in seeds]) if model else "–"}
+        S = lambda rs, x, st, col: stage_sum(rs[x], col)[st]
+        rows = [route("Add C, overlapped: train Specialist C + merge A, B, C",
+                      lambda x, col: S(k3s, x, "spec_c", col) + S(k3s, x, "merge", col), lambda x: f1(k3s[x], "headline")),
+                route("Retrain the joint model (4 classes)", lambda x, col: S(k3s, x, "joint", col),
+                      lambda x: f1(k3s[x], "joint")),
+                route("Whole k = 3 merge route: A, B (k = 2 runs) + C + merge",
+                      lambda x, col: S(k2s, x, "spec_a", col) + S(k2s, x, "spec_b", col) + S(k3s, x, "spec_c", col)
+                      + S(k3s, x, "merge", col), lambda x: f1(k3s[x], "headline"))]
+        if diss:
+            rows += [route("Add C, disjoint: Specialist C (shared) + merge A, B, C",
+                           lambda x, col: S(k3s, x, "spec_c", col) + S(diss, x, "merge", col),
+                           lambda x: f1(diss[x], "headline"), diss),
+                     route("Disjoint only: retrain A and B without C (not a route)",
+                           lambda x, col: S(diss, x, "spec_a", col) + S(diss, x, "spec_b", col), runs3=diss)]
+        out += ["## 5 Adding a class (measured, k = 3)", "",
+                "Overlapped (main): A and B are the k = 2 models of the same seed, not retrained; only Specialist C is "
+                "trained, then the three are merged (all 4 methods' grids). The alternative retrains a 4-class joint "
+                "model. Test macro-F1 is over 4 classes (A, B, C, Other), so it is not comparable with table 3's "
+                "3-class numbers. `adopt_*` stages (copying a model in) are not counted.", "", md(rows), "",
+                "The projection made before k = 3 existed, for comparison:", "", md(projection), ""]
 
     # 6 CO2e ------------------------------------------------------------------------------------------
     ci = m0["location"]["carbon_intensity_g_per_kwh"]
@@ -216,7 +263,7 @@ def main() -> None:
 
     # Checks ------------------------------------------------------------------------------------------
     rows = []
-    for r in runs:
+    for r in runs + k3 + dis:
         e, idle_cpu = r["e"], r["machine"]["idle"]["foreign_cpu_cores"]
         gpu_bad = e[e.foreign_gpu_procs > 0]
         cpu_bad = e[e.foreign_cpu_cores > idle_cpu + E1_CPU_MARGIN]

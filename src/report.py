@@ -18,11 +18,11 @@ from pathlib import Path
 
 import pandas as pd
 
-from common import CLASSES, DATA, MODELS, OWN, ROOT, energy_rows, headline_merge
+from common import CLASSES, DATA, K, MODELS, OWN, ROOT, class_ids, energy_rows, headline_merge
 
 NAMES = {"base": "CodeBERT, no fine-tuning",
-         "spec_a": "Specialist A (is it A?)", "spec_b": "Specialist B (is it B?)",
-         "joint": "Joint baseline (all training rows, 3 labels)",
+         "spec_a": "Specialist A (is it A?)", "spec_b": "Specialist B (is it B?)", "spec_c": "Specialist C (is it C?)",
+         "joint": f"Joint baseline (all training rows, {len(CLASSES)} labels)",
          "merged_avg": "Merged: weight average (mergekit linear)", "merged_ta": "Merged: task arithmetic",
          "merged_ties": "Merged: TIES", "merged_dare_ties": "Merged: DARE-TIES"}
 METHODS = ["avg", "ta", "ties", "dare_ties"]
@@ -55,9 +55,16 @@ def main() -> None:
     s = res("spec_a_train.json")["settings"]
     train = {m: res(f"{m}_train.json") for m in MODELS}
     out = [f"# Results: `{run.relative_to(ROOT)}` (one-vs-rest specialists, {s['neg_ratio']:g} 'not mine' row per own row)", ""]
+    if K == 3:
+        setting = "disjoint" if any(train[m]["settings"].get("setting") == "disjoint" for m in OWN) else "overlapped"
+        adopted = {m: r["settings"]["adopted_from"] for m, r in train.items() if "adopted_from" in r["settings"]}
+        out += [f"k = 3, **{setting}** setting (`reports/overlap_setting.md`). Classes: " + ", ".join(CLASSES) + ". "
+                + ("Taken from other runs: " + "; ".join(f"{NAMES[m].split(' (')[0]} from `{a}`" for m, a in adopted.items())
+                   + "." if adopted else ""), ""]
 
     # Data ---------------------------------------------------------------------------
-    df = pd.read_parquet(DATA, columns=["split", "y"])
+    df = pd.read_parquet(DATA, columns=["split", "label"])
+    df["y"] = class_ids(df.label)
     counts = pd.crosstab(df.split, df.y).reindex(["train", "val", "test"]).rename(columns=dict(enumerate(CLASSES)))
     counts.insert(0, "split", counts.index)
     counts["rows"] = counts[CLASSES].sum(axis=1)
@@ -67,16 +74,19 @@ def main() -> None:
     rows = []
     for m, r in train.items():
         rows.append({"model": NAMES[m], "loss": r["settings"]["loss"],
-                     "training rows A / B / Other": " / ".join(f"{v:,}" for v in r["train_rows"].values()),
+                     f"training rows {' / '.join(CLASSES)}": " / ".join(f"{r['train_rows'].get(c, 0):,}" for c in CLASSES),
                      "rows": f"{sum(r['train_rows'].values()):,}",
                      "epochs run": r["settings"]["epochs_run"], "best epoch": r["best_epoch"],
-                     "early stopping on": {"own_auc": "val own-class AUC", "macro_f1": "val macro-F1"}[r["val_metric"]],
+                     "early stopping on": {"own_auc": "val own-class AUC", "macro_f1": "val macro-F1"}[r["val_metric"]]
+                     + (" (no C rows)" if r["settings"].get("setting") == "disjoint" else ""),
+                     **({"taken from": r["settings"].get("adopted_from", "–")} if K == 3 else {}),
                      "best value": f(r["best_val"]), "minutes": f(r["minutes"], 1)})
     out += ["## Training (identical settings; the specialists differ in rows and loss)", "",
             f"Each specialist sees every training row of its own class (\"mine\") and {s['neg_ratio']:g}× as many other "
             f"rows (\"not mine\"; `common.ovr_rows`, seeded, stratified by bug type). Its loss is binary cross-entropy on "
-            f"its own head output only (A: output 0, B: output 1). The joint model learns all 3 labels on all rows. "
-            f"Input `{s['input']}`, start `{s['base']}` (shared 3-output head, frozen), AdamW ({s['optimizer']}), "
+            f"its own head output only (A: output 0, B: output 1{', C: output 2' if K == 3 else ''}). The joint model "
+            f"learns all {len(CLASSES)} labels on all rows. "
+            f"Input `{s['input']}`, start `{s['base']}` (shared {len(CLASSES)}-output head, frozen), AdamW ({s['optimizer']}), "
             f"lr {s['lr']}, batch {s['batch_size']}, weight decay {s['weight_decay']}, linear schedule with "
             f"{s['warmup']:.0%} warm-up, max {s['epochs']} epochs, early stopping with patience {s['patience']}, "
             f"max_len {s['max_len']}, bf16, seed {s['seed']}.", "",
@@ -95,7 +105,9 @@ def main() -> None:
                      "G1": "pass" if v["auc"] >= joint_auc - G1_MARGIN else "FAIL",
                      "precision": f(v["precision"]), "recall": f(v["recall"]), "F1": f(v["f1"]), **claims(v),
                      "G2": "pass" if worst <= G2_MAX_CLAIM else "FAIL",
-                     "Platt [coef, intercept]": ", ".join(f(x, 3) for x in train[m]["platt"])})
+                     "Platt [coef, intercept]": ", ".join(f(x, 3) for x in train[m]["platt"]),
+                     **({"C rows seen (train / early-stopping val)": "{train} / {early_stopping_val}".format(**train[m]["c_rows_seen"])}
+                        if "c_rows_seen" in train[m] else {})})
     out += ["## Specialists on validation (checks G1 and G2)", "",
             f"G1: own-class AUC ≥ the joint model's one-vs-rest AUC for that class − {G1_MARGIN}. "
             f"G2: claims (calibrated p ≥ 0.5) at most {G2_MAX_CLAIM:.0%} of every other class's rows; a specialist "
@@ -110,8 +122,10 @@ def main() -> None:
              "val macro-F1": f(r["best_val_macro_f1"]), "val macro-F1 uncalibrated": f(r["best_val_macro_f1_raw"]),
              "settings tried": len(r["grid"])} for m, r in sel.items()]
     out += ["## Merging (mergekit; settings chosen on validation macro-F1)", "",
-            "Each merge reads outputs 0 (A) and 1 (B) in one forward pass. They are Platt-calibrated on validation and "
-            "combined into p_A, p_B and p_Other = (1 − p_A)(1 − p_B) (`common.combine_ovr`); prediction = argmax.", "",
+            "Each merge reads the own outputs (" + ", ".join(f"{k} = {CLASSES[k]}" for k in OWN.values()) + ") in one forward "
+            "pass. They are Platt-calibrated on validation and combined into " + ", ".join(f"p_{CLASSES[k]}" for k in OWN.values())
+            + " and p_Other = " + "".join(f"(1 − p_{CLASSES[k]})" for k in OWN.values())
+            + " (`common.combine_ovr`); prediction = argmax.", "",
             md(pd.DataFrame(rows)), "",
             f"Headline merge (best validation macro-F1): **{NAMES[headline]}**.", ""]
     chk = next(iter(sel.values()))["sanity_check_spec_a_alone"]
@@ -133,7 +147,7 @@ def main() -> None:
     tm = res("test_metrics.json")
     models = tm["models"]
     cc = tm["class_counts"]
-    out += [f"## Test results ({tm['rows']} rows: A {cc['A']}, B {cc['B']}, Other {cc['Other']})", ""]
+    out += [f"## Test results ({tm['rows']} rows: " + ", ".join(f"{c} {cc[c]}" for c in CLASSES) + ")", ""]
     rows = [{"specialist": NAMES[m], "own-class AUC": f(sp["auc"]), "precision": f(sp["precision"]),
              "recall": f(sp["recall"]), "F1": f(sp["f1"]), **claims(sp)} for m, sp in tm["specialists"].items()]
     out += ["Specialists alone, as detectors of their own class (calibrated p ≥ 0.5):", "", md(pd.DataFrame(rows)), ""]
@@ -148,7 +162,7 @@ def main() -> None:
                      "macro F1 [95% CI]": f"{f(r['macro_f1'])} [{f(r['ci95']['macro_f1'][0], 3)}, {f(r['ci95']['macro_f1'][1], 3)}]",
                      "macro AUC [95% CI]": f"{f(r['macro_auc'])} [{f(r['ci95']['macro_auc'][0], 3)}, {f(r['ci95']['macro_auc'][1], 3)}]",
                      "Δ macro F1 vs joint [95% CI]": fd(r.get("diff_to_joint"))})
-    out += ["3-class models. Macro = unweighted mean over A, B, Other. AUC = one-vs-rest from the probabilities. "
+    out += [f"{len(CLASSES)}-class models. Macro = unweighted mean over " + ", ".join(CLASSES) + ". AUC = one-vs-rest from the probabilities. "
             f"CIs: paired percentile bootstrap, {tm['bootstrap']['n_resamples']} resamples of the test rows.", "",
             md(pd.DataFrame(rows)), ""]
     rows = [{"model": NAMES[m], "macro F1 uncalibrated (plain sigmoid)": f(v), "macro F1 calibrated": f(models[m]["macro_f1"])}
@@ -157,19 +171,22 @@ def main() -> None:
     for metric in ["precision", "recall", "f1", "auc"]:
         t = pd.DataFrame([{"model": NAMES[m], **{c: f(models[m]["per_class"][c][metric]) for c in CLASSES}} for m in order])
         out += [f"Per class, {metric}:", "", md(t), ""]
-    out += ["Confusion matrices (rows = true A, B, Other; columns = predicted A, B, Other):", ""]
+    out += [f"Confusion matrices (rows = true {', '.join(CLASSES)}; columns = predicted {', '.join(CLASSES)}):", ""]
     for m in order:
         out += [f"- {NAMES[m]}: `{models[m]['confusion']}`"]
     out += [""]
 
     # Diagnostics --------------------------------------------------------------------
     tv = res("task_vectors.json")
-    out += ["## Task vectors (encoder only, τ = fine-tuned − base)", "",
-            md(pd.DataFrame([{"‖τ_A‖": f(tv["norm"]["spec_a"], 3), "‖τ_B‖": f(tv["norm"]["spec_b"], 3),
-                              "‖τ_joint‖": f(tv["norm"]["joint"], 3), "cos(τ_A, τ_B)": f(tv["cos_A_B"], 3),
-                              "cos(τ_A, τ_joint)": f(tv["cos_A_joint"], 3), "cos(τ_B, τ_joint)": f(tv["cos_B_joint"], 3),
-                              "cos(τ_A+τ_B, τ_joint)": f(tv["cos_A+B_joint"], 3),
-                              "opposite signs, A vs B": f(tv["sign_conflict_share_A_B"], 3)}])), ""]
+    tau = lambda key: "τ_" + key.replace("+", "+τ_")
+    row = {f"‖τ_{m.removeprefix('spec_').upper() if m in OWN else m}‖": f(v, 3) for m, v in tv["norm"].items()}
+    for k, v in tv.items():
+        if k.startswith("cos_"):
+            a, b = k.removeprefix("cos_").rsplit("_", 1)
+            row[f"cos({tau(a)}, {tau(b)})"] = f(v, 3)
+        elif k.startswith("sign_conflict_share_"):
+            row["opposite signs, " + " vs ".join(k.removeprefix("sign_conflict_share_").split("_"))] = f(v, 3)
+    out += ["## Task vectors (encoder only, τ = fine-tuned − base)", "", md(pd.DataFrame([row])), ""]
 
     # Energy -------------------------------------------------------------------------
     if (run / "results" / "energy.csv").exists():

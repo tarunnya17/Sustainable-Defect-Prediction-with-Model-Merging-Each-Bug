@@ -1,18 +1,18 @@
 """Score every model once on the untouched test set (the only script that reads split == "test").
 
-3-class models (all measured by common.metrics):
+(K+1)-class models (all measured by common.metrics):
   base                        models/base, no fine-tuning (frozen random head), softmax: the floor
   joint                       trained by train.py on all rows, softmax
   merged_avg, merged_ta, merged_ties, merged_dare_ties    made by merge.py (those that exist): ONE
-                              forward pass, outputs 0 and 1 with the calibration chosen in merge.py,
-                              combined by common.combine_ovr
+                              forward pass, the own outputs (0, 1[, 2]) with the calibration chosen in
+                              merge.py, combined by common.combine_ovr
 (The ensemble, TF-IDF and majority-class baselines were removed on 2026-11-18, user decision.)
-Specialists alone (spec_a, spec_b) are binary detectors of their own class, so they are scored
+Specialists alone (spec_a, spec_b[, spec_c]) are binary detectors of their own class, so they are scored
 as such (common.specialist_metrics): AUC, precision / recall / F1, and the share of each true
 class's rows they claim. The merges are also scored without calibration (plain sigmoid),
 macro-F1 only, to show what the calibration adds.
 
-Metrics: accuracy; precision, recall, F1 and one-vs-rest AUC per class (A, B, Other) and their
+Metrics: accuracy; precision, recall, F1 and one-vs-rest AUC per class (A, B[, C], Other) and their
 macro means; confusion matrix. Uncertainty: scipy.stats.bootstrap (1,000 resamples of test rows,
 percentile 95% CI) for macro-F1 and macro-AUC and for each model's difference to the joint model.
 Every bootstrap call uses the same seed, so all models see the same resamples (paired).
@@ -21,7 +21,7 @@ Energy: one CodeCarbon block ("evaluate", task "all"). Evaluation is not part of
 (energy_report.py); it is recorded so that the run's total is complete.
 
 Writes  <run>/results/test_metrics.json   metrics + CIs of every model, specialists, uncalibrated scores
-        <run>/results/test_probs.parquet  per-row test probabilities of every 3-class model, plus each
+        <run>/results/test_probs.parquet  per-row test probabilities of every (K+1)-class model, plus each
                                           specialist's own logit (spec_*_z) and calibrated p (spec_*_p)
         <run>/results/energy.csv, wall.csv  energy row of the block, the script's wall time
 
@@ -75,14 +75,14 @@ def score_all(run: Path, settings: dict, smoke: bool) -> None:
         print(f"{m}: own-class AUC {s['auc']:.4f}  P {s['precision']:.4f}  R {s['recall']:.4f}  F1 {s['f1']:.4f}  "
               f"claims per true class {s['claim_rate']}", flush=True)
 
-    # 3-class models.
+    # (K+1)-class models.
     probs = {"base": softmax(logits["base"], axis=1), "joint": softmax(logits["joint"], axis=1)}
     raw = {}
     for m in MERGED:
         if m in logits:
             c = res(f"{m}_select.json")["platt"]
-            probs[m] = combine_ovr(logits[m][:, 0], logits[m][:, 1], c["A"], c["B"])
-            raw[m] = combine_ovr(logits[m][:, 0], logits[m][:, 1])
+            probs[m] = combine_ovr([logits[m][:, k] for k in OWN.values()], [c[CLASSES[k]] for k in OWN.values()])
+            raw[m] = combine_ovr([logits[m][:, k] for k in OWN.values()])
 
     n = len(y)
 
@@ -112,7 +112,7 @@ def score_all(run: Path, settings: dict, smoke: bool) -> None:
     print("macro-F1 without calibration:", uncalibrated)
 
     write_json(run / "results" / "test_metrics.json",
-               {"rows": n, "class_counts": dict(zip(CLASSES, np.bincount(y, minlength=3).tolist())),
+               {"rows": n, "class_counts": dict(zip(CLASSES, np.bincount(y, minlength=len(CLASSES)).tolist())),
                 "bootstrap": {"n_resamples": N_BOOT, "method": "percentile", "seed": SEED},
                 "models": results, "specialists": specialists, "macro_f1_uncalibrated": uncalibrated})
     table = test[LOC + ["label", "y"]].copy()

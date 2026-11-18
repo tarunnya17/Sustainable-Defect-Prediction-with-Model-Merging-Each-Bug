@@ -20,6 +20,12 @@
 #         INPUT=buggy ...                               buggy-side-only input (default edit)
 #         CC_COUNTRY=CAN CC_REGION=saskatchewan ...     location for the carbon intensity (these are the defaults)
 #         PAUSE=60 ...                                  seconds between stages (default 60; smoke 0)
+#         K=3 SOURCE_RUN=runs/<k2 run> ...              k = 3, overlapped setting (folder suffix _ovr_k3): adopt
+#                                                       Specialists A and B from the k = 2 run of the same seed,
+#                                                       train Specialist C and the 4-class joint model
+#         K=3 DISJOINT=1 SOURCE_RUN=runs/<k3 run> ...   k = 3, disjoint setting (suffix _ovr_k3_dis): train A and B
+#                                                       without any C row, adopt C and joint from the overlapped run
+#                                                       (reports/overlap_setting.md)
 # A run that is not a smoke run refuses to start while src/ or requirements*.txt has uncommitted changes,
 # so every measured result can be traced to a commit (recorded in results/machine.json).
 # HOME is set to .cache/home and PATH loses its /student entries, so a long run never reads the
@@ -37,8 +43,17 @@ INPUT=${INPUT:-edit}
 NEG_RATIO=${NEG_RATIO:-1}
 SEED=${SEED:-42}
 BENCH=${BENCH:-0}
+K=${K:-2}; export K
+DISJOINT=${DISJOINT:-0}
+if [[ "$K" == 3 ]]; then
+  [[ -n "${SOURCE_RUN:-}" && -d "${SOURCE_RUN:-}/models" ]] || { echo "K=3 needs SOURCE_RUN=<run with models/>"; exit 1; }
+elif [[ "$K" != 2 || "$DISJOINT" != 0 ]]; then
+  echo "K must be 2 or 3, and DISJOINT=1 needs K=3"; exit 1
+fi
 export CC_COUNTRY=${CC_COUNTRY:-CAN} CC_REGION=${CC_REGION:-saskatchewan}
 SMOKE_FLAG=(); SUFFIX="_ovr"
+[[ "$K" == 3 ]] && SUFFIX="${SUFFIX}_k3"
+[[ "$DISJOINT" == 1 ]] && SUFFIX="${SUFFIX}_dis"
 [[ "$NEG_RATIO" != 1 ]] && SUFFIX="${SUFFIX}_n${NEG_RATIO}"
 [[ "$SEED" != 42 ]] && SUFFIX="${SUFFIX}_s${SEED}"
 if [[ "${SMOKE:-0}" == 1 ]]; then SMOKE_FLAG=(--smoke); SUFFIX="${SUFFIX}_smoke"; PAUSE=${PAUSE:-0}; fi
@@ -62,7 +77,7 @@ fi
 # PCI_BUS_ID: CUDA numbers the GPUs like nvidia-smi and NVML do, so CodeCarbon measures the GPU we train on.
 export CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=$GPU PYTHONUNBUFFERED=1 PYTHONNOUSERSITE=1
 echo "$(date '+%F %T')  run $RUN  host $(hostname)  GPU $GPU  input $INPUT  neg ratio $NEG_RATIO  seed $SEED" \
-     " bench $BENCH  from stage $FROM ${SMOKE_FLAG[*]}"
+     " bench $BENCH  K $K  disjoint $DISJOINT  source ${SOURCE_RUN:-–}  from stage $FROM ${SMOKE_FLAG[*]}"
 
 STARTED=0
 stage() {  # stage <number> <name> <command...>; output goes to <run>/logs/<name>.log
@@ -77,13 +92,27 @@ stage() {  # stage <number> <name> <command...>; output goes to <run>/logs/<name
 stage 0 energy_check $PY src/energy_check.py --run-dir "$RUN" --seed "$SEED" "${SMOKE_FLAG[@]}"
 (( 0 >= FROM )) && { grep -E "^  (GPU|CPU|RAM|idle)" "$RUN/logs/energy_check.log" || true; }
 [[ -f data/pilot.parquet ]] || stage 1 prepare_data $PY src/prepare_data.py
-[[ -f models/base/model.safetensors ]] || stage 2 make_base $PY src/make_base.py
-ORDER=(spec_a spec_b joint)
-R=$(( ((SEED - 42) % 3 + 3) % 3 ))          # seed 42: A, B, joint; 43: B, joint, A; 44: joint, A, B
+[[ -f models/base/model.safetensors ]] || stage 2 make_base env K=2 $PY src/make_base.py
+if [[ "$K" == 3 ]]; then
+  [[ -f models/base_k3/model.safetensors ]] || stage 2 make_base_k3 $PY src/make_base.py --k3
+fi
+TRAIN_FLAGS=(--run-dir "$RUN" --input "$INPUT" --neg-ratio "$NEG_RATIO" --seed "$SEED" "${SMOKE_FLAG[@]}")
+if [[ "$K" == 2 ]]; then
+  ADOPT=(); ORDER=(spec_a spec_b joint); EXTRA=()
+elif [[ "$DISJOINT" == 1 ]]; then
+  ADOPT=(spec_c joint); ORDER=(spec_a spec_b); EXTRA=(--disjoint)
+else
+  ADOPT=(spec_a spec_b); ORDER=(spec_c joint); EXTRA=()
+fi
+for m in "${ADOPT[@]}"; do                    # copy a model in (cheap; not part of any route)
+  stage 3 "adopt_$m" $PY src/train.py --model "$m" --adopt "$SOURCE_RUN" "${TRAIN_FLAGS[@]}"
+  (( 3 >= FROM )) && grep "adopted" "$RUN/logs/adopt_$m.log"
+done
+N=${#ORDER[@]}
+R=$(( ((SEED - 42) % N + N) % N ))          # k = 2, seed 42: A, B, joint; 43: B, joint, A; 44: joint, A, B
 for m in "${ORDER[@]:R}" "${ORDER[@]:0:R}"; do
-  stage 3 "train_$m" $PY src/train.py --model "$m" --run-dir "$RUN" --input "$INPUT" --neg-ratio "$NEG_RATIO" \
-                                      --seed "$SEED" "${SMOKE_FLAG[@]}"
-  (( 3 >= FROM )) && grep "best epoch\|claims" "$RUN/logs/train_$m.log"
+  stage 3 "train_$m" $PY src/train.py --model "$m" "${TRAIN_FLAGS[@]}" "${EXTRA[@]}"
+  (( 3 >= FROM )) && grep "best epoch\|claims\|C rows seen" "$RUN/logs/train_$m.log"
 done
 stage 4 merge $PY src/merge.py --run-dir "$RUN" "${SMOKE_FLAG[@]}"
 (( 4 >= FROM )) && grep "chose" "$RUN/logs/merge.log"
