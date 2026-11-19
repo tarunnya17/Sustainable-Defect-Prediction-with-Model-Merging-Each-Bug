@@ -1,6 +1,6 @@
 # Results: `runs/2026-11-18_18-37-41_ovr_k3_dis_s43` (one-vs-rest specialists, 1 'not mine' row per own row)
 
-k = 3, **disjoint** setting (`reports/overlap_setting.md`). Classes: A, B, C, Other. Taken from other runs: Specialist C from `runs/2026-11-18_15-38-21_ovr_k3_s43`; Joint baseline from `runs/2026-11-18_15-38-21_ovr_k3_s43`.
+k = 3, **disjoint** setting (`reports/k3_settings_rationale.md`). Classes: A, B, C, Other. Taken from other runs: Specialist C from `runs/2026-11-18_15-38-21_ovr_k3_s43`; Joint baseline from `runs/2026-11-18_15-38-21_ovr_k3_s43`.
 
 ## Data and split
 

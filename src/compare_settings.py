@@ -1,4 +1,4 @@
-"""Compare the k = 3 disjoint runs with the overlapped runs of the same seed (reports/overlap_setting.md).
+"""Compare the k = 3 disjoint runs with the overlapped runs of the same seed (reports/k3_settings_rationale.md).
 
 Both settings share Specialist C and the 4-class joint model (the disjoint run copies them), so a
 pair differs only in Specialists A and B: overlapped A and B saw C rows as "not mine", disjoint A and
@@ -18,7 +18,7 @@ Tables (Markdown):
   3. Mean ± SD over the seeds of the headline merge's difference.
 
 Usage:  .venv/bin/python src/compare_settings.py --pairs runs/<dis s42> runs/<ovl s42> [runs/<dis s43> runs/<ovl s43> ...]
-        > reports/overlap_comparison.md      (run with K=3)
+        > reports/k3_overlapped_vs_disjoint.md      (run with K=3)
 """
 import argparse
 import json

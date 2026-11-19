@@ -20,7 +20,7 @@ optimiser and schedule, batch order from the seed, same validation rows, patienc
 --seed (default 42) sets the training seed (batch order, dropout) and the "not mine" draw. The
 split and the base head do not depend on it.
 
-k = 3 (K=3; reports/overlap_setting.md):
+k = 3 (K=3; reports/k3_settings_rationale.md):
   --disjoint     (spec_a, spec_b) the disjoint setting: no CHANGE_NUMERAL (C) row at all, neither among
                  the "not mine" rows (the usual draw with its C rows swapped for as many rows of other
                  types; common.ovr_rows) nor in the validation rows used for early stopping. Afterwards Platt and the claim rates are refitted on the full

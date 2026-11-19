@@ -25,7 +25,7 @@
 #                                                       train Specialist C and the 4-class joint model
 #         K=3 DISJOINT=1 SOURCE_RUN=runs/<k3 run> ...   k = 3, disjoint setting (suffix _ovr_k3_dis): train A and B
 #                                                       without any C row, adopt C and joint from the overlapped run
-#                                                       (reports/overlap_setting.md)
+#                                                       (reports/k3_settings_rationale.md)
 # A run that is not a smoke run refuses to start while src/ or requirements*.txt has uncommitted changes,
 # so every measured result can be traced to a commit (recorded in results/machine.json).
 # HOME is set to .cache/home and PATH loses its /student entries, so a long run never reads the

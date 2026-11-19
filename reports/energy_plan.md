@@ -177,7 +177,7 @@ User decisions (2026-11-05):
 
 ## k = 3: measuring "adding a class" (added 2026-11-18)
 
-User decisions (2026-11-18): class C = `CHANGE_NUMERAL`; **overlapped** setting = main result, **disjoint** = ablation (`reports/overlap_setting.md`); seeds 42, 43, 44 for both.
+User decisions (2026-11-18): class C = `CHANGE_NUMERAL`; **overlapped** setting = main result, **disjoint** = ablation (`reports/k3_settings_rationale.md`); seeds 42, 43, 44 for both.
 
 - **Overlapped run per seed** (`K=3 SOURCE_RUN=<k = 2 run of that seed>`):
   - Specialists A and B are taken from the measured k = 2 run (`adopt_*` stages, not counted).

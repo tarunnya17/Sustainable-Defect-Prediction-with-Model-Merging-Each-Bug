@@ -115,7 +115,7 @@ def ovr_rows(df: pd.DataFrame, model: str, neg_ratio: float = 1.0, seed: int = S
     bug type. Without such rows a specialist learns "everything is mine" (sibling project, step 9;
     FedOV, Diao et al., ICLR 2023). The negatives' real types are never used in training: the loss
     only sees y == own class. Rows keep their file order.
-    exclude: bug types a specialist must never see (the disjoint setting; reports/overlap_setting.md).
+    exclude: bug types a specialist must never see (the disjoint setting; reports/k3_settings_rationale.md).
     The usual "not mine" rows are drawn first, then the excluded types' rows among them are swapped for
     as many other unused rows (seeded, stratified by bug type). So the disjoint rows differ from the
     usual ones only in those swapped rows, and the number of "not mine" rows stays the same."""

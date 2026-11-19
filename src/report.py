@@ -58,7 +58,7 @@ def main() -> None:
     if K == 3:
         setting = "disjoint" if any(train[m]["settings"].get("setting") == "disjoint" for m in OWN) else "overlapped"
         adopted = {m: r["settings"]["adopted_from"] for m, r in train.items() if "adopted_from" in r["settings"]}
-        out += [f"k = 3, **{setting}** setting (`reports/overlap_setting.md`). Classes: " + ", ".join(CLASSES) + ". "
+        out += [f"k = 3, **{setting}** setting (`reports/k3_settings_rationale.md`). Classes: " + ", ".join(CLASSES) + ". "
                 + ("Taken from other runs: " + "; ".join(f"{NAMES[m].split(' (')[0]} from `{a}`" for m, a in adopted.items())
                    + "." if adopted else ""), ""]
 

@@ -11,7 +11,7 @@ Same token setup as merge-defect-pred/src/make_base_checkpoint.py (variant "edit
 --k3 makes models/base_k3/ from models/base/ for the k = 3 runs: the same encoder and the same head
 `dense` layer; `out_proj` gets 4 rows [A, B, C, Other], where A, B and Other are copied from the
 3-class head and only the C row is new (seeded init). A specialist uses only `dense` and its own row,
-so the k = 2 Specialists A and B fit this head unchanged (reports/overlap_setting.md).
+so the k = 2 Specialists A and B fit this head unchanged (reports/k3_settings_rationale.md).
 
 Usage:  .venv/bin/python src/make_base.py [--k3]
 """

@@ -1,6 +1,6 @@
 # Results: `runs/2026-11-18_14-05-01_ovr_k3` (one-vs-rest specialists, 1 'not mine' row per own row)
 
-k = 3, **overlapped** setting (`reports/overlap_setting.md`). Classes: A, B, C, Other. Taken from other runs: Specialist A from `runs/2026-11-05_04-24-19_ovr`; Specialist B from `runs/2026-11-05_04-24-19_ovr`.
+k = 3, **overlapped** setting (`reports/k3_settings_rationale.md`). Classes: A, B, C, Other. Taken from other runs: Specialist A from `runs/2026-11-05_04-24-19_ovr`; Specialist B from `runs/2026-11-05_04-24-19_ovr`.
 
 ## Data and split
 
