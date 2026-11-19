@@ -1,0 +1,175 @@
+[codecarbon INFO @ 20:15:46] offline tracker init
+[codecarbon WARNING @ 20:15:46] Multiple instances of codecarbon are allowed to run at the same time.
+[codecarbon WARNING @ 20:15:47] 	RAPL - Permission denied reading RAPL file /sys/class/powercap/intel-rapl/subsystem/intel-rapl:1/intel-rapl:1:0/energy_uj. You can grant read permission with: sudo chmod -R a+r /sys/class/powercap/* (this does not persist across reboots, see https://docs.codecarbon.io/latest/how-to/troubleshooting/#rapl-permission-denied for a permanent setup)
+[codecarbon WARNING @ 20:15:48] No CPU tracking mode found. Falling back on estimation based on TDP for CPU. 
+ Linux OS detected: Please ensure RAPL files exist, and are readable, at /sys/class/powercap/intel-rapl/subsystem to measure CPU
+
+[codecarbon WARNING @ 20:15:48] No CPU tracking mode found. Falling back on CPU load mode.
+Map:   0%|          | 0/2838 [00:00<?, ? examples/s]Map:  70%|███████   | 2000/2838 [00:00<00:00, 15956.24 examples/s]Map: 100%|██████████| 2838/2838 [00:00<00:00, 16704.70 examples/s]
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  66%|██████▌   | 132/201 [00:00<00:00, 1317.20it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1337.07it/s]
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  47%|████▋     | 95/201 [00:00<00:00, 948.19it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1124.09it/s]
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  68%|██████▊   | 136/201 [00:00<00:00, 1356.29it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1390.98it/s]
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  67%|██████▋   | 134/201 [00:00<00:00, 1247.57it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1304.30it/s]
+check, each method on spec_a alone: {'ta': {'max_abs_weight_diff': 9.313225746154785e-10, 'same_predictions': True, 'max_abs_logit_diff': 0.203125}, 'ties': {'max_abs_weight_diff': 9.313225746154785e-10, 'same_predictions': True, 'max_abs_logit_diff': 0.203125}, 'dare_ties': {'max_abs_weight_diff': 9.313225746154785e-10, 'same_predictions': True, 'max_abs_logit_diff': 0.203125}}
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  51%|█████     | 102/201 [00:00<00:00, 946.38it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1052.35it/s]
+  avg {}: val macro-F1 0.7509 (uncalibrated 0.5098)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  76%|███████▌  | 152/201 [00:00<00:00, 1505.26it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1565.92it/s]
+avg: chose {}  val macro-F1 0.7509  (1 merges)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  55%|█████▍    | 110/201 [00:00<00:00, 1098.81it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1217.56it/s]
+  ta {'lambda': 0.1}: val macro-F1 0.172 (uncalibrated 0.1492)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  48%|████▊     | 97/201 [00:00<00:00, 967.43it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1100.44it/s]
+  ta {'lambda': 0.2}: val macro-F1 0.5037 (uncalibrated 0.3271)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  52%|█████▏    | 105/201 [00:00<00:00, 1046.92it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1233.83it/s]
+  ta {'lambda': 0.3}: val macro-F1 0.7104 (uncalibrated 0.4375)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  66%|██████▌   | 133/201 [00:00<00:00, 1319.59it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1420.45it/s]
+  ta {'lambda': 0.4}: val macro-F1 0.8074 (uncalibrated 0.5643)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  81%|████████  | 162/201 [00:00<00:00, 1540.79it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1584.82it/s]
+  ta {'lambda': 0.5}: val macro-F1 0.8502 (uncalibrated 0.6422)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  67%|██████▋   | 134/201 [00:00<00:00, 1322.80it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1505.25it/s]
+  ta {'lambda': 0.6}: val macro-F1 0.8746 (uncalibrated 0.6863)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  61%|██████    | 122/201 [00:00<00:00, 1218.14it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1234.32it/s]
+  ta {'lambda': 0.7}: val macro-F1 0.883 (uncalibrated 0.6967)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  60%|█████▉    | 120/201 [00:00<00:00, 1196.73it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1352.96it/s]
+  ta {'lambda': 0.8}: val macro-F1 0.8796 (uncalibrated 0.6647)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  58%|█████▊    | 116/201 [00:00<00:00, 1154.45it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1208.96it/s]
+  ta {'lambda': 0.9}: val macro-F1 0.8581 (uncalibrated 0.5981)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  55%|█████▍    | 110/201 [00:00<00:00, 1098.13it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1252.76it/s]
+  ta {'lambda': 1.0}: val macro-F1 0.8228 (uncalibrated 0.5149)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  59%|█████▊    | 118/201 [00:00<00:00, 1153.87it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1709.84it/s]
+ta: chose {'lambda': 0.7}  val macro-F1 0.883  (10 merges)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  81%|████████  | 163/201 [00:00<00:00, 1601.63it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1630.81it/s]
+  ties {'density': 0.1, 'lambda': 0.5}: val macro-F1 0.4118 (uncalibrated 0.2268)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  68%|██████▊   | 136/201 [00:00<00:00, 1357.41it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1403.41it/s]
+  ties {'density': 0.1, 'lambda': 0.75}: val macro-F1 0.7033 (uncalibrated 0.4186)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  64%|██████▎   | 128/201 [00:00<00:00, 1266.04it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1252.45it/s]
+  ties {'density': 0.1, 'lambda': 1.0}: val macro-F1 0.832 (uncalibrated 0.7376)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  53%|█████▎    | 106/201 [00:00<00:00, 1056.15it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1349.66it/s]
+  ties {'density': 0.1, 'lambda': 1.25}: val macro-F1 0.8717 (uncalibrated 0.8171)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  46%|████▋     | 93/201 [00:00<00:00, 915.70it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1147.84it/s]
+  ties {'density': 0.1, 'lambda': 1.5}: val macro-F1 0.8933 (uncalibrated 0.8121)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  59%|█████▊    | 118/201 [00:00<00:00, 1176.67it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1314.20it/s]
+  ties {'density': 0.1, 'lambda': 2.0}: val macro-F1 0.9119 (uncalibrated 0.6973)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  60%|██████    | 121/201 [00:00<00:00, 1206.45it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1366.77it/s]
+  ties {'density': 0.2, 'lambda': 0.5}: val macro-F1 0.6094 (uncalibrated 0.3434)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  64%|██████▎   | 128/201 [00:00<00:00, 1248.48it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1442.45it/s]
+  ties {'density': 0.2, 'lambda': 0.75}: val macro-F1 0.8029 (uncalibrated 0.6599)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  57%|█████▋    | 114/201 [00:00<00:00, 1079.37it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1173.58it/s]
+  ties {'density': 0.2, 'lambda': 1.0}: val macro-F1 0.8719 (uncalibrated 0.7516)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  61%|██████    | 123/201 [00:00<00:00, 1201.22it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1274.74it/s]
+  ties {'density': 0.2, 'lambda': 1.25}: val macro-F1 0.8929 (uncalibrated 0.7365)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  46%|████▋     | 93/201 [00:00<00:00, 913.30it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1148.66it/s]
+  ties {'density': 0.2, 'lambda': 1.5}: val macro-F1 0.8974 (uncalibrated 0.6945)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  66%|██████▌   | 133/201 [00:00<00:00, 1325.47it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1361.86it/s]
+  ties {'density': 0.2, 'lambda': 2.0}: val macro-F1 0.8461 (uncalibrated 0.4954)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  66%|██████▌   | 132/201 [00:00<00:00, 1318.52it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1327.46it/s]
+  ties {'density': 0.3, 'lambda': 0.5}: val macro-F1 0.6363 (uncalibrated 0.2959)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  79%|███████▊  | 158/201 [00:00<00:00, 1559.66it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1549.44it/s]
+  ties {'density': 0.3, 'lambda': 0.75}: val macro-F1 0.8135 (uncalibrated 0.6354)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  62%|██████▏   | 125/201 [00:00<00:00, 1247.71it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1339.73it/s]
+  ties {'density': 0.3, 'lambda': 1.0}: val macro-F1 0.872 (uncalibrated 0.709)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  59%|█████▉    | 119/201 [00:00<00:00, 1184.87it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1179.68it/s]
+  ties {'density': 0.3, 'lambda': 1.25}: val macro-F1 0.8901 (uncalibrated 0.6912)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  72%|███████▏  | 145/201 [00:00<00:00, 1437.76it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1499.62it/s]
+  ties {'density': 0.3, 'lambda': 1.5}: val macro-F1 0.8673 (uncalibrated 0.6192)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  73%|███████▎  | 147/201 [00:00<00:00, 1438.18it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1434.64it/s]
+  ties {'density': 0.3, 'lambda': 2.0}: val macro-F1 0.7033 (uncalibrated 0.4317)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  67%|██████▋   | 134/201 [00:00<00:00, 1306.88it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1307.69it/s]
+  ties {'density': 0.5, 'lambda': 0.5}: val macro-F1 0.6334 (uncalibrated 0.2595)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  65%|██████▍   | 130/201 [00:00<00:00, 1275.69it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1375.45it/s]
+  ties {'density': 0.5, 'lambda': 0.75}: val macro-F1 0.7891 (uncalibrated 0.5994)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  61%|██████    | 122/201 [00:00<00:00, 1218.42it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1210.41it/s]
+  ties {'density': 0.5, 'lambda': 1.0}: val macro-F1 0.8575 (uncalibrated 0.6872)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  64%|██████▍   | 129/201 [00:00<00:00, 1264.93it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1335.73it/s]
+  ties {'density': 0.5, 'lambda': 1.25}: val macro-F1 0.8613 (uncalibrated 0.6727)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  81%|████████  | 163/201 [00:00<00:00, 1514.93it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1602.81it/s]
+  ties {'density': 0.5, 'lambda': 1.5}: val macro-F1 0.8326 (uncalibrated 0.6061)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  60%|█████▉    | 120/201 [00:00<00:00, 1198.21it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1217.84it/s]
+  ties {'density': 0.5, 'lambda': 2.0}: val macro-F1 0.6597 (uncalibrated 0.4239)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  68%|██████▊   | 137/201 [00:00<00:00, 1364.28it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1398.40it/s]
+  ties {'density': 0.7, 'lambda': 0.5}: val macro-F1 0.5869 (uncalibrated 0.2323)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  80%|████████  | 161/201 [00:00<00:00, 1603.60it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1587.49it/s]
+  ties {'density': 0.7, 'lambda': 0.75}: val macro-F1 0.7588 (uncalibrated 0.5642)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 3504.99it/s]
+  ties {'density': 0.7, 'lambda': 1.0}: val macro-F1 0.8406 (uncalibrated 0.6596)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  63%|██████▎   | 126/201 [00:00<00:00, 1249.98it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1273.65it/s]
+  ties {'density': 0.7, 'lambda': 1.25}: val macro-F1 0.857 (uncalibrated 0.6769)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  61%|██████    | 122/201 [00:00<00:00, 1178.00it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1306.45it/s]
+  ties {'density': 0.7, 'lambda': 1.5}: val macro-F1 0.844 (uncalibrated 0.6292)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  71%|███████   | 143/201 [00:00<00:00, 1407.89it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1434.76it/s]
+  ties {'density': 0.7, 'lambda': 2.0}: val macro-F1 0.684 (uncalibrated 0.4557)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  94%|█████████▎| 188/201 [00:00<00:00, 1874.09it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1905.17it/s]
+  ties {'density': 1.0, 'lambda': 0.5}: val macro-F1 0.5314 (uncalibrated 0.2766)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 2400.46it/s]
+  ties {'density': 1.0, 'lambda': 0.75}: val macro-F1 0.7224 (uncalibrated 0.5034)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  56%|█████▌    | 113/201 [00:00<00:00, 1123.09it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1221.13it/s]
+  ties {'density': 1.0, 'lambda': 1.0}: val macro-F1 0.8155 (uncalibrated 0.6132)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  60%|█████▉    | 120/201 [00:00<00:00, 1178.33it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1205.61it/s]
+  ties {'density': 1.0, 'lambda': 1.25}: val macro-F1 0.8524 (uncalibrated 0.6728)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  52%|█████▏    | 105/201 [00:00<00:00, 1039.99it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1205.13it/s]
+  ties {'density': 1.0, 'lambda': 1.5}: val macro-F1 0.8559 (uncalibrated 0.668)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  82%|████████▏ | 164/201 [00:00<00:00, 1600.28it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1605.82it/s]
+  ties {'density': 1.0, 'lambda': 2.0}: val macro-F1 0.8025 (uncalibrated 0.553)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  54%|█████▎    | 108/201 [00:00<00:00, 1068.87it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1210.32it/s]
+ties: chose {'density': 0.1, 'lambda': 2.0}  val macro-F1 0.9119  (36 merges)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  71%|███████   | 142/201 [00:00<00:00, 1415.87it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1552.26it/s]
+  dare_ties {'density': 0.1, 'lambda': 0.5}: val macro-F1 0.8415 (uncalibrated 0.6318)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  56%|█████▌    | 113/201 [00:00<00:00, 1099.92it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1254.11it/s]
+  dare_ties {'density': 0.1, 'lambda': 0.75}: val macro-F1 0.8761 (uncalibrated 0.7037)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  66%|██████▌   | 133/201 [00:00<00:00, 1272.42it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1298.12it/s]
+  dare_ties {'density': 0.1, 'lambda': 1.0}: val macro-F1 0.839 (uncalibrated 0.5658)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  69%|██████▊   | 138/201 [00:00<00:00, 1379.75it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1432.56it/s]
+  dare_ties {'density': 0.1, 'lambda': 1.25}: val macro-F1 0.6799 (uncalibrated 0.331)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  60%|██████    | 121/201 [00:00<00:00, 1195.62it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1364.32it/s]
+  dare_ties {'density': 0.1, 'lambda': 1.5}: val macro-F1 0.4636 (uncalibrated 0.1855)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  76%|███████▌  | 152/201 [00:00<00:00, 1504.49it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1624.39it/s]
+  dare_ties {'density': 0.1, 'lambda': 2.0}: val macro-F1 0.1493 (uncalibrated 0.1053)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  82%|████████▏ | 164/201 [00:00<00:00, 1573.26it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1680.60it/s]
+  dare_ties {'density': 0.3, 'lambda': 0.5}: val macro-F1 0.7992 (uncalibrated 0.5724)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  78%|███████▊  | 156/201 [00:00<00:00, 1551.91it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1618.81it/s]
+  dare_ties {'density': 0.3, 'lambda': 0.75}: val macro-F1 0.8707 (uncalibrated 0.6872)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  81%|████████  | 162/201 [00:00<00:00, 1600.91it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1579.16it/s]
+  dare_ties {'density': 0.3, 'lambda': 1.0}: val macro-F1 0.8763 (uncalibrated 0.6532)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  65%|██████▍   | 130/201 [00:00<00:00, 1288.70it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1366.63it/s]
+  dare_ties {'density': 0.3, 'lambda': 1.25}: val macro-F1 0.8264 (uncalibrated 0.4948)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  63%|██████▎   | 127/201 [00:00<00:00, 1262.53it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1320.39it/s]
+  dare_ties {'density': 0.3, 'lambda': 1.5}: val macro-F1 0.6757 (uncalibrated 0.3481)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  58%|█████▊    | 116/201 [00:00<00:00, 1158.53it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1118.34it/s]
+  dare_ties {'density': 0.3, 'lambda': 2.0}: val macro-F1 0.4014 (uncalibrated 0.1769)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  76%|███████▌  | 153/201 [00:00<00:00, 1471.98it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1489.85it/s]
+  dare_ties {'density': 0.5, 'lambda': 0.5}: val macro-F1 0.74 (uncalibrated 0.5086)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  68%|██████▊   | 137/201 [00:00<00:00, 1369.76it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1399.26it/s]
+  dare_ties {'density': 0.5, 'lambda': 0.75}: val macro-F1 0.8529 (uncalibrated 0.6546)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  57%|█████▋    | 115/201 [00:00<00:00, 1147.45it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1412.40it/s]
+  dare_ties {'density': 0.5, 'lambda': 1.0}: val macro-F1 0.8794 (uncalibrated 0.6839)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  61%|██████    | 123/201 [00:00<00:00, 1160.80it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1273.81it/s]
+  dare_ties {'density': 0.5, 'lambda': 1.25}: val macro-F1 0.8654 (uncalibrated 0.6095)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  86%|████████▌ | 173/201 [00:00<00:00, 1729.75it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1877.93it/s]
+  dare_ties {'density': 0.5, 'lambda': 1.5}: val macro-F1 0.7977 (uncalibrated 0.4709)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  50%|█████     | 101/201 [00:00<00:00, 1005.72it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1148.03it/s]
+  dare_ties {'density': 0.5, 'lambda': 2.0}: val macro-F1 0.538 (uncalibrated 0.281)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  76%|███████▌  | 152/201 [00:00<00:00, 1504.87it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1639.70it/s]
+  dare_ties {'density': 0.7, 'lambda': 0.5}: val macro-F1 0.6551 (uncalibrated 0.3046)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  71%|███████   | 143/201 [00:00<00:00, 1406.24it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1369.16it/s]
+  dare_ties {'density': 0.7, 'lambda': 0.75}: val macro-F1 0.8072 (uncalibrated 0.5898)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  65%|██████▍   | 130/201 [00:00<00:00, 1297.68it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1399.95it/s]
+  dare_ties {'density': 0.7, 'lambda': 1.0}: val macro-F1 0.8601 (uncalibrated 0.6712)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  70%|██████▉   | 140/201 [00:00<00:00, 1393.30it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1491.87it/s]
+  dare_ties {'density': 0.7, 'lambda': 1.25}: val macro-F1 0.8696 (uncalibrated 0.6645)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  65%|██████▌   | 131/201 [00:00<00:00, 1289.00it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1325.62it/s]
+  dare_ties {'density': 0.7, 'lambda': 1.5}: val macro-F1 0.8539 (uncalibrated 0.5794)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  61%|██████    | 122/201 [00:00<00:00, 1215.08it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1244.24it/s]
+  dare_ties {'density': 0.7, 'lambda': 2.0}: val macro-F1 0.6706 (uncalibrated 0.3914)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  49%|████▉     | 99/201 [00:00<00:00, 970.56it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1213.45it/s]
+  dare_ties {'density': 0.9, 'lambda': 0.5}: val macro-F1 0.5728 (uncalibrated 0.2499)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  60%|█████▉    | 120/201 [00:00<00:00, 1126.28it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1305.69it/s]
+  dare_ties {'density': 0.9, 'lambda': 0.75}: val macro-F1 0.7455 (uncalibrated 0.5284)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  80%|████████  | 161/201 [00:00<00:00, 1600.41it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1524.95it/s]
+  dare_ties {'density': 0.9, 'lambda': 1.0}: val macro-F1 0.8322 (uncalibrated 0.6418)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  53%|█████▎    | 106/201 [00:00<00:00, 1054.30it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1127.02it/s]
+  dare_ties {'density': 0.9, 'lambda': 1.25}: val macro-F1 0.8558 (uncalibrated 0.6687)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  55%|█████▌    | 111/201 [00:00<00:00, 1059.03it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1230.84it/s]
+  dare_ties {'density': 0.9, 'lambda': 1.5}: val macro-F1 0.8571 (uncalibrated 0.6501)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  66%|██████▌   | 133/201 [00:00<00:00, 1321.38it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1317.27it/s]
+  dare_ties {'density': 0.9, 'lambda': 2.0}: val macro-F1 0.7618 (uncalibrated 0.5012)
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  62%|██████▏   | 125/201 [00:00<00:00, 1243.99it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1302.97it/s]
+dare_ties: chose {'density': 0.5, 'lambda': 1.0}  val macro-F1 0.8794  (30 merges)

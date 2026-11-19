@@ -1,0 +1,26 @@
+2026-11-18 19:30:46  run runs/2026-11-18_19-30-45_ovr_k3_dis_s44  host soarserver-5  GPU 0  input edit  neg ratio 1  seed 44  bench 0  K 3  disjoint 1  source runs/2026-11-18_16-42-20_ovr_k3_s44  from stage 0 
+2026-11-18 19:30:46  stage 0: energy_check
+  GPU measured (NVML energy counter); NVML energy counter works: True
+  CPU estimated (cpu_load): TDP 300.0 W x (0.1 + 0.9 x load^3)  (RAPL readable: False)
+  RAM estimated from the number of memory modules: 54.0 W
+  idle {'seconds': 300.0, 'total_w': np.float64(100.6), 'gpu_w': 16.6, 'cpu_w': 30.0, 'ram_w': 54.0, 'foreign_cpu_cores': 0.04}
+2026-11-18 19:36:52  stage 3: adopt_spec_c
+spec_c: adopted from runs/2026-11-18_16-42-20_ovr_k3_s44  check {'max_abs_logit_diff': 0.0, 'same_sign_every_row': True, 'outputs': ['C']}  claims {'A': 0.0015337423312883436, 'B': 0.007633587786259542, 'C': 0.9938080495356038, 'Other': 0.020695364238410598}  C rows seen –
+2026-11-18 19:38:06  stage 3: adopt_joint
+joint: adopted from runs/2026-11-18_16-42-20_ovr_k3_s44  check {'max_abs_logit_diff': 0.0, 'same_sign_every_row': True, 'outputs': ['A', 'B', 'C', 'Other']}
+2026-11-18 19:39:21  stage 3: train_spec_a
+  best epoch 9  val own_auc 0.999  (recomputed 0.9990)  17.36 min
+  claims (calibrated p >= 0.5) per true class: {'A': 0.9923312883435583, 'B': 0.012213740458015267, 'C': 0.021671826625386997, 'Other': 0.0016556291390728477}
+  C rows seen: {'train': 0, 'early_stopping_val': 0}
+2026-11-18 19:57:48  stage 3: train_spec_b
+  best epoch 9  val own_auc 0.9917  (recomputed 0.9917)  16.79 min
+  claims (calibrated p >= 0.5) per true class: {'A': 0.004601226993865031, 'B': 0.9450381679389313, 'C': 0.46439628482972134, 'Other': 0.027317880794701987}
+  C rows seen: {'train': 0, 'early_stopping_val': 0}
+2026-11-18 20:15:42  stage 4: merge
+avg: chose {}  val macro-F1 0.7509  (1 merges)
+ta: chose {'lambda': 0.7}  val macro-F1 0.883  (10 merges)
+ties: chose {'density': 0.1, 'lambda': 2.0}  val macro-F1 0.9119  (36 merges)
+dare_ties: chose {'density': 0.5, 'lambda': 1.0}  val macro-F1 0.8794  (30 merges)
+2026-11-18 20:26:54  stage 5: evaluate
+2026-11-18 20:33:17  stage 6: report
+2026-11-18 20:33:23  finished: tables in runs/2026-11-18_19-30-45_ovr_k3_dis_s44/summary.md

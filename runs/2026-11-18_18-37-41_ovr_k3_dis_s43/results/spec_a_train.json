@@ -1,0 +1,135 @@
+{
+  "model": "spec_a",
+  "settings": {
+    "model": "spec_a",
+    "run_dir": "runs/2026-11-18_18-37-41_ovr_k3_dis_s43",
+    "neg_ratio": 1.0,
+    "seed": 43,
+    "input": "edit",
+    "epochs": 20,
+    "patience": 5,
+    "lr": 2e-05,
+    "batch_size": 32,
+    "weight_decay": 0.01,
+    "warmup": 0.1,
+    "smoke": false,
+    "disjoint": true,
+    "adopt": null,
+    "epochs_run": 11,
+    "k": 3,
+    "setting": "disjoint",
+    "base": "models/base_k3",
+    "max_len": 256,
+    "eval_batch": 256,
+    "head": "shared, frozen",
+    "optimizer": "adamw_torch_fused",
+    "loss": "binary CE on output 0"
+  },
+  "own_class": "A",
+  "train_rows": {
+    "A": 6448,
+    "B": 2329,
+    "C": 0,
+    "Other": 4119
+  },
+  "rows": {
+    "train": 12896,
+    "val": 2838
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "step": 403,
+      "train_loss": 0.576,
+      "val_own_auc": 0.9571
+    },
+    {
+      "epoch": 2,
+      "step": 806,
+      "train_loss": 0.16,
+      "val_own_auc": 0.9969
+    },
+    {
+      "epoch": 3,
+      "step": 1209,
+      "train_loss": 0.0655,
+      "val_own_auc": 0.9977
+    },
+    {
+      "epoch": 4,
+      "step": 1612,
+      "train_loss": 0.0364,
+      "val_own_auc": 0.9977
+    },
+    {
+      "epoch": 5,
+      "step": 2015,
+      "train_loss": 0.0229,
+      "val_own_auc": 0.9977
+    },
+    {
+      "epoch": 6,
+      "step": 2418,
+      "train_loss": 0.0166,
+      "val_own_auc": 0.9982
+    },
+    {
+      "epoch": 7,
+      "step": 2821,
+      "train_loss": 0.0128,
+      "val_own_auc": 0.9975
+    },
+    {
+      "epoch": 8,
+      "step": 3224,
+      "train_loss": 0.0125,
+      "val_own_auc": 0.9965
+    },
+    {
+      "epoch": 9,
+      "step": 3627,
+      "train_loss": 0.0106,
+      "val_own_auc": 0.9969
+    },
+    {
+      "epoch": 10,
+      "step": 4030,
+      "train_loss": 0.0104,
+      "val_own_auc": 0.9967
+    },
+    {
+      "epoch": 11,
+      "step": 4433,
+      "train_loss": 0.0125,
+      "val_own_auc": 0.9981
+    }
+  ],
+  "best_epoch": 6,
+  "val_metric": "own_auc",
+  "best_val": 0.9982,
+  "val": {
+    "auc": 0.9981912224473645,
+    "precision": 0.974320241691843,
+    "recall": 0.9892638036809815,
+    "f1": 0.9817351598173516,
+    "claim_rate": {
+      "A": 0.9892638036809815,
+      "B": 0.0183206106870229,
+      "C": 0.009287925696594427,
+      "Other": 0.0016556291390728477
+    }
+  },
+  "platt": [
+    0.9350959515056294,
+    -1.0779711767782278
+  ],
+  "platt_step1": [
+    0.933692932528497,
+    -0.8754830940892161
+  ],
+  "c_rows_seen": {
+    "train": 0,
+    "early_stopping_val": 0
+  },
+  "minutes": 13.7
+}

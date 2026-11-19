@@ -1,0 +1,142 @@
+{
+  "model": "spec_b",
+  "settings": {
+    "model": "spec_b",
+    "run_dir": "runs/2026-11-18_14-05-01_ovr_k3",
+    "neg_ratio": 1.0,
+    "seed": 42,
+    "input": "edit",
+    "epochs": 20,
+    "patience": 5,
+    "lr": 2e-05,
+    "batch_size": 32,
+    "weight_decay": 0.01,
+    "warmup": 0.1,
+    "smoke": false,
+    "epochs_run": 11,
+    "base": "models/base",
+    "max_len": 256,
+    "eval_batch": 256,
+    "head": "shared, frozen",
+    "optimizer": "adamw_torch_fused",
+    "loss": "binary CE on output 1",
+    "k": 3,
+    "setting": "overlapped",
+    "adopted_from": "runs/2026-11-05_04-24-19_ovr"
+  },
+  "own_class": "B",
+  "train_rows": {
+    "A": 1883,
+    "B": 5910,
+    "C": 972,
+    "Other": 3055
+  },
+  "rows": {
+    "train": 11820,
+    "val": 2838
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "step": 370,
+      "train_loss": 0.5835,
+      "val_own_auc": 0.9297
+    },
+    {
+      "epoch": 2,
+      "step": 740,
+      "train_loss": 0.2738,
+      "val_own_auc": 0.9776
+    },
+    {
+      "epoch": 3,
+      "step": 1110,
+      "train_loss": 0.1404,
+      "val_own_auc": 0.9891
+    },
+    {
+      "epoch": 4,
+      "step": 1480,
+      "train_loss": 0.0842,
+      "val_own_auc": 0.9901
+    },
+    {
+      "epoch": 5,
+      "step": 1850,
+      "train_loss": 0.0578,
+      "val_own_auc": 0.9853
+    },
+    {
+      "epoch": 6,
+      "step": 2220,
+      "train_loss": 0.0375,
+      "val_own_auc": 0.9924
+    },
+    {
+      "epoch": 7,
+      "step": 2590,
+      "train_loss": 0.0176,
+      "val_own_auc": 0.992
+    },
+    {
+      "epoch": 8,
+      "step": 2960,
+      "train_loss": 0.0228,
+      "val_own_auc": 0.9918
+    },
+    {
+      "epoch": 9,
+      "step": 3330,
+      "train_loss": 0.0178,
+      "val_own_auc": 0.9886
+    },
+    {
+      "epoch": 10,
+      "step": 3700,
+      "train_loss": 0.0196,
+      "val_own_auc": 0.992
+    },
+    {
+      "epoch": 11,
+      "step": 4070,
+      "train_loss": 0.0144,
+      "val_own_auc": 0.9905
+    }
+  ],
+  "best_epoch": 6,
+  "val_metric": "own_auc",
+  "best_val": 0.9924,
+  "val": {
+    "auc": 0.9925276162434915,
+    "precision": 0.9353383458646617,
+    "recall": 0.9496183206106871,
+    "f1": 0.9424242424242424,
+    "claim_rate": {
+      "A": 0.004601226993865031,
+      "B": 0.9496183206106871,
+      "C": 0.02476780185758514,
+      "Other": 0.026490066225165563
+    }
+  },
+  "platt": [
+    0.7044176708035914,
+    -0.7935408432542442
+  ],
+  "minutes": 13.36,
+  "platt_source": [
+    0.7043512909926865,
+    -0.7933441669027779
+  ],
+  "c_rows_seen": {
+    "train": 972,
+    "early_stopping_val": 323
+  },
+  "adopt_check": {
+    "max_abs_logit_diff": 0.03125,
+    "same_sign_every_row": true,
+    "outputs": [
+      "B"
+    ]
+  },
+  "adopt_minutes": 0.15
+}

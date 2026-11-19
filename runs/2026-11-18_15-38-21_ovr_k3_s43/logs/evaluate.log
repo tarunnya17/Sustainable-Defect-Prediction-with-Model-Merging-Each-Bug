@@ -1,0 +1,27 @@
+[codecarbon INFO @ 16:35:57] offline tracker init
+[codecarbon WARNING @ 16:35:57] Multiple instances of codecarbon are allowed to run at the same time.
+[codecarbon WARNING @ 16:35:57] 	RAPL - Permission denied reading RAPL file /sys/class/powercap/intel-rapl/subsystem/intel-rapl:1/intel-rapl:1:0/energy_uj. You can grant read permission with: sudo chmod -R a+r /sys/class/powercap/* (this does not persist across reboots, see https://docs.codecarbon.io/latest/how-to/troubleshooting/#rapl-permission-denied for a permanent setup)
+[codecarbon WARNING @ 16:35:59] No CPU tracking mode found. Falling back on estimation based on TDP for CPU. 
+ Linux OS detected: Please ensure RAPL files exist, and are readable, at /sys/class/powercap/intel-rapl/subsystem to measure CPU
+
+[codecarbon WARNING @ 16:35:59] No CPU tracking mode found. Falling back on CPU load mode.
+Map:   0%|          | 0/7615 [00:00<?, ? examples/s]Map:  26%|██▋       | 2000/7615 [00:00<00:00, 18110.47 examples/s]Map:  66%|██████▌   | 5000/7615 [00:00<00:00, 20398.83 examples/s]Map: 100%|██████████| 7615/7615 [00:00<00:00, 20706.52 examples/s]Map: 100%|██████████| 7615/7615 [00:00<00:00, 20292.17 examples/s]
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  59%|█████▉    | 119/201 [00:00<00:00, 1135.51it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1369.46it/s]
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  90%|█████████ | 181/201 [00:00<00:00, 1737.02it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1875.28it/s]
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  60%|█████▉    | 120/201 [00:00<00:00, 1162.65it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1292.41it/s]
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  74%|███████▎  | 148/201 [00:00<00:00, 1478.81it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1490.25it/s]
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  91%|█████████ | 183/201 [00:00<00:00, 1733.23it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1777.19it/s]
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  83%|████████▎ | 166/201 [00:00<00:00, 1596.92it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1835.00it/s]
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  65%|██████▌   | 131/201 [00:00<00:00, 1292.97it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1389.62it/s]
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  68%|██████▊   | 137/201 [00:00<00:00, 1353.14it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1436.45it/s]
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  66%|██████▌   | 133/201 [00:00<00:00, 1329.23it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1362.60it/s]
+spec_a: own-class AUC 0.9985  P 0.9611  R 0.9776  F1 0.9693  claims per true class {'A': 0.977587343441002, 'B': 0.027980535279805353, 'C': 0.0011025358324145535, 'Other': 0.003665069072455596}
+spec_b: own-class AUC 0.9624  P 0.9562  R 0.7165  F1 0.8192  claims per true class {'A': 0.007251153592617007, 'B': 0.7165450121654501, 'C': 0.0, 'Other': 0.012122920778122357}
+spec_c: own-class AUC 0.9931  P 0.9367  R 0.9791  F1 0.9574  claims per true class {'A': 0.0065919578114700065, 'B': 0.016423357664233577, 'C': 0.9790518191841234, 'Other': 0.006484352974344516}
+base              acc 0.1694  macro-P 0.0911  macro-R 0.2922  macro-F1 0.1303 [0.1244, 0.1359]  macro-AUC 0.5133
+joint             acc 0.9705  macro-P 0.9758  macro-R 0.9680  macro-F1 0.9714 [0.9675, 0.9751]  macro-AUC 0.9957
+merged_avg        acc 0.7513  macro-P 0.7930  macro-R 0.7269  macro-F1 0.7500 [0.7395, 0.7606]  macro-AUC 0.8971
+merged_ta         acc 0.8709  macro-P 0.8982  macro-R 0.8663  macro-F1 0.8806 [0.8734, 0.8876]  macro-AUC 0.9595
+merged_ties       acc 0.9052  macro-P 0.9209  macro-R 0.9062  macro-F1 0.9129 [0.9063, 0.9191]  macro-AUC 0.9685
+merged_dare_ties  acc 0.8869  macro-P 0.9138  macro-R 0.8761  macro-F1 0.8930 [0.886, 0.8996]  macro-AUC 0.9651
+macro-F1 without calibration: {'merged_avg': 0.5572, 'merged_ta': 0.8297, 'merged_ties': 0.8425, 'merged_dare_ties': 0.8444}

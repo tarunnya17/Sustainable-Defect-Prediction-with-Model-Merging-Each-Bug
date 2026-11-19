@@ -1,0 +1,136 @@
+{
+  "model": "spec_a",
+  "settings": {
+    "model": "spec_a",
+    "run_dir": "runs/2026-11-18_15-38-21_ovr_k3_s43",
+    "neg_ratio": 1.0,
+    "seed": 43,
+    "input": "edit",
+    "epochs": 20,
+    "patience": 5,
+    "lr": 2e-05,
+    "batch_size": 32,
+    "weight_decay": 0.01,
+    "warmup": 0.1,
+    "smoke": false,
+    "epochs_run": 10,
+    "base": "models/base",
+    "max_len": 256,
+    "eval_batch": 256,
+    "head": "shared, frozen",
+    "optimizer": "adamw_torch_fused",
+    "loss": "binary CE on output 0",
+    "k": 3,
+    "setting": "overlapped",
+    "adopted_from": "runs/2026-11-05_06-46-59_ovr_s43"
+  },
+  "own_class": "A",
+  "train_rows": {
+    "A": 6448,
+    "B": 1935,
+    "C": 1090,
+    "Other": 3423
+  },
+  "rows": {
+    "train": 12896,
+    "val": 2838
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "step": 403,
+      "train_loss": 0.5788,
+      "val_own_auc": 0.9468
+    },
+    {
+      "epoch": 2,
+      "step": 806,
+      "train_loss": 0.1811,
+      "val_own_auc": 0.994
+    },
+    {
+      "epoch": 3,
+      "step": 1209,
+      "train_loss": 0.0654,
+      "val_own_auc": 0.997
+    },
+    {
+      "epoch": 4,
+      "step": 1612,
+      "train_loss": 0.034,
+      "val_own_auc": 0.998
+    },
+    {
+      "epoch": 5,
+      "step": 2015,
+      "train_loss": 0.0221,
+      "val_own_auc": 0.9983
+    },
+    {
+      "epoch": 6,
+      "step": 2418,
+      "train_loss": 0.0157,
+      "val_own_auc": 0.9975
+    },
+    {
+      "epoch": 7,
+      "step": 2821,
+      "train_loss": 0.0158,
+      "val_own_auc": 0.998
+    },
+    {
+      "epoch": 8,
+      "step": 3224,
+      "train_loss": 0.015,
+      "val_own_auc": 0.9981
+    },
+    {
+      "epoch": 9,
+      "step": 3627,
+      "train_loss": 0.0137,
+      "val_own_auc": 0.9971
+    },
+    {
+      "epoch": 10,
+      "step": 4030,
+      "train_loss": 0.0113,
+      "val_own_auc": 0.9959
+    }
+  ],
+  "best_epoch": 5,
+  "val_metric": "own_auc",
+  "best_val": 0.9983,
+  "val": {
+    "auc": 0.998274364472185,
+    "precision": 0.9817629179331308,
+    "recall": 0.99079754601227,
+    "f1": 0.9862595419847329,
+    "claim_rate": {
+      "A": 0.99079754601227,
+      "B": 0.013740458015267175,
+      "C": 0.0,
+      "Other": 0.0024834437086092716
+    }
+  },
+  "platt": [
+    0.9956522523030318,
+    -1.0474120900351709
+  ],
+  "minutes": 12.56,
+  "platt_source": [
+    0.9968372014210523,
+    -1.0594424097286335
+  ],
+  "c_rows_seen": {
+    "train": 1090,
+    "early_stopping_val": 323
+  },
+  "adopt_check": {
+    "max_abs_logit_diff": 0.03125,
+    "same_sign_every_row": true,
+    "outputs": [
+      "A"
+    ]
+  },
+  "adopt_minutes": 0.14
+}

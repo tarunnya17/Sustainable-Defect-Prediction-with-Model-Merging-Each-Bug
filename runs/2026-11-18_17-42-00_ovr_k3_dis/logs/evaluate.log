@@ -1,0 +1,27 @@
+[codecarbon INFO @ 18:31:18] offline tracker init
+[codecarbon WARNING @ 18:31:18] Multiple instances of codecarbon are allowed to run at the same time.
+[codecarbon WARNING @ 18:31:18] 	RAPL - Permission denied reading RAPL file /sys/class/powercap/intel-rapl/subsystem/intel-rapl:1/intel-rapl:1:0/energy_uj. You can grant read permission with: sudo chmod -R a+r /sys/class/powercap/* (this does not persist across reboots, see https://docs.codecarbon.io/latest/how-to/troubleshooting/#rapl-permission-denied for a permanent setup)
+[codecarbon WARNING @ 18:31:20] No CPU tracking mode found. Falling back on estimation based on TDP for CPU. 
+ Linux OS detected: Please ensure RAPL files exist, and are readable, at /sys/class/powercap/intel-rapl/subsystem to measure CPU
+
+[codecarbon WARNING @ 18:31:20] No CPU tracking mode found. Falling back on CPU load mode.
+Map:   0%|          | 0/7615 [00:00<?, ? examples/s]Map:  26%|██▋       | 2000/7615 [00:00<00:00, 15883.33 examples/s]Map:  79%|███████▉  | 6000/7615 [00:00<00:00, 20163.12 examples/s]Map: 100%|██████████| 7615/7615 [00:00<00:00, 19035.68 examples/s]
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  41%|████▏     | 83/201 [00:00<00:00, 799.97it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1156.21it/s]
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 2090.06it/s]
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  67%|██████▋   | 135/201 [00:00<00:00, 1345.53it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1365.88it/s]
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  65%|██████▍   | 130/201 [00:00<00:00, 1274.50it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1355.98it/s]
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  67%|██████▋   | 135/201 [00:00<00:00, 1320.14it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1414.31it/s]
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 5307.61it/s]
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  54%|█████▎    | 108/201 [00:00<00:00, 1032.31it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1350.04it/s]
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  72%|███████▏  | 145/201 [00:00<00:00, 1438.29it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1457.56it/s]
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  78%|███████▊  | 157/201 [00:00<00:00, 1562.14it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1507.70it/s]
+spec_a: own-class AUC 0.9930  P 0.9620  R 0.9842  F1 0.9730  claims per true class {'A': 0.984179301252472, 'B': 0.031630170316301706, 'C': 0.005512679162072767, 'Other': 0.000563856780377784}
+spec_b: own-class AUC 0.9514  P 0.7200  R 0.8589  F1 0.7834  claims per true class {'A': 0.01120632827949901, 'B': 0.8588807785888077, 'C': 0.41124586549062847, 'Other': 0.04482661404003383}
+spec_c: own-class AUC 0.9991  P 0.9313  R 0.9868  F1 0.9582  claims per true class {'A': 0.005932762030323006, 'B': 0.014598540145985401, 'C': 0.9867695700110254, 'Other': 0.009303636876233437}
+base              acc 0.1694  macro-P 0.0911  macro-R 0.2922  macro-F1 0.1303 [0.1244, 0.1359]  macro-AUC 0.5133
+joint             acc 0.9634  macro-P 0.9757  macro-R 0.9583  macro-F1 0.9657 [0.9613, 0.9694]  macro-AUC 0.9960
+merged_avg        acc 0.7769  macro-P 0.8458  macro-R 0.7183  macro-F1 0.7598 [0.7497, 0.7694]  macro-AUC 0.9156
+merged_ta         acc 0.8695  macro-P 0.9296  macro-R 0.8390  macro-F1 0.8731 [0.8658, 0.8806]  macro-AUC 0.9549
+merged_ties       acc 0.8737  macro-P 0.9279  macro-R 0.8480  macro-F1 0.8786 [0.8708, 0.8857]  macro-AUC 0.9590
+merged_dare_ties  acc 0.8793  macro-P 0.9312  macro-R 0.8403  macro-F1 0.8767 [0.8688, 0.8845]  macro-AUC 0.9575
+macro-F1 without calibration: {'merged_avg': 0.5576, 'merged_ta': 0.7758, 'merged_ties': 0.8846, 'merged_dare_ties': 0.7487}
