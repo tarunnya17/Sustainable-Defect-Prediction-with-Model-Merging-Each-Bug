@@ -9,6 +9,7 @@ Reports:
 - `reports/label_skew_report.md`: label-skewed design (on `main`), key shares 50% / 80% / 95%; `reports/key_share_comparison.md`: the three runs on the same test rows.
 - `reports/pilot_report.md`: first design (loss-weighted specialists), superseded; its code is in `runs/2026-10-25_01-10-49/code/`.
 - Data counts: `reports/data_summary.md`.
+- `reports/research_decision_log.md` (2026-11-26): every research decision D1–D48 (alternatives, rationale, basis, impact) and the open issues, for the methodology section.
 - k = 3 settings: `reports/k3_settings_rationale.md` (overlapped vs disjoint, literature, recommendation); results will go to `reports/k3_overlapped_vs_disjoint.md`.
 - Energy measurement with CodeCarbon (measured 2026-11-05 on soarserver-5): `reports/energy_tables.md` (output of `energy_report.py` over the 3 seeds; write-up `reports/energy_report.md` still to do), `reports/energy_plan.md` (full plan, user decisions), `reports/energy_pipeline.md` (short version with diagrams).
 
