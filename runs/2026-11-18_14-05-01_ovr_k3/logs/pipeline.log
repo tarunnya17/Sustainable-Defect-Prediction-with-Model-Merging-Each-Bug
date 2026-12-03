@@ -1,0 +1,24 @@
+2026-11-18 14:05:01  run runs/2026-11-18_14-05-01_ovr_k3  host soarserver-5  GPU 0  input edit  neg ratio 1  seed 42  bench 1  K 3  disjoint 0  source runs/2026-11-05_04-24-19_ovr  from stage 0 
+2026-11-18 14:05:01  stage 0: energy_check
+  GPU measured (NVML energy counter); NVML energy counter works: True
+  CPU estimated (cpu_load): TDP 300.0 W x (0.1 + 0.9 x load^3)  (RAPL readable: False)
+  RAM estimated from the number of memory modules: 54.0 W
+  idle {'seconds': 300.0, 'total_w': np.float64(100.3), 'gpu_w': 16.3, 'cpu_w': 30.0, 'ram_w': 54.0, 'foreign_cpu_cores': 0.035}
+2026-11-18 14:11:09  stage 3: adopt_spec_a
+spec_a: adopted from runs/2026-11-05_04-24-19_ovr  check {'max_abs_logit_diff': 0.03125, 'same_sign_every_row': True, 'outputs': ['A']}  claims {'A': 0.995398773006135, 'B': 0.01984732824427481, 'C': 0.0, 'Other': 0.0}  C rows seen {'train': 1090, 'early_stopping_val': 323}
+2026-11-18 14:12:23  stage 3: adopt_spec_b
+spec_b: adopted from runs/2026-11-05_04-24-19_ovr  check {'max_abs_logit_diff': 0.03125, 'same_sign_every_row': True, 'outputs': ['B']}  claims {'A': 0.004601226993865031, 'B': 0.9496183206106871, 'C': 0.02476780185758514, 'Other': 0.026490066225165563}  C rows seen {'train': 972, 'early_stopping_val': 323}
+2026-11-18 14:13:37  stage 3: train_spec_c
+  best epoch 6  val own_auc 0.999  (recomputed 0.9990)  7.85 min
+  claims (calibrated p >= 0.5) per true class: {'A': 0.006134969325153374, 'B': 0.015267175572519083, 'C': 0.9969040247678018, 'Other': 0.01903973509933775}
+2026-11-18 14:22:34  stage 3: train_joint
+  best epoch 5  val macro_f1 0.9846  (recomputed 0.9846)  24.85 min
+2026-11-18 14:48:31  stage 4: merge
+avg: chose {}  val macro-F1 0.8148  (1 merges)
+ta: chose {'lambda': 0.9}  val macro-F1 0.9143  (10 merges)
+ties: chose {'density': 0.2, 'lambda': 2.0}  val macro-F1 0.9272  (36 merges)
+dare_ties: chose {'density': 0.7, 'lambda': 1.5}  val macro-F1 0.9197  (30 merges)
+2026-11-18 14:59:41  stage 5: evaluate
+2026-11-18 15:06:03  stage 6: report
+2026-11-18 15:07:09  stage 7: energy_bench
+2026-11-18 15:38:21  finished: tables in runs/2026-11-18_14-05-01_ovr_k3/summary.md

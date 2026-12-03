@@ -1,0 +1,15 @@
+[codecarbon INFO @ 15:38:25] offline tracker init
+[codecarbon WARNING @ 15:38:25] Multiple instances of codecarbon are allowed to run at the same time.
+[codecarbon WARNING @ 15:38:25] 	RAPL - Permission denied reading RAPL file /sys/class/powercap/intel-rapl/subsystem/intel-rapl:1/intel-rapl:1:0/energy_uj. You can grant read permission with: sudo chmod -R a+r /sys/class/powercap/* (this does not persist across reboots, see https://docs.codecarbon.io/latest/how-to/troubleshooting/#rapl-permission-denied for a permanent setup)
+[codecarbon WARNING @ 15:38:26] No CPU tracking mode found. Falling back on estimation based on TDP for CPU. 
+ Linux OS detected: Please ensure RAPL files exist, and are readable, at /sys/class/powercap/intel-rapl/subsystem to measure CPU
+
+[codecarbon WARNING @ 15:38:26] No CPU tracking mode found. Falling back on CPU load mode.
+soarserver-5: NVIDIA L4 (driver 595.84), INTEL(R) XEON(R) SILVER 4510 (48 threads), 755.6 GiB RAM
+  GPU measured (NVML energy counter); NVML energy counter works: True
+  CPU estimated (cpu_load): TDP 300.0 W x (0.1 + 0.9 x load^3)  (RAPL readable: False)
+  RAM estimated from the number of memory modules: 54.0 W
+  idle {'seconds': 300.0, 'total_w': np.float64(100.8), 'gpu_w': 16.8, 'cpu_w': 30.0, 'ram_w': 54.0, 'foreign_cpu_cores': 0.021}
+  location {'country': 'CAN', 'region': 'saskatchewan', 'carbon_intensity_g_per_kwh': np.float64(654.9)}, PUE 1
+  git {'commit': 'dc11c0f799c63e36a9c09996a68449cd13228d52', 'branch': 'feat/sustainability-analysis', 'uncommitted_code': False}
+  others now {'users': ['nut749'], 'load_1min': 0.08544921875, 'foreign_gpu_procs': 0}

@@ -1,0 +1,122 @@
+{
+  "model": "spec_c",
+  "settings": {
+    "model": "spec_c",
+    "run_dir": "runs/2026-11-18_18-37-41_ovr_k3_dis_s43",
+    "neg_ratio": 1.0,
+    "seed": 43,
+    "input": "edit",
+    "epochs": 20,
+    "patience": 5,
+    "lr": 2e-05,
+    "batch_size": 32,
+    "weight_decay": 0.01,
+    "warmup": 0.1,
+    "smoke": false,
+    "disjoint": false,
+    "adopt": null,
+    "epochs_run": 8,
+    "k": 3,
+    "setting": "overlapped",
+    "base": "models/base_k3",
+    "max_len": 256,
+    "eval_batch": 256,
+    "head": "shared, frozen",
+    "optimizer": "adamw_torch_fused",
+    "loss": "binary CE on output 2",
+    "adopted_from": "runs/2026-11-18_15-38-21_ovr_k3_s43"
+  },
+  "own_class": "C",
+  "train_rows": {
+    "A": 940,
+    "B": 862,
+    "C": 3328,
+    "Other": 1526
+  },
+  "rows": {
+    "train": 6656,
+    "val": 2838
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "step": 208,
+      "train_loss": 0.5407,
+      "val_own_auc": 0.9745
+    },
+    {
+      "epoch": 2,
+      "step": 416,
+      "train_loss": 0.1041,
+      "val_own_auc": 0.9965
+    },
+    {
+      "epoch": 3,
+      "step": 624,
+      "train_loss": 0.0482,
+      "val_own_auc": 0.9985
+    },
+    {
+      "epoch": 4,
+      "step": 832,
+      "train_loss": 0.0247,
+      "val_own_auc": 0.9985
+    },
+    {
+      "epoch": 5,
+      "step": 1040,
+      "train_loss": 0.017,
+      "val_own_auc": 0.997
+    },
+    {
+      "epoch": 6,
+      "step": 1248,
+      "train_loss": 0.0144,
+      "val_own_auc": 0.9973
+    },
+    {
+      "epoch": 7,
+      "step": 1456,
+      "train_loss": 0.0099,
+      "val_own_auc": 0.9967
+    },
+    {
+      "epoch": 8,
+      "step": 1664,
+      "train_loss": 0.011,
+      "val_own_auc": 0.9972
+    }
+  ],
+  "best_epoch": 3,
+  "val_metric": "own_auc",
+  "best_val": 0.9985,
+  "val": {
+    "auc": 0.9984803254774757,
+    "precision": 0.9271137026239067,
+    "recall": 0.9845201238390093,
+    "f1": 0.954954954954955,
+    "claim_rate": {
+      "A": 0.003067484662576687,
+      "B": 0.012213740458015267,
+      "C": 0.9845201238390093,
+      "Other": 0.012417218543046357
+    }
+  },
+  "platt": [
+    1.1677321152839963,
+    -2.8448831561985384
+  ],
+  "minutes": 5.72,
+  "platt_source": [
+    1.1677321152839963,
+    -2.8448831561985384
+  ],
+  "adopt_check": {
+    "max_abs_logit_diff": 0.0,
+    "same_sign_every_row": true,
+    "outputs": [
+      "C"
+    ]
+  },
+  "adopt_minutes": 0.15
+}

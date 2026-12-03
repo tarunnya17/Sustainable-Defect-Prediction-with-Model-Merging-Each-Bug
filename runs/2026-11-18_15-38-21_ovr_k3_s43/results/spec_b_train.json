@@ -1,0 +1,130 @@
+{
+  "model": "spec_b",
+  "settings": {
+    "model": "spec_b",
+    "run_dir": "runs/2026-11-18_15-38-21_ovr_k3_s43",
+    "neg_ratio": 1.0,
+    "seed": 43,
+    "input": "edit",
+    "epochs": 20,
+    "patience": 5,
+    "lr": 2e-05,
+    "batch_size": 32,
+    "weight_decay": 0.01,
+    "warmup": 0.1,
+    "smoke": false,
+    "epochs_run": 9,
+    "base": "models/base",
+    "max_len": 256,
+    "eval_batch": 256,
+    "head": "shared, frozen",
+    "optimizer": "adamw_torch_fused",
+    "loss": "binary CE on output 1",
+    "k": 3,
+    "setting": "overlapped",
+    "adopted_from": "runs/2026-11-05_06-46-59_ovr_s43"
+  },
+  "own_class": "B",
+  "train_rows": {
+    "A": 1883,
+    "B": 5910,
+    "C": 972,
+    "Other": 3055
+  },
+  "rows": {
+    "train": 11820,
+    "val": 2838
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "step": 370,
+      "train_loss": 0.5884,
+      "val_own_auc": 0.9438
+    },
+    {
+      "epoch": 2,
+      "step": 740,
+      "train_loss": 0.2679,
+      "val_own_auc": 0.9851
+    },
+    {
+      "epoch": 3,
+      "step": 1110,
+      "train_loss": 0.1373,
+      "val_own_auc": 0.978
+    },
+    {
+      "epoch": 4,
+      "step": 1480,
+      "train_loss": 0.0887,
+      "val_own_auc": 0.9908
+    },
+    {
+      "epoch": 5,
+      "step": 1850,
+      "train_loss": 0.054,
+      "val_own_auc": 0.9902
+    },
+    {
+      "epoch": 6,
+      "step": 2220,
+      "train_loss": 0.0315,
+      "val_own_auc": 0.9895
+    },
+    {
+      "epoch": 7,
+      "step": 2590,
+      "train_loss": 0.0218,
+      "val_own_auc": 0.9868
+    },
+    {
+      "epoch": 8,
+      "step": 2960,
+      "train_loss": 0.0237,
+      "val_own_auc": 0.9904
+    },
+    {
+      "epoch": 9,
+      "step": 3330,
+      "train_loss": 0.0212,
+      "val_own_auc": 0.9878
+    }
+  ],
+  "best_epoch": 4,
+  "val_metric": "own_auc",
+  "best_val": 0.9908,
+  "val": {
+    "auc": 0.9908337500393395,
+    "precision": 0.9664429530201343,
+    "recall": 0.8793893129770992,
+    "f1": 0.920863309352518,
+    "claim_rate": {
+      "A": 0.003067484662576687,
+      "B": 0.8793893129770992,
+      "C": 0.006191950464396285,
+      "Other": 0.013245033112582781
+    }
+  },
+  "platt": [
+    0.862832173017914,
+    0.004238899631311564
+  ],
+  "minutes": 10.84,
+  "platt_source": [
+    0.862845614404981,
+    0.004187660105748834
+  ],
+  "c_rows_seen": {
+    "train": 972,
+    "early_stopping_val": 323
+  },
+  "adopt_check": {
+    "max_abs_logit_diff": 0.03125,
+    "same_sign_every_row": true,
+    "outputs": [
+      "B"
+    ]
+  },
+  "adopt_minutes": 0.15
+}

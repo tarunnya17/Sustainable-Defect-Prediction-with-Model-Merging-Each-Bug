@@ -1,0 +1,127 @@
+{
+  "model": "spec_c",
+  "settings": {
+    "model": "spec_c",
+    "run_dir": "runs/2026-11-18_14-05-01_ovr_k3",
+    "neg_ratio": 1.0,
+    "seed": 42,
+    "input": "edit",
+    "epochs": 20,
+    "patience": 5,
+    "lr": 2e-05,
+    "batch_size": 32,
+    "weight_decay": 0.01,
+    "warmup": 0.1,
+    "smoke": false,
+    "disjoint": false,
+    "adopt": null,
+    "epochs_run": 11,
+    "k": 3,
+    "setting": "overlapped",
+    "base": "models/base_k3",
+    "max_len": 256,
+    "eval_batch": 256,
+    "head": "shared, frozen",
+    "optimizer": "adamw_torch_fused",
+    "loss": "binary CE on output 2"
+  },
+  "own_class": "C",
+  "train_rows": {
+    "A": 940,
+    "B": 862,
+    "C": 3328,
+    "Other": 1526
+  },
+  "rows": {
+    "train": 6656,
+    "val": 2838
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "step": 208,
+      "train_loss": 0.554,
+      "val_own_auc": 0.9856
+    },
+    {
+      "epoch": 2,
+      "step": 416,
+      "train_loss": 0.109,
+      "val_own_auc": 0.9966
+    },
+    {
+      "epoch": 3,
+      "step": 624,
+      "train_loss": 0.0491,
+      "val_own_auc": 0.9987
+    },
+    {
+      "epoch": 4,
+      "step": 832,
+      "train_loss": 0.0204,
+      "val_own_auc": 0.9974
+    },
+    {
+      "epoch": 5,
+      "step": 1040,
+      "train_loss": 0.0161,
+      "val_own_auc": 0.9977
+    },
+    {
+      "epoch": 6,
+      "step": 1248,
+      "train_loss": 0.0125,
+      "val_own_auc": 0.999
+    },
+    {
+      "epoch": 7,
+      "step": 1456,
+      "train_loss": 0.0092,
+      "val_own_auc": 0.9959
+    },
+    {
+      "epoch": 8,
+      "step": 1664,
+      "train_loss": 0.0087,
+      "val_own_auc": 0.9952
+    },
+    {
+      "epoch": 9,
+      "step": 1872,
+      "train_loss": 0.0105,
+      "val_own_auc": 0.9947
+    },
+    {
+      "epoch": 10,
+      "step": 2080,
+      "train_loss": 0.0091,
+      "val_own_auc": 0.995
+    },
+    {
+      "epoch": 11,
+      "step": 2288,
+      "train_loss": 0.0113,
+      "val_own_auc": 0.9984
+    }
+  ],
+  "best_epoch": 6,
+  "val_metric": "own_auc",
+  "best_val": 0.999,
+  "val": {
+    "auc": 0.9989505690316307,
+    "precision": 0.8969359331476323,
+    "recall": 0.9969040247678018,
+    "f1": 0.9442815249266863,
+    "claim_rate": {
+      "A": 0.006134969325153374,
+      "B": 0.015267175572519083,
+      "C": 0.9969040247678018,
+      "Other": 0.01903973509933775
+    }
+  },
+  "platt": [
+    3.7901991926850958,
+    -16.884294427058716
+  ],
+  "minutes": 7.85
+}

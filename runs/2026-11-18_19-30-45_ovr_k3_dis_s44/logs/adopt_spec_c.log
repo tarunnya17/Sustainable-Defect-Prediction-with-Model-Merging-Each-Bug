@@ -1,0 +1,11 @@
+[codecarbon INFO @ 19:36:57] offline tracker init
+[codecarbon WARNING @ 19:36:57] Multiple instances of codecarbon are allowed to run at the same time.
+[codecarbon WARNING @ 19:36:57] 	RAPL - Permission denied reading RAPL file /sys/class/powercap/intel-rapl/subsystem/intel-rapl:1/intel-rapl:1:0/energy_uj. You can grant read permission with: sudo chmod -R a+r /sys/class/powercap/* (this does not persist across reboots, see https://docs.codecarbon.io/latest/how-to/troubleshooting/#rapl-permission-denied for a permanent setup)
+[codecarbon WARNING @ 19:36:58] No CPU tracking mode found. Falling back on estimation based on TDP for CPU. 
+ Linux OS detected: Please ensure RAPL files exist, and are readable, at /sys/class/powercap/intel-rapl/subsystem to measure CPU
+
+[codecarbon WARNING @ 19:36:58] No CPU tracking mode found. Falling back on CPU load mode.
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  84%|████████▎ | 168/201 [00:00<00:00, 1609.08it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1837.99it/s]
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  5.14it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  5.13it/s]
+Map:   0%|          | 0/2838 [00:00<?, ? examples/s]Map:  70%|███████   | 2000/2838 [00:00<00:00, 14391.68 examples/s]Map: 100%|██████████| 2838/2838 [00:00<00:00, 14954.70 examples/s]
+spec_c: adopted from runs/2026-11-18_16-42-20_ovr_k3_s44  check {'max_abs_logit_diff': 0.0, 'same_sign_every_row': True, 'outputs': ['C']}  claims {'A': 0.0015337423312883436, 'B': 0.007633587786259542, 'C': 0.9938080495356038, 'Other': 0.020695364238410598}  C rows seen –

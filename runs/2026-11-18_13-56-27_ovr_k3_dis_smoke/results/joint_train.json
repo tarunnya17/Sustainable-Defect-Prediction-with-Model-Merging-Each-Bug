@@ -1,0 +1,132 @@
+{
+  "model": "joint",
+  "settings": {
+    "model": "joint",
+    "run_dir": "runs/2026-11-18_13-56-27_ovr_k3_dis_smoke",
+    "neg_ratio": 1.0,
+    "seed": 42,
+    "input": "edit",
+    "epochs": 20,
+    "patience": 5,
+    "lr": 2e-05,
+    "batch_size": 32,
+    "weight_decay": 0.01,
+    "warmup": 0.1,
+    "smoke": true,
+    "disjoint": false,
+    "adopt": null,
+    "epochs_run": 2,
+    "k": 3,
+    "setting": "overlapped",
+    "base": "models/base_k3",
+    "max_len": 256,
+    "eval_batch": 256,
+    "head": "shared, frozen",
+    "optimizer": "adamw_torch_fused",
+    "loss": "3-class cross-entropy",
+    "adopted_from": "runs/2026-11-18_13-51-32_ovr_k3_smoke"
+  },
+  "own_class": null,
+  "train_rows": {
+    "A": 200,
+    "B": 200,
+    "C": 43,
+    "Other": 157
+  },
+  "rows": {
+    "train": 600,
+    "val": 300
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "step": 19,
+      "train_loss": 1.3444,
+      "val_macro_f1": 0.2247
+    },
+    {
+      "epoch": 2,
+      "step": 38,
+      "train_loss": 1.2573,
+      "val_macro_f1": 0.2577
+    }
+  ],
+  "best_epoch": 2,
+  "val_metric": "macro_f1",
+  "best_val": 0.2577,
+  "val": {
+    "accuracy": 0.43,
+    "macro_precision": 0.21847578810529739,
+    "macro_recall": 0.3225,
+    "macro_f1": 0.2577471197127025,
+    "macro_auc": 0.6550847830940509,
+    "per_class": {
+      "A": {
+        "precision": 0.47058823529411764,
+        "recall": 0.56,
+        "f1": 0.5114155251141552,
+        "auc": 0.7011999999999999,
+        "support": 100
+      },
+      "B": {
+        "precision": 0.40331491712707185,
+        "recall": 0.73,
+        "f1": 0.5195729537366548,
+        "auc": 0.6749,
+        "support": 100
+      },
+      "C": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "auc": 0.6347557551937114,
+        "support": 26
+      },
+      "Other": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "auc": 0.6094833771824921,
+        "support": 74
+      }
+    },
+    "confusion": [
+      [
+        56,
+        44,
+        0,
+        0
+      ],
+      [
+        27,
+        73,
+        0,
+        0
+      ],
+      [
+        13,
+        13,
+        0,
+        0
+      ],
+      [
+        23,
+        51,
+        0,
+        0
+      ]
+    ]
+  },
+  "minutes": 0.22,
+  "adopt_check": {
+    "max_abs_logit_diff": 0.0,
+    "same_sign_every_row": true,
+    "outputs": [
+      "A",
+      "B",
+      "C",
+      "Other"
+    ]
+  },
+  "adopt_minutes": 0.07
+}

@@ -1,0 +1,103 @@
+{
+  "model": "joint",
+  "settings": {
+    "model": "joint",
+    "run_dir": "runs/2026-11-18_13-44-02_ovr_smoke",
+    "neg_ratio": 1.0,
+    "seed": 42,
+    "input": "edit",
+    "epochs": 20,
+    "patience": 5,
+    "lr": 2e-05,
+    "batch_size": 32,
+    "weight_decay": 0.01,
+    "warmup": 0.1,
+    "smoke": true,
+    "disjoint": false,
+    "adopt": null,
+    "epochs_run": 2,
+    "k": 2,
+    "setting": "overlapped",
+    "base": "models/base",
+    "max_len": 256,
+    "eval_batch": 256,
+    "head": "shared, frozen",
+    "optimizer": "adamw_torch_fused",
+    "loss": "3-class cross-entropy"
+  },
+  "own_class": null,
+  "train_rows": {
+    "A": 200,
+    "B": 200,
+    "Other": 200
+  },
+  "rows": {
+    "train": 600,
+    "val": 300
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "step": 19,
+      "train_loss": 1.1023,
+      "val_macro_f1": 0.3036
+    },
+    {
+      "epoch": 2,
+      "step": 38,
+      "train_loss": 1.0863,
+      "val_macro_f1": 0.3077
+    }
+  ],
+  "best_epoch": 2,
+  "val_metric": "macro_f1",
+  "best_val": 0.3077,
+  "val": {
+    "accuracy": 0.4,
+    "macro_precision": 0.5765246449456974,
+    "macro_recall": 0.39999999999999997,
+    "macro_f1": 0.30767988830124593,
+    "macro_auc": 0.6708833333333333,
+    "per_class": {
+      "A": {
+        "precision": 0.631578947368421,
+        "recall": 0.12,
+        "f1": 0.20168067226890757,
+        "auc": 0.7191000000000001,
+        "support": 100
+      },
+      "B": {
+        "precision": 0.7333333333333333,
+        "recall": 0.11,
+        "f1": 0.19130434782608696,
+        "auc": 0.6833,
+        "support": 100
+      },
+      "Other": {
+        "precision": 0.36466165413533835,
+        "recall": 0.97,
+        "f1": 0.5300546448087432,
+        "auc": 0.61025,
+        "support": 100
+      }
+    },
+    "confusion": [
+      [
+        12,
+        2,
+        86
+      ],
+      [
+        6,
+        11,
+        83
+      ],
+      [
+        1,
+        2,
+        97
+      ]
+    ]
+  },
+  "minutes": 0.23
+}

@@ -1,0 +1,50 @@
+[codecarbon INFO @ 18:58:13] offline tracker init
+[codecarbon WARNING @ 18:58:13] Multiple instances of codecarbon are allowed to run at the same time.
+[codecarbon WARNING @ 18:58:13] 	RAPL - Permission denied reading RAPL file /sys/class/powercap/intel-rapl/subsystem/intel-rapl:1/intel-rapl:1:0/energy_uj. You can grant read permission with: sudo chmod -R a+r /sys/class/powercap/* (this does not persist across reboots, see https://docs.codecarbon.io/latest/how-to/troubleshooting/#rapl-permission-denied for a permanent setup)
+[codecarbon WARNING @ 18:58:15] No CPU tracking mode found. Falling back on estimation based on TDP for CPU. 
+ Linux OS detected: Please ensure RAPL files exist, and are readable, at /sys/class/powercap/intel-rapl/subsystem to measure CPU
+
+[codecarbon WARNING @ 18:58:15] No CPU tracking mode found. Falling back on CPU load mode.
+spec_a: train 12896 {'A': 6448, 'B': 2329, 'C': 0, 'Other': 4119}  val 2838 (early stopping on 2515)  input edit  seed 43  K 3  own class A  neg ratio 1.0  DISJOINT
+Map:   0%|          | 0/12896 [00:00<?, ? examples/s]Map:  16%|█▌        | 2000/12896 [00:00<00:00, 15081.95 examples/s]Map:  39%|███▉      | 5000/12896 [00:00<00:00, 18279.88 examples/s]Map:  70%|██████▉   | 9000/12896 [00:00<00:00, 21023.64 examples/s]Map: 100%|██████████| 12896/12896 [00:00<00:00, 23232.94 examples/s]Map: 100%|██████████| 12896/12896 [00:00<00:00, 21635.94 examples/s]
+Map:   0%|          | 0/2838 [00:00<?, ? examples/s]Map: 100%|██████████| 2838/2838 [00:00<00:00, 25494.94 examples/s]Map: 100%|██████████| 2838/2838 [00:00<00:00, 25083.78 examples/s]
+Map:   0%|          | 0/2515 [00:00<?, ? examples/s]Map: 100%|██████████| 2515/2515 [00:00<00:00, 21131.71 examples/s]Map: 100%|██████████| 2515/2515 [00:00<00:00, 20672.08 examples/s]
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  51%|█████     | 102/201 [00:00<00:00, 1017.25it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 1100.45it/s]
+{'loss': '0.576', 'grad_norm': '9.137', 'learning_rate': '9.975e-06', 'epoch': '1'}
+{'eval_loss': '0.2578', 'eval_own_auc': '0.9571', 'eval_runtime': '5.007', 'eval_samples_per_second': '502.3', 'eval_steps_per_second': '1.997', 'epoch': '1'}
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  3.06it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  3.06it/s]
+{'loss': '0.16', 'grad_norm': '2.338', 'learning_rate': '1.998e-05', 'epoch': '2'}
+{'eval_loss': '0.06918', 'eval_own_auc': '0.9969', 'eval_runtime': '4.882', 'eval_samples_per_second': '515.2', 'eval_steps_per_second': '2.048', 'epoch': '2'}
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  3.39it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  3.39it/s]
+{'loss': '0.06555', 'grad_norm': '0.03607', 'learning_rate': '1.889e-05', 'epoch': '3'}
+{'eval_loss': '0.08212', 'eval_own_auc': '0.9977', 'eval_runtime': '4.943', 'eval_samples_per_second': '508.8', 'eval_steps_per_second': '2.023', 'epoch': '3'}
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  3.26it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  3.26it/s]
+{'loss': '0.03636', 'grad_norm': '0.01838', 'learning_rate': '1.778e-05', 'epoch': '4'}
+{'eval_loss': '0.064', 'eval_own_auc': '0.9977', 'eval_runtime': '4.912', 'eval_samples_per_second': '512', 'eval_steps_per_second': '2.036', 'epoch': '4'}
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  3.36it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  3.36it/s]
+{'loss': '0.02293', 'grad_norm': '0.07257', 'learning_rate': '1.667e-05', 'epoch': '5'}
+{'eval_loss': '0.07505', 'eval_own_auc': '0.9977', 'eval_runtime': '4.914', 'eval_samples_per_second': '511.8', 'eval_steps_per_second': '2.035', 'epoch': '5'}
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  3.16it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  3.16it/s]
+{'loss': '0.01664', 'grad_norm': '0.2102', 'learning_rate': '1.556e-05', 'epoch': '6'}
+{'eval_loss': '0.04596', 'eval_own_auc': '0.9982', 'eval_runtime': '4.93', 'eval_samples_per_second': '510.2', 'eval_steps_per_second': '2.028', 'epoch': '6'}
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  3.20it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  3.19it/s]
+{'loss': '0.01277', 'grad_norm': '0.004858', 'learning_rate': '1.445e-05', 'epoch': '7'}
+{'eval_loss': '0.04344', 'eval_own_auc': '0.9975', 'eval_runtime': '4.944', 'eval_samples_per_second': '508.6', 'eval_steps_per_second': '2.022', 'epoch': '7'}
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  3.13it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  3.13it/s]
+{'loss': '0.01249', 'grad_norm': '3.187', 'learning_rate': '1.334e-05', 'epoch': '8'}
+{'eval_loss': '0.09465', 'eval_own_auc': '0.9965', 'eval_runtime': '4.948', 'eval_samples_per_second': '508.3', 'eval_steps_per_second': '2.021', 'epoch': '8'}
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  2.91it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  2.91it/s]
+{'loss': '0.01057', 'grad_norm': '0.007004', 'learning_rate': '1.222e-05', 'epoch': '9'}
+{'eval_loss': '0.0655', 'eval_own_auc': '0.9969', 'eval_runtime': '4.895', 'eval_samples_per_second': '513.8', 'eval_steps_per_second': '2.043', 'epoch': '9'}
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  3.06it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  3.06it/s]
+{'loss': '0.01039', 'grad_norm': '0.003553', 'learning_rate': '1.111e-05', 'epoch': '10'}
+{'eval_loss': '0.06733', 'eval_own_auc': '0.9967', 'eval_runtime': '4.952', 'eval_samples_per_second': '507.8', 'eval_steps_per_second': '2.019', 'epoch': '10'}
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  3.08it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  3.08it/s]
+{'loss': '0.0125', 'grad_norm': '0.003899', 'learning_rate': '1e-05', 'epoch': '11'}
+{'eval_loss': '0.04946', 'eval_own_auc': '0.9981', 'eval_runtime': '4.925', 'eval_samples_per_second': '510.6', 'eval_steps_per_second': '2.03', 'epoch': '11'}
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  3.32it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  3.31it/s]
+{'train_runtime': '811.3', 'train_samples_per_second': '174.9', 'train_steps_per_second': '5.464', 'train_loss': '0.0851', 'epoch': '11'}
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  3.39it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  3.39it/s]
+  best epoch 6  val own_auc 0.9982  (recomputed 0.9982)  13.7 min
+  claims (calibrated p >= 0.5) per true class: {'A': 0.9892638036809815, 'B': 0.0183206106870229, 'C': 0.009287925696594427, 'Other': 0.0016556291390728477}
+  C rows seen: {'train': 0, 'early_stopping_val': 0}

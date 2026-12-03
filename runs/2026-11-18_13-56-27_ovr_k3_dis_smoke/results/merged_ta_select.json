@@ -1,0 +1,174 @@
+{
+  "model": "merged_ta",
+  "method": "ta",
+  "mergekit_method": "task_arithmetic",
+  "mergekit_config": {
+    "base_model": "/u1/users/scb052/Projects/each-bug-class-predictor-merge/models/base_k3",
+    "dtype": "float32",
+    "merge_method": "task_arithmetic",
+    "modules": {
+      "default": {
+        "slices": [
+          {
+            "sources": [
+              {
+                "layer_range": [
+                  0,
+                  12
+                ],
+                "model": "/u1/users/scb052/Projects/each-bug-class-predictor-merge/runs/2026-11-18_13-56-27_ovr_k3_dis_smoke/models/spec_a",
+                "parameters": {
+                  "weight": 1.0
+                }
+              },
+              {
+                "layer_range": [
+                  0,
+                  12
+                ],
+                "model": "/u1/users/scb052/Projects/each-bug-class-predictor-merge/runs/2026-11-18_13-56-27_ovr_k3_dis_smoke/models/spec_b",
+                "parameters": {
+                  "weight": 1.0
+                }
+              },
+              {
+                "layer_range": [
+                  0,
+                  12
+                ],
+                "model": "/u1/users/scb052/Projects/each-bug-class-predictor-merge/runs/2026-11-18_13-56-27_ovr_k3_dis_smoke/models/spec_c",
+                "parameters": {
+                  "weight": 1.0
+                }
+              },
+              {
+                "layer_range": [
+                  0,
+                  12
+                ],
+                "model": "/u1/users/scb052/Projects/each-bug-class-predictor-merge/models/base_k3"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "parameters": {
+      "lambda": 0.5,
+      "normalize": false
+    }
+  },
+  "selected": {
+    "lambda": 0.5
+  },
+  "platt": {
+    "A": [
+      0.20634499691634348,
+      -0.7120107045285172
+    ],
+    "B": [
+      0.39197908223264477,
+      -0.655624531369134
+    ],
+    "C": [
+      0.013696526581327157,
+      -2.358746630270372
+    ]
+  },
+  "best_val_macro_f1": 0.0989,
+  "best_val_macro_f1_raw": 0.0399,
+  "val": {
+    "accuracy": 0.24666666666666667,
+    "macro_precision": 0.06166666666666667,
+    "macro_recall": 0.25,
+    "macro_f1": 0.09893048128342247,
+    "macro_auc": 0.5085336030965327,
+    "per_class": {
+      "A": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "auc": 0.5901,
+        "support": 100
+      },
+      "B": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "auc": 0.5830500000000001,
+        "support": 100
+      },
+      "C": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "auc": 0.514177428411005,
+        "support": 26
+      },
+      "Other": {
+        "precision": 0.24666666666666667,
+        "recall": 1.0,
+        "f1": 0.39572192513368987,
+        "auc": 0.3468069839751256,
+        "support": 74
+      }
+    },
+    "confusion": [
+      [
+        0,
+        0,
+        0,
+        100
+      ],
+      [
+        0,
+        0,
+        0,
+        100
+      ],
+      [
+        0,
+        0,
+        0,
+        26
+      ],
+      [
+        0,
+        0,
+        0,
+        74
+      ]
+    ]
+  },
+  "grid": [
+    {
+      "lambda": 0.5,
+      "val_macro_f1": 0.0989,
+      "val_macro_f1_raw": 0.0399
+    },
+    {
+      "lambda": 1.0,
+      "val_macro_f1": 0.0989,
+      "val_macro_f1_raw": 0.0399
+    }
+  ],
+  "sanity_check_spec_a_alone": {
+    "ta": {
+      "max_abs_weight_diff": 1.4551915228366852e-11,
+      "same_predictions": true,
+      "max_abs_logit_diff": 0.0003662109375
+    },
+    "ties": {
+      "max_abs_weight_diff": 1.4551915228366852e-11,
+      "same_predictions": true,
+      "max_abs_logit_diff": 0.0003662109375
+    },
+    "dare_ties": {
+      "max_abs_weight_diff": 1.4551915228366852e-11,
+      "same_predictions": true,
+      "max_abs_logit_diff": 0.0003662109375
+    }
+  },
+  "seed": 42,
+  "minutes": 0.12
+}

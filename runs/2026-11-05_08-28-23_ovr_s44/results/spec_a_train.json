@@ -1,0 +1,133 @@
+{
+  "model": "spec_a",
+  "settings": {
+    "model": "spec_a",
+    "run_dir": "runs/2026-11-05_08-28-23_ovr_s44",
+    "neg_ratio": 1.0,
+    "seed": 44,
+    "input": "edit",
+    "epochs": 20,
+    "patience": 5,
+    "lr": 2e-05,
+    "batch_size": 32,
+    "weight_decay": 0.01,
+    "warmup": 0.1,
+    "smoke": false,
+    "epochs_run": 13,
+    "base": "models/base",
+    "max_len": 256,
+    "eval_batch": 256,
+    "head": "shared, frozen",
+    "optimizer": "adamw_torch_fused",
+    "loss": "binary CE on output 0"
+  },
+  "own_class": "A",
+  "train_rows": {
+    "A": 6448,
+    "B": 1935,
+    "Other": 4513
+  },
+  "rows": {
+    "train": 12896,
+    "val": 2838
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "step": 403,
+      "train_loss": 0.5773,
+      "val_own_auc": 0.9551
+    },
+    {
+      "epoch": 2,
+      "step": 806,
+      "train_loss": 0.1633,
+      "val_own_auc": 0.9943
+    },
+    {
+      "epoch": 3,
+      "step": 1209,
+      "train_loss": 0.0558,
+      "val_own_auc": 0.9983
+    },
+    {
+      "epoch": 4,
+      "step": 1612,
+      "train_loss": 0.0282,
+      "val_own_auc": 0.9984
+    },
+    {
+      "epoch": 5,
+      "step": 2015,
+      "train_loss": 0.0209,
+      "val_own_auc": 0.9971
+    },
+    {
+      "epoch": 6,
+      "step": 2418,
+      "train_loss": 0.0128,
+      "val_own_auc": 0.9975
+    },
+    {
+      "epoch": 7,
+      "step": 2821,
+      "train_loss": 0.0141,
+      "val_own_auc": 0.9984
+    },
+    {
+      "epoch": 8,
+      "step": 3224,
+      "train_loss": 0.0115,
+      "val_own_auc": 0.9985
+    },
+    {
+      "epoch": 9,
+      "step": 3627,
+      "train_loss": 0.0108,
+      "val_own_auc": 0.9981
+    },
+    {
+      "epoch": 10,
+      "step": 4030,
+      "train_loss": 0.0109,
+      "val_own_auc": 0.9977
+    },
+    {
+      "epoch": 11,
+      "step": 4433,
+      "train_loss": 0.0113,
+      "val_own_auc": 0.9984
+    },
+    {
+      "epoch": 12,
+      "step": 4836,
+      "train_loss": 0.0097,
+      "val_own_auc": 0.9964
+    },
+    {
+      "epoch": 13,
+      "step": 5239,
+      "train_loss": 0.0081,
+      "val_own_auc": 0.9984
+    }
+  ],
+  "best_epoch": 8,
+  "val_metric": "own_auc",
+  "best_val": 0.9985,
+  "val": {
+    "auc": 0.9985216856852588,
+    "precision": 0.9699248120300752,
+    "recall": 0.9892638036809815,
+    "f1": 0.979498861047836,
+    "claim_rate": {
+      "A": 0.9892638036809815,
+      "B": 0.021374045801526718,
+      "Other": 0.003919007184846506
+    }
+  },
+  "platt": [
+    0.9159506178677519,
+    -1.2045598304506944
+  ],
+  "minutes": 16.24
+}

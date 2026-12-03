@@ -1,0 +1,70 @@
+{
+  "host": "soarserver-5",
+  "os": "Linux-6.8.0-136-generic-x86_64-with-glibc2.39",
+  "gpus": [
+    {
+      "index": 0,
+      "name": "NVIDIA L4",
+      "memory_mib": 23034,
+      "power_limit_w": 72.0,
+      "nvml_energy_counter": true
+    }
+  ],
+  "driver": "595.84",
+  "bf16": true,
+  "cpu": {
+    "model": "INTEL(R) XEON(R) SILVER 4510",
+    "threads": 48,
+    "cores": 24
+  },
+  "rapl_readable": false,
+  "codecarbon": {
+    "version": "3.3.2",
+    "tracking_mode": "machine",
+    "gpu": "measured (NVML energy counter)",
+    "cpu": "estimated (cpu_load): TDP 300.0 W x (0.1 + 0.9 x load^3)",
+    "cpu_mode": "cpu_load",
+    "cpu_tdp_w": 300.0,
+    "cpu_tdp_generic": false,
+    "ram": "estimated from the number of memory modules: 54.0 W",
+    "ram_w": 54.0
+  },
+  "location": {
+    "country": "CAN",
+    "region": "saskatchewan",
+    "carbon_intensity_g_per_kwh": 654.9
+  },
+  "pue": 1.0,
+  "idle": {
+    "seconds": 30.0,
+    "total_w": 101.0,
+    "gpu_w": 17.0,
+    "cpu_w": 30.0,
+    "ram_w": 54.0,
+    "foreign_cpu_cores": 0.018
+  },
+  "versions": {
+    "python": "3.11.16",
+    "torch": "2.14.0+cu126",
+    "cuda": "12.6",
+    "transformers": "5.20.2",
+    "mergekit": "0.1.5",
+    "scikit-learn": "1.9.1",
+    "datasets": "5.1.0"
+  },
+  "git": {
+    "commit": "8902e7bbfb5cc81bc56e4a7ae18038fa424afa35",
+    "branch": "feat/sustainability-analysis",
+    "uncommitted_code": false
+  },
+  "others_now": {
+    "users": [
+      "nca961"
+    ],
+    "load_1min": 0.52880859375,
+    "foreign_gpu_procs": 0
+  },
+  "seed": 43,
+  "smoke": true,
+  "ram_gib": 755.6
+}

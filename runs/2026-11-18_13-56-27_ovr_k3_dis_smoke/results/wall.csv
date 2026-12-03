@@ -1,0 +1,8 @@
+stage,seed,pid,wall_s
+check,42,1264533,36.29
+adopt_spec_c,42,1264752,8.12
+adopt_joint,42,1265027,7.99
+spec_a,42,1265255,16.75
+spec_b,42,1265597,15.5
+merge,42,1265993,44.85
+evaluate,42,1267129,108.61

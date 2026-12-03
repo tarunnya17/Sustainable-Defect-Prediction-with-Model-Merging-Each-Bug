@@ -1,0 +1,184 @@
+{
+  "model": "merged_ta",
+  "method": "ta",
+  "mergekit_method": "task_arithmetic",
+  "mergekit_config": {
+    "base_model": "/u1/users/scb052/Projects/each-bug-class-predictor-merge/models/base",
+    "dtype": "float32",
+    "merge_method": "task_arithmetic",
+    "modules": {
+      "default": {
+        "slices": [
+          {
+            "sources": [
+              {
+                "layer_range": [
+                  0,
+                  12
+                ],
+                "model": "/u1/users/scb052/Projects/each-bug-class-predictor-merge/runs/2026-10-28_14-01-30_ovr/models/spec_a",
+                "parameters": {
+                  "weight": 1.0
+                }
+              },
+              {
+                "layer_range": [
+                  0,
+                  12
+                ],
+                "model": "/u1/users/scb052/Projects/each-bug-class-predictor-merge/runs/2026-10-28_14-01-30_ovr/models/spec_b",
+                "parameters": {
+                  "weight": 1.0
+                }
+              },
+              {
+                "layer_range": [
+                  0,
+                  12
+                ],
+                "model": "/u1/users/scb052/Projects/each-bug-class-predictor-merge/models/base"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "parameters": {
+      "lambda": 0.9,
+      "normalize": false
+    }
+  },
+  "selected": {
+    "lambda": 0.9
+  },
+  "platt": {
+    "A": [
+      1.623637512521881,
+      1.158964169694315
+    ],
+    "B": [
+      1.5683108140989934,
+      -3.347203574579819
+    ]
+  },
+  "best_val_macro_f1": 0.9499,
+  "best_val_macro_f1_raw": 0.9216,
+  "val": {
+    "accuracy": 0.9534883720930233,
+    "macro_precision": 0.9629769217995112,
+    "macro_recall": 0.9385450620824538,
+    "macro_f1": 0.949859375562926,
+    "macro_auc": 0.9859143545104018,
+    "per_class": {
+      "A": {
+        "precision": 0.9967213114754099,
+        "recall": 0.9325153374233128,
+        "f1": 0.9635499207606973,
+        "auc": 0.986882854641079,
+        "support": 652
+      },
+      "B": {
+        "precision": 0.9560260586319218,
+        "recall": 0.8961832061068702,
+        "f1": 0.9251379038613081,
+        "auc": 0.9815080444657363,
+        "support": 655
+      },
+      "Other": {
+        "precision": 0.936183395291202,
+        "recall": 0.9869366427171783,
+        "f1": 0.9608903020667726,
+        "auc": 0.9893521644243902,
+        "support": 1531
+      }
+    },
+    "confusion": [
+      [
+        608,
+        7,
+        37
+      ],
+      [
+        2,
+        587,
+        66
+      ],
+      [
+        0,
+        20,
+        1511
+      ]
+    ]
+  },
+  "grid": [
+    {
+      "lambda": 0.1,
+      "val_macro_f1": 0.2347,
+      "val_macro_f1_raw": 0.1245
+    },
+    {
+      "lambda": 0.2,
+      "val_macro_f1": 0.468,
+      "val_macro_f1_raw": 0.3001
+    },
+    {
+      "lambda": 0.3,
+      "val_macro_f1": 0.6565,
+      "val_macro_f1_raw": 0.3614
+    },
+    {
+      "lambda": 0.4,
+      "val_macro_f1": 0.763,
+      "val_macro_f1_raw": 0.5488
+    },
+    {
+      "lambda": 0.5,
+      "val_macro_f1": 0.8529,
+      "val_macro_f1_raw": 0.6768
+    },
+    {
+      "lambda": 0.6,
+      "val_macro_f1": 0.9012,
+      "val_macro_f1_raw": 0.8191
+    },
+    {
+      "lambda": 0.7,
+      "val_macro_f1": 0.9271,
+      "val_macro_f1_raw": 0.884
+    },
+    {
+      "lambda": 0.8,
+      "val_macro_f1": 0.9365,
+      "val_macro_f1_raw": 0.9131
+    },
+    {
+      "lambda": 0.9,
+      "val_macro_f1": 0.9499,
+      "val_macro_f1_raw": 0.9216
+    },
+    {
+      "lambda": 1.0,
+      "val_macro_f1": 0.9496,
+      "val_macro_f1_raw": 0.921
+    }
+  ],
+  "sanity_check_spec_a_alone": {
+    "ta": {
+      "max_abs_weight_diff": 9.313225746154785e-10,
+      "same_predictions": true,
+      "max_abs_logit_diff": 0.2129974365234375
+    },
+    "ties": {
+      "max_abs_weight_diff": 9.313225746154785e-10,
+      "same_predictions": true,
+      "max_abs_logit_diff": 0.2129974365234375
+    },
+    "dare_ties": {
+      "max_abs_weight_diff": 9.313225746154785e-10,
+      "same_predictions": true,
+      "max_abs_logit_diff": 0.2129974365234375
+    }
+  },
+  "seed": 42,
+  "minutes": 1.63
+}

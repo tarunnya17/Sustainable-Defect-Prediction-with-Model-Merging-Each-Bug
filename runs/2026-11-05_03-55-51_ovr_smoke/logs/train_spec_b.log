@@ -1,0 +1,21 @@
+[codecarbon INFO @ 03:57:51] offline tracker init
+[codecarbon WARNING @ 03:57:51] Multiple instances of codecarbon are allowed to run at the same time.
+[codecarbon WARNING @ 03:57:51] 	RAPL - Permission denied reading RAPL file /sys/class/powercap/intel-rapl/subsystem/intel-rapl:1/intel-rapl:1:0/energy_uj. You can grant read permission with: sudo chmod -R a+r /sys/class/powercap/* (this does not persist across reboots, see https://docs.codecarbon.io/latest/how-to/troubleshooting/#rapl-permission-denied for a permanent setup)
+[codecarbon WARNING @ 03:57:53] No CPU tracking mode found. Falling back on estimation based on TDP for CPU. 
+ Linux OS detected: Please ensure RAPL files exist, and are readable, at /sys/class/powercap/intel-rapl/subsystem to measure CPU
+
+[codecarbon WARNING @ 03:57:53] No CPU tracking mode found. Falling back on CPU load mode.
+spec_b: train 400 {'A': 100, 'B': 200, 'Other': 100}  val 300  input edit  seed 42  own class B  neg ratio 1.0
+Map:   0%|          | 0/400 [00:00<?, ? examples/s]Map: 100%|██████████| 400/400 [00:00<00:00, 3146.03 examples/s]Map: 100%|██████████| 400/400 [00:00<00:00, 3080.02 examples/s]
+Map:   0%|          | 0/300 [00:00<?, ? examples/s]Map: 100%|██████████| 300/300 [00:00<00:00, 4506.43 examples/s]
+Loading weights:   0%|          | 0/201 [00:00<?, ?it/s]Loading weights:  11%|█         | 22/201 [00:00<00:00, 208.98it/s]Loading weights:  25%|██▍       | 50/201 [00:00<00:00, 249.32it/s]Loading weights:  40%|███▉      | 80/201 [00:00<00:00, 271.20it/s]Loading weights:  55%|█████▍    | 110/201 [00:00<00:00, 280.98it/s]Loading weights:  85%|████████▌ | 171/201 [00:00<00:00, 397.11it/s]Loading weights: 100%|██████████| 201/201 [00:00<00:00, 377.70it/s]
+{'loss': '0.6914', 'grad_norm': '0.6742', 'learning_rate': '1.217e-05', 'epoch': '1'}
+{'eval_loss': '0.6921', 'eval_own_auc': '0.6129', 'eval_runtime': '0.8085', 'eval_samples_per_second': '371.1', 'eval_steps_per_second': '2.474', 'epoch': '1'}
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  1.68it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  1.68it/s]
+{'loss': '0.6865', 'grad_norm': '0.8982', 'learning_rate': '8.696e-07', 'epoch': '2'}
+{'eval_loss': '0.6803', 'eval_own_auc': '0.6435', 'eval_runtime': '0.7754', 'eval_samples_per_second': '386.9', 'eval_steps_per_second': '2.579', 'epoch': '2'}
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  1.85it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  1.85it/s]
+{'train_runtime': '9.086', 'train_samples_per_second': '88.05', 'train_steps_per_second': '2.862', 'train_loss': '0.689', 'epoch': '2'}
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  1.82it/s]Writing model shards: 100%|██████████| 1/1 [00:00<00:00,  1.82it/s]
+  best epoch 2  val own_auc 0.6435  (recomputed 0.6435)  0.33 min
+  claims (calibrated p >= 0.5) per true class: {'A': 0.0, 'B': 0.0, 'Other': 0.0}

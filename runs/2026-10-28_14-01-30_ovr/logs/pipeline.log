@@ -1,0 +1,17 @@
+2026-10-28 14:01:30  run runs/2026-10-28_14-01-30_ovr  GPU 1  input edit  neg ratio 1  from stage 1 
+2026-10-28 14:01:30  stage 3: train_spec_a
+  best epoch 9  val own_auc 0.999  (recomputed 0.9990)  9.81 min
+  claims (calibrated p >= 0.5) per true class: {'A': 0.9969325153374233, 'B': 0.021374045801526718, 'Other': 0.001959503592423253}
+2026-10-28 14:11:26  stage 3: train_spec_b
+  best epoch 7  val own_auc 0.9912  (recomputed 0.9912)  9.2 min
+  claims (calibrated p >= 0.5) per true class: {'A': 0.03680981595092025, 'B': 0.9603053435114504, 'Other': 0.045721750489875895}
+2026-10-28 14:20:46  stage 3: train_joint
+  best epoch 19  val macro_f1 0.989  (recomputed 0.9890)  36.24 min
+2026-10-28 14:57:09  stage 4: merge
+avg: chose {}  val macro-F1 0.8534  (1 merges)
+ta: chose {'lambda': 0.9}  val macro-F1 0.9499  (10 merges)
+ties: chose {'density': 0.2, 'lambda': 2.0}  val macro-F1 0.9603  (36 merges)
+dare_ties: chose {'density': 0.5, 'lambda': 1.25}  val macro-F1 0.9541  (30 merges)
+2026-10-28 15:12:18  stage 5: evaluate
+2026-10-28 15:22:14  stage 6: report
+2026-10-28 15:22:20  finished: tables in runs/2026-10-28_14-01-30_ovr/summary.md

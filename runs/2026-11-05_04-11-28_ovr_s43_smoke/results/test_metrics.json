@@ -1,0 +1,691 @@
+{
+  "rows": 300,
+  "class_counts": {
+    "A": 100,
+    "B": 100,
+    "Other": 100
+  },
+  "bootstrap": {
+    "n_resamples": 1000,
+    "method": "percentile",
+    "seed": 42
+  },
+  "models": {
+    "majority": {
+      "accuracy": 0.3333333333333333,
+      "macro_precision": 0.1111111111111111,
+      "macro_recall": 0.3333333333333333,
+      "macro_f1": 0.16666666666666666,
+      "macro_auc": 0.5,
+      "per_class": {
+        "A": {
+          "precision": 0.3333333333333333,
+          "recall": 1.0,
+          "f1": 0.5,
+          "auc": 0.5,
+          "support": 100
+        },
+        "B": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "auc": 0.5,
+          "support": 100
+        },
+        "Other": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "auc": 0.5,
+          "support": 100
+        }
+      },
+      "confusion": [
+        [
+          100,
+          0,
+          0
+        ],
+        [
+          100,
+          0,
+          0
+        ],
+        [
+          100,
+          0,
+          0
+        ]
+      ],
+      "ci95": {
+        "macro_f1": [
+          0.1458,
+          0.1871
+        ],
+        "macro_auc": [
+          0.5,
+          0.5
+        ]
+      }
+    },
+    "tfidf": {
+      "accuracy": 0.5833333333333334,
+      "macro_precision": 0.5863114789996934,
+      "macro_recall": 0.5833333333333334,
+      "macro_f1": 0.5822752105676048,
+      "macro_auc": 0.7519,
+      "per_class": {
+        "A": {
+          "precision": 0.6162790697674418,
+          "recall": 0.53,
+          "f1": 0.5698924731182796,
+          "auc": 0.7588,
+          "support": 100
+        },
+        "B": {
+          "precision": 0.5833333333333334,
+          "recall": 0.56,
+          "f1": 0.5714285714285714,
+          "auc": 0.7291500000000001,
+          "support": 100
+        },
+        "Other": {
+          "precision": 0.559322033898305,
+          "recall": 0.66,
+          "f1": 0.6055045871559633,
+          "auc": 0.76775,
+          "support": 100
+        }
+      },
+      "confusion": [
+        [
+          53,
+          22,
+          25
+        ],
+        [
+          17,
+          56,
+          27
+        ],
+        [
+          16,
+          18,
+          66
+        ]
+      ],
+      "ci95": {
+        "macro_f1": [
+          0.5262,
+          0.637
+        ],
+        "macro_auc": [
+          0.7057,
+          0.793
+        ]
+      },
+      "diff_to_joint": {
+        "macro_f1": 0.3845,
+        "macro_f1_ci95": [
+          0.317,
+          0.4456
+        ],
+        "macro_auc": 0.1598,
+        "macro_auc_ci95": [
+          0.1138,
+          0.2056
+        ]
+      }
+    },
+    "base": {
+      "accuracy": 0.3333333333333333,
+      "macro_precision": 0.1111111111111111,
+      "macro_recall": 0.3333333333333333,
+      "macro_f1": 0.16666666666666666,
+      "macro_auc": 0.5034333333333333,
+      "per_class": {
+        "A": {
+          "precision": 0.3333333333333333,
+          "recall": 1.0,
+          "f1": 0.5,
+          "auc": 0.54945,
+          "support": 100
+        },
+        "B": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "auc": 0.46490000000000004,
+          "support": 100
+        },
+        "Other": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "auc": 0.49595,
+          "support": 100
+        }
+      },
+      "confusion": [
+        [
+          100,
+          0,
+          0
+        ],
+        [
+          100,
+          0,
+          0
+        ],
+        [
+          100,
+          0,
+          0
+        ]
+      ],
+      "ci95": {
+        "macro_f1": [
+          0.1458,
+          0.1871
+        ],
+        "macro_auc": [
+          0.4527,
+          0.5522
+        ]
+      },
+      "diff_to_joint": {
+        "macro_f1": -0.0312,
+        "macro_f1_ci95": [
+          -0.0781,
+          0.0122
+        ],
+        "macro_auc": -0.0887,
+        "macro_auc_ci95": [
+          -0.1466,
+          -0.0299
+        ]
+      }
+    },
+    "joint": {
+      "accuracy": 0.3433333333333333,
+      "macro_precision": 0.2793103448275862,
+      "macro_recall": 0.3433333333333333,
+      "macro_f1": 0.19782439782439784,
+      "macro_auc": 0.5921333333333334,
+      "per_class": {
+        "A": {
+          "precision": 0.5,
+          "recall": 0.05,
+          "f1": 0.09090909090909091,
+          "auc": 0.64375,
+          "support": 100
+        },
+        "B": {
+          "precision": 0.33793103448275863,
+          "recall": 0.98,
+          "f1": 0.5025641025641026,
+          "auc": 0.56745,
+          "support": 100
+        },
+        "Other": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "auc": 0.5652000000000001,
+          "support": 100
+        }
+      },
+      "confusion": [
+        [
+          5,
+          95,
+          0
+        ],
+        [
+          2,
+          98,
+          0
+        ],
+        [
+          3,
+          97,
+          0
+        ]
+      ],
+      "ci95": {
+        "macro_f1": [
+          0.165,
+          0.2346
+        ],
+        "macro_auc": [
+          0.5409,
+          0.6405
+        ]
+      }
+    },
+    "ensemble": {
+      "accuracy": 0.3333333333333333,
+      "macro_precision": 0.1111111111111111,
+      "macro_recall": 0.3333333333333333,
+      "macro_f1": 0.16666666666666666,
+      "macro_auc": 0.5891833333333333,
+      "per_class": {
+        "A": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "auc": 0.6097,
+          "support": 100
+        },
+        "B": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "auc": 0.5921000000000001,
+          "support": 100
+        },
+        "Other": {
+          "precision": 0.3333333333333333,
+          "recall": 1.0,
+          "f1": 0.5,
+          "auc": 0.56575,
+          "support": 100
+        }
+      },
+      "confusion": [
+        [
+          0,
+          0,
+          100
+        ],
+        [
+          0,
+          0,
+          100
+        ],
+        [
+          0,
+          0,
+          100
+        ]
+      ],
+      "ci95": {
+        "macro_f1": [
+          0.1445,
+          0.1859
+        ],
+        "macro_auc": [
+          0.5405,
+          0.6356
+        ]
+      },
+      "diff_to_joint": {
+        "macro_f1": -0.0312,
+        "macro_f1_ci95": [
+          -0.0779,
+          0.0111
+        ],
+        "macro_auc": -0.003,
+        "macro_auc_ci95": [
+          -0.0434,
+          0.042
+        ]
+      }
+    },
+    "merged_avg": {
+      "accuracy": 0.3333333333333333,
+      "macro_precision": 0.1111111111111111,
+      "macro_recall": 0.3333333333333333,
+      "macro_f1": 0.16666666666666666,
+      "macro_auc": 0.5788000000000001,
+      "per_class": {
+        "A": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "auc": 0.583375,
+          "support": 100
+        },
+        "B": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "auc": 0.573425,
+          "support": 100
+        },
+        "Other": {
+          "precision": 0.3333333333333333,
+          "recall": 1.0,
+          "f1": 0.5,
+          "auc": 0.5796,
+          "support": 100
+        }
+      },
+      "confusion": [
+        [
+          0,
+          0,
+          100
+        ],
+        [
+          0,
+          0,
+          100
+        ],
+        [
+          0,
+          0,
+          100
+        ]
+      ],
+      "ci95": {
+        "macro_f1": [
+          0.1445,
+          0.1859
+        ],
+        "macro_auc": [
+          0.5325,
+          0.6241
+        ]
+      },
+      "diff_to_joint": {
+        "macro_f1": -0.0312,
+        "macro_f1_ci95": [
+          -0.0779,
+          0.0111
+        ],
+        "macro_auc": -0.0133,
+        "macro_auc_ci95": [
+          -0.0585,
+          0.0375
+        ]
+      },
+      "diff_to_ensemble": {
+        "macro_f1": 0.0,
+        "macro_f1_ci95": [
+          0.0,
+          0.0
+        ],
+        "macro_auc": -0.0104,
+        "macro_auc_ci95": [
+          -0.0397,
+          0.0179
+        ]
+      }
+    },
+    "merged_ta": {
+      "accuracy": 0.3333333333333333,
+      "macro_precision": 0.1111111111111111,
+      "macro_recall": 0.3333333333333333,
+      "macro_f1": 0.16666666666666666,
+      "macro_auc": 0.5790000000000001,
+      "per_class": {
+        "A": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "auc": 0.583375,
+          "support": 100
+        },
+        "B": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "auc": 0.573775,
+          "support": 100
+        },
+        "Other": {
+          "precision": 0.3333333333333333,
+          "recall": 1.0,
+          "f1": 0.5,
+          "auc": 0.57985,
+          "support": 100
+        }
+      },
+      "confusion": [
+        [
+          0,
+          0,
+          100
+        ],
+        [
+          0,
+          0,
+          100
+        ],
+        [
+          0,
+          0,
+          100
+        ]
+      ],
+      "ci95": {
+        "macro_f1": [
+          0.1445,
+          0.1859
+        ],
+        "macro_auc": [
+          0.5327,
+          0.6243
+        ]
+      },
+      "diff_to_joint": {
+        "macro_f1": -0.0312,
+        "macro_f1_ci95": [
+          -0.0779,
+          0.0111
+        ],
+        "macro_auc": -0.0131,
+        "macro_auc_ci95": [
+          -0.0583,
+          0.0377
+        ]
+      },
+      "diff_to_ensemble": {
+        "macro_f1": 0.0,
+        "macro_f1_ci95": [
+          0.0,
+          0.0
+        ],
+        "macro_auc": -0.0102,
+        "macro_auc_ci95": [
+          -0.0394,
+          0.0182
+        ]
+      }
+    },
+    "merged_ties": {
+      "accuracy": 0.3333333333333333,
+      "macro_precision": 0.1111111111111111,
+      "macro_recall": 0.3333333333333333,
+      "macro_f1": 0.16666666666666666,
+      "macro_auc": 0.5871166666666666,
+      "per_class": {
+        "A": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "auc": 0.602,
+          "support": 100
+        },
+        "B": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "auc": 0.581,
+          "support": 100
+        },
+        "Other": {
+          "precision": 0.3333333333333333,
+          "recall": 1.0,
+          "f1": 0.5,
+          "auc": 0.5783499999999999,
+          "support": 100
+        }
+      },
+      "confusion": [
+        [
+          0,
+          0,
+          100
+        ],
+        [
+          0,
+          0,
+          100
+        ],
+        [
+          0,
+          0,
+          100
+        ]
+      ],
+      "ci95": {
+        "macro_f1": [
+          0.1445,
+          0.1859
+        ],
+        "macro_auc": [
+          0.541,
+          0.6323
+        ]
+      },
+      "diff_to_joint": {
+        "macro_f1": -0.0312,
+        "macro_f1_ci95": [
+          -0.0779,
+          0.0111
+        ],
+        "macro_auc": -0.005,
+        "macro_auc_ci95": [
+          -0.0444,
+          0.0388
+        ]
+      },
+      "diff_to_ensemble": {
+        "macro_f1": 0.0,
+        "macro_f1_ci95": [
+          0.0,
+          0.0
+        ],
+        "macro_auc": -0.0021,
+        "macro_auc_ci95": [
+          -0.0264,
+          0.0222
+        ]
+      }
+    },
+    "merged_dare_ties": {
+      "accuracy": 0.3333333333333333,
+      "macro_precision": 0.1111111111111111,
+      "macro_recall": 0.3333333333333333,
+      "macro_f1": 0.16666666666666666,
+      "macro_auc": 0.5880833333333334,
+      "per_class": {
+        "A": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "auc": 0.60075,
+          "support": 100
+        },
+        "B": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "auc": 0.5827499999999999,
+          "support": 100
+        },
+        "Other": {
+          "precision": 0.3333333333333333,
+          "recall": 1.0,
+          "f1": 0.5,
+          "auc": 0.5807500000000001,
+          "support": 100
+        }
+      },
+      "confusion": [
+        [
+          0,
+          0,
+          100
+        ],
+        [
+          0,
+          0,
+          100
+        ],
+        [
+          0,
+          0,
+          100
+        ]
+      ],
+      "ci95": {
+        "macro_f1": [
+          0.1445,
+          0.1859
+        ],
+        "macro_auc": [
+          0.541,
+          0.6331
+        ]
+      },
+      "diff_to_joint": {
+        "macro_f1": -0.0312,
+        "macro_f1_ci95": [
+          -0.0779,
+          0.0111
+        ],
+        "macro_auc": -0.004,
+        "macro_auc_ci95": [
+          -0.0453,
+          0.041
+        ]
+      },
+      "diff_to_ensemble": {
+        "macro_f1": 0.0,
+        "macro_f1_ci95": [
+          0.0,
+          0.0
+        ],
+        "macro_auc": -0.0011,
+        "macro_auc_ci95": [
+          -0.0249,
+          0.0218
+        ]
+      }
+    }
+  },
+  "specialists": {
+    "spec_a": {
+      "auc": 0.6056,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "claim_rate": {
+        "A": 0.0,
+        "B": 0.0,
+        "Other": 0.0
+      }
+    },
+    "spec_b": {
+      "auc": 0.5926,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "claim_rate": {
+        "A": 0.0,
+        "B": 0.0,
+        "Other": 0.0
+      }
+    }
+  },
+  "macro_f1_uncalibrated": {
+    "ensemble": 0.2762,
+    "merged_avg": 0.1667,
+    "merged_ta": 0.1667,
+    "merged_ties": 0.18,
+    "merged_dare_ties": 0.2734
+  }
+}

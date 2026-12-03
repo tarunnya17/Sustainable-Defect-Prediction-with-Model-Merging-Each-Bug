@@ -1,0 +1,23 @@
+2026-11-18 16:42:20  run runs/2026-11-18_16-42-20_ovr_k3_s44  host soarserver-5  GPU 0  input edit  neg ratio 1  seed 44  bench 0  K 3  disjoint 0  source runs/2026-11-05_08-28-23_ovr_s44  from stage 0 
+2026-11-18 16:42:20  stage 0: energy_check
+  GPU measured (NVML energy counter); NVML energy counter works: True
+  CPU estimated (cpu_load): TDP 300.0 W x (0.1 + 0.9 x load^3)  (RAPL readable: False)
+  RAM estimated from the number of memory modules: 54.0 W
+  idle {'seconds': 300.0, 'total_w': np.float64(100.5), 'gpu_w': 16.5, 'cpu_w': 30.0, 'ram_w': 54.0, 'foreign_cpu_cores': 0.017}
+2026-11-18 16:48:27  stage 3: adopt_spec_a
+spec_a: adopted from runs/2026-11-05_08-28-23_ovr_s44  check {'max_abs_logit_diff': 0.03125, 'same_sign_every_row': True, 'outputs': ['A']}  claims {'A': 0.9892638036809815, 'B': 0.021374045801526718, 'C': 0.0, 'Other': 0.004966887417218543}  C rows seen {'train': 1090, 'early_stopping_val': 323}
+2026-11-18 16:49:41  stage 3: adopt_spec_b
+spec_b: adopted from runs/2026-11-05_08-28-23_ovr_s44  check {'max_abs_logit_diff': 0.03125, 'same_sign_every_row': True, 'outputs': ['B']}  claims {'A': 0.010736196319018405, 'B': 0.9450381679389313, 'C': 0.02786377708978328, 'Other': 0.0347682119205298}  C rows seen {'train': 972, 'early_stopping_val': 323}
+2026-11-18 16:50:56  stage 3: train_spec_c
+  best epoch 4  val own_auc 0.9994  (recomputed 0.9994)  6.44 min
+  claims (calibrated p >= 0.5) per true class: {'A': 0.0015337423312883436, 'B': 0.007633587786259542, 'C': 0.9938080495356038, 'Other': 0.020695364238410598}
+2026-11-18 16:58:27  stage 3: train_joint
+  best epoch 5  val macro_f1 0.982  (recomputed 0.9820)  24.84 min
+2026-11-18 17:24:23  stage 4: merge
+avg: chose {}  val macro-F1 0.8008  (1 merges)
+ta: chose {'lambda': 0.9}  val macro-F1 0.8958  (10 merges)
+ties: chose {'density': 0.1, 'lambda': 2.0}  val macro-F1 0.9078  (36 merges)
+dare_ties: chose {'density': 0.5, 'lambda': 1.25}  val macro-F1 0.8923  (30 merges)
+2026-11-18 17:35:32  stage 5: evaluate
+2026-11-18 17:41:55  stage 6: report
+2026-11-18 17:42:00  finished: tables in runs/2026-11-18_16-42-20_ovr_k3_s44/summary.md

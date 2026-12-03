@@ -9,9 +9,10 @@ Reads only what train.py, merge.py and evaluate.py wrote (results/test_probs.par
 Prints Markdown tables:
   1. Did the skew make specialists? Per-class test F1 of the two specialists (and the joint model).
   2. Test macro-F1 [95% CI] of every model, one column per run.
-  3. Headline merge (best on validation) against the joint model and the ensemble, per run.
+  3. Headline merge (best on validation) against the joint model, per run.
   4. Paired macro-F1 difference of each run minus the LAST run (pass the 0.5 control last), with
-     95% CI, for the specialists, the ensemble, every merge and the headline merge.
+     95% CI, for the specialists, every merge and the headline merge.
+(The ensemble was removed on 2026-11-18, user decision.)
 
 Usage:  .venv/bin/python src/compare_runs.py --runs runs/<k80> runs/<k50>  >  reports/key_share_comparison.md
 """
@@ -25,8 +26,8 @@ from sklearn.metrics import f1_score
 
 from common import CLASSES, LOC, MERGED, ROOT, bootstrap_ci, headline_merge, macro_f1
 
-SHOWN = ["spec_a", "spec_b", "joint", "ensemble"] + MERGED
-NAMES = {"spec_a": "Specialist A", "spec_b": "Specialist B", "joint": "Joint baseline", "ensemble": "Ensemble",
+SHOWN = ["spec_a", "spec_b", "joint"] + MERGED
+NAMES = {"spec_a": "Specialist A", "spec_b": "Specialist B", "joint": "Joint baseline",
          "merged_avg": "Merged: weight average", "merged_ta": "Merged: task arithmetic", "merged_ties": "Merged: TIES",
          "merged_dare_ties": "Merged: DARE-TIES", "headline": "Headline merge (best on validation)"}
 
@@ -83,19 +84,19 @@ def main() -> None:
         rows.append(row)
     out += ["## 2. Test macro-F1 [95% CI]", "", md(pd.DataFrame(rows)), ""]
 
-    # 3. Headline merge against the joint model and the ensemble -------------------------
+    # 3. Headline merge against the joint model -----------------------------------------
     rows = []
     for r in runs:
         m = r["metrics"][r["headline"]]
         rows.append({"key share": f"{r['share']:.0%}", "headline merge": NAMES[r["headline"]],
                      **{f"Δ macro F1 vs {name} [95% CI]": f"{m[key]['macro_f1']:+.4f} [{m[key]['macro_f1_ci95'][0]:+.3f}, {m[key]['macro_f1_ci95'][1]:+.3f}]"
-                        for name, key in [("joint", "diff_to_joint"), ("ensemble", "diff_to_ensemble")]}})
-    out += ["## 3. Headline merge vs. joint model (ceiling) and ensemble (two models)", "", md(pd.DataFrame(rows)), ""]
+                        for name, key in [("joint", "diff_to_joint")]}})
+    out += ["## 3. Headline merge vs. joint model (ceiling)", "", md(pd.DataFrame(rows)), ""]
 
     # 4. Paired difference to the reference run (normally the 0.5 control) --------------
     ref = runs[-1]
     rows = []
-    for m in ["spec_a", "spec_b", "ensemble"] + MERGED + ["headline"]:
+    for m in ["spec_a", "spec_b"] + MERGED + ["headline"]:
         row = {"model": NAMES[m]}
         q = ref["probs"].get(m)
         for r in runs[:-1]:
